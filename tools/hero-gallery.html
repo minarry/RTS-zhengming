@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>九州·争鸣　四族英雄谱</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffdc9d;--line:#e8cd8c44;--serif:"STKaiti","KaiTi","SimSun",serif}
+body{background:radial-gradient(ellipse at 50% 0,#16393c,transparent 70%),#081619;color:#e7efe6;font:15px/1.65 "Microsoft YaHei",sans-serif;margin:0;min-height:100vh}
+main{max-width:1360px;margin:auto;padding:25px 3vw 45px}
+header,.bar,nav,.foot,.control{display:flex;align-items:center;gap:12px}
+header,.bar,.foot{justify-content:space-between}
+header{padding-bottom:16px;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0}
+h1{color:var(--gold);font:700 34px/1.5 var(--serif);letter-spacing:4px}
+h1 small{font-size:20px;letter-spacing:2px;color:#adcfc2;margin-right:22px}
+header p,.bar p{color:#afc5ba;font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid transparent;border-radius:5px;padding:6px 13px}
+button:focus-visible{outline:2px solid white;outline-offset:2px}
+nav{gap:4px}
+nav button{font-size:16px;letter-spacing:1px;color:#bed2cd;white-space:nowrap}
+button:hover{color:var(--gold);border-color:var(--line)}
+nav [aria-pressed=true]{color:#ffe5ae;background:#ffdf9c13;border-color:#cfb58188}
+.bar{margin:15px 0}.bar b{color:var(--gold);font-weight:400;margin-right:13px}
+.control button,.foot button{border-color:#abc9bd42;font-size:14px;white-space:nowrap}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+#cards.elite{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--hue) 35%,transparent);padding:13px 0 0;background:radial-gradient(ellipse at 71% 46%,var(--glow),transparent 56%),linear-gradient(141deg,#ffffff09,transparent 65%),#0b2026;text-align:center}
+.tile:hover{border-color:var(--hue);color:inherit;box-shadow:0 4px 24px #0003}
+.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(50deg,transparent 15%,#fff1 15.1%,transparent 15.3%) 0 0/37px 37px;opacity:.16;pointer-events:none}
+.names{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.names span{font:600 20px var(--serif);letter-spacing:2px}
+.names b{font:700 24px var(--serif);color:var(--hue);letter-spacing:3px}
+.names i{font-size:12px;color:#a7b9b7;position:absolute;left:50%;transform:translateX(-50%);font-style:normal}
+.tile canvas{display:block;width:100%;aspect-ratio:520/164}
+.strip{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff14;background:#040e1563;padding:8px 16px;font-size:14px;gap:6px}
+.strip strong{color:var(--hue);font-weight:500}
+.strip em{font-style:normal;font-size:12px;color:var(--hue);border:1px solid var(--line);padding:0 4px;margin-right:7px}
+.strip small{color:#abc8c3;letter-spacing:1px}
+dialog{max-width:min(620px,95vw);width:100%;max-height:94dvh;padding:0;background:#10262b;color:#e5f0e8;border:1px solid #b79d67;border-radius:8px;box-shadow:0 16px 100px #0009}
+dialog[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+dialog::backdrop{background:#010c11ce}
+dialog .foot{padding:10px 18px}
+dialog .foot:last-child{border-top:1px solid var(--line)}
+h2{font:700 23px var(--serif);color:var(--gold);letter-spacing:1px}
+#stage{width:100%;display:block;object-fit:contain;border-block:1px solid var(--line)}
+#detail{padding:12px 20px 0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b79d67 #0b2026}
+#detail p{margin-bottom:9px;font-size:14px}
+#detail b{color:var(--gold);margin-right:10px}
+#detail .extra{border-left:2px solid var(--gold);padding:7px 12px;background:#f4cd8110}
+input{accent-color:#e8c082;min-width:35px;flex:1}
+@media(max-width:1030px){
+ header{flex-wrap:wrap}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.names span{font-size:17px}.names b{font-size:20px}
+}
+@media(max-width:750px){
+ main{padding:15px 12px}h1{font-size:26px}h1 small{font-size:18px;margin-right:9px}nav{width:100%;gap:0;justify-content:space-between}nav button{padding:5px 7px;font-size:14px}
+ .bar{flex-wrap:wrap;gap:9px}.bar p,header p{font-size:13px}
+ #cards,#cards.elite{grid-template-columns:1fr}.strip{font-size:13px;padding:8px 10px}.strip small{font-size:11px}
+ .foot button{padding:5px 7px}dialog .foot{padding:9px 12px;gap:7px}h2{font-size:18px}
+}
+@media(max-width:350px){
+ h2{font-size:17px;letter-spacing:0}
+}
+@media(max-width:750px),(max-height:440px){
+ #detail{padding:10px 12px 0}#detail p{margin-bottom:7px;line-height:1.55}
+}
+@media(max-height:690px) and (min-width:560px){
+ dialog[open]{max-width:min(1040px,95vw);grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ dialog .foot{grid-column:1/-1}dialog .foot:first-child{border-bottom:1px solid var(--line)}
+ #stage{align-self:center;max-height:calc(94dvh - 122px);border:0}
+ #detail{border-left:1px solid var(--line);align-content:safe center}
+}
+@media(max-height:620px) and (max-width:559px){
+ #stage{max-height:32dvh}
+ dialog .foot{padding-block:6px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1><small>九州·争鸣</small>四族英雄谱</h1><p>四族共 48 位英雄　·　达到 4 级后按 I 选人晋升</p></div>
+ <nav aria-label="选择篇章"></nav>
+</header>
+<div class="bar"><p><b id="chapter"></b>左为普通兵种，右为英雄。点选卡片可看绝技与号令。</p>
+ <div class="control"><button id="team">切换红方</button><button id="stop">暂停动作</button></div>
+</div>
+<section id="cards" aria-label="兵种与英雄对照"></section>
+</main>
+<dialog aria-labelledby="title">
+<div class="foot"><h2 id="title"></h2><button id="close">关闭</button></div>
+<canvas width="1000" height="535" id="stage" aria-label="英雄技演示"></canvas>
+<div id="detail"></div>
+<div class="foot"><button id="previous">上一位</button><button id="play">暂停</button><input id="time" aria-label="演示进度" type="range" min="0" max="2649" step="1"><button id="next">下一位</button></div>
+</dialog>
+<!-- game art -->
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),cards=$('cards'),nav=document.querySelector('nav'),modal=document.querySelector('dialog');
+const roles=['titan','avatar','warden','sage','seeker','flyer','heavy','vanguard','mage','ranged','melee','worker'];
+const hues=['#ffda90','#ff996a','#86eeec','#e4b0ff'],glows=['#765132','#802e21','#145870','#593b71'];
+let group=[],index=0,team=0,clock=.34,phase=.5,last=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches,paused=still;
+function portrait(c,x,r,type,hero,t,zoom){
+  const d=DATA.races[r].defs[type],[w,h,b]=Art.extent(type,d.air,hero);
+  c.save();
+  c.translate(x,82+(h+(hero?17:0)-b)*zoom/2);
+  c.scale(zoom,zoom);
+  Art.draw(c,{id:4,type,team,race:r,air:d.air,portrait:true,face:1,hero,order:{type:'idle'},progress:1,hp:100,maxHp:100,level:hero?4:1},t);
+  c.restore()
+}
+function pair({r,type,cv}){
+  const d=DATA.races[r].defs[type],c=cv.getContext('2d');
+  const [w,h,b]=Art.extent(type,d.air,true),[ow,oh,ob]=Art.extent(type,d.air);
+  const z=Math.min(144/(h+b+17),147/(oh+ob),223/(2*Math.max(w,ow)));
+  c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,520,164);
+  c.lineWidth=1;c.strokeStyle=hues[r]+'44';
+  for(const radius of [68,73]){
+    c.beginPath();c.arc(390,82,radius,0,Math.PI*2);c.stroke()
+  }
+  c.beginPath();c.moveTo(242,82);c.lineTo(278,82);c.lineTo(268,76);c.moveTo(278,82);c.lineTo(268,88);c.strokeStyle=hues[r];c.stroke();
+  portrait(c,130,r,type,false,clock,z);portrait(c,390,r,type,true,clock,z);
+}
+function list(i){
+  [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  group=[];cards.replaceChildren();cards.className=i===0?'elite':'';
+  $('chapter').textContent=i?DATA.races[i-1].title+'  /  十二将':'高阶合卷  /  八将';
+  for(const [r,race] of DATA.races.entries()){
+    if(i&&r!==i-1)continue;
+    for(const type of roles.slice(0,i?12:2)){
+      const d=race.defs[type],s=d.advanced,btn=document.createElement('button'),n=group.length;
+      btn.className='tile';btn.style.setProperty('--glow',glows[r]);btn.style.setProperty('--hue',hues[r]);
+      btn.innerHTML='<div class="names"><span>'+d.name+'</span><i>'+race.name+'</i><b>'+d.heroTitle+'</b></div><canvas width="1040" height="328"></canvas><div class="strip"><strong><em>E</em>'+s.name+'</strong><span>'+s.signature.name+'</span><small>演示　▷</small></div>';
+      btn.onclick=()=>open(n);
+      cards.append(btn);
+      const row={r,type,cv:btn.querySelector('canvas')};group.push(row);pair(row)
+    }
+  }
+}
+function preview(){
+  const {r,type}=group[index];
+  Codex.draw($('stage').getContext('2d'),r,type,phase,'advanced',team);
+  $('time').value=Math.floor(phase*1000);
+  $('play').textContent=paused?'播放':'暂停'
+}
+function open(n){
+  index=(n+group.length)%group.length;
+  const {r,type}=group[index],d=DATA.races[r].defs[type],s=d.advanced;
+  $('title').textContent=d.heroTitle+'　·　'+d.name;
+  const {baseDesc:base,callDesc:call}=s;
+  $('detail').innerHTML='<p><b>E　'+s.name+'　/　'+s.cd+' 秒</b>'+base+'</p><p class="extra"><b>'+s.signature.name+'</b>'+s.signature.desc+'</p><p><b>'+DATA.races[r].paths[s.branch].name+'号令</b>'+call+'</p>';
+  $('detail').scrollTop=0;
+  phase=still?1.59:.48;paused=still;preview();
+  if(!modal.open)modal.showModal()
+}
+['高阶合卷',...DATA.races.map(r=>r.name)].forEach((text,i)=>{
+  const btn=document.createElement('button');btn.textContent=text;btn.onclick=()=>list(i);nav.append(btn)
+});
+$('close').onclick=()=>modal.close();
+$('previous').onclick=()=>open(index-1);$('next').onclick=()=>open(index+1);
+$('time').oninput=()=>{paused=true;phase=+$('time').value/1000;preview()};
+$('play').onclick=()=>{paused=!paused;preview()};
+$('team').onclick=()=>{team=1-team;$('team').textContent=team?'切换青方':'切换红方';group.forEach(pair)};
+const stop=$('stop');stop.onclick=()=>{still=!still;stop.textContent=still?'播放动作':'暂停动作'};
+if(still)stop.textContent='播放动作';
+function frame(t){
+  const dt=(t-last)/1000;
+  if(dt>=1/30){
+    last=t;
+    if(modal.open){
+      if(!paused){phase=(phase+Math.min(dt,.1))%2.65;preview()}
+    }else if(!still){
+      clock+=Math.min(dt,.1);
+      for(const row of group){
+        const rect=row.cv.getBoundingClientRect();
+        if(rect.top<innerHeight&&rect.bottom>0)pair(row)
+      }
+    }
+  }
+  requestAnimationFrame(frame)
+}
+list(0);requestAnimationFrame(frame)
+})();
+</script>
+</body>
+</html>

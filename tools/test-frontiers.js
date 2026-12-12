@@ -1,0 +1,120 @@
+// Real, offline Chromium QA. Optional screenshots via RTS_SCREEN_DIR.
+'use strict';
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+(async()=>{
+ const browser=await chromium.launch({channel:process.env.RTS_BROWSER||'chrome',headless:true,timeout:12000});
+ try{
+  const page=await browser.newPage({viewport:{width:1366,height:768}});
+  page.setDefaultTimeout(6500);
+  const faults=[];
+  page.on('pageerror',e=>{faults.push(e.message);console.error(e.stack?.slice(0,480))});
+  const click=sel=>page.locator(sel).first().click(),key=k=>page.keyboard.press(k);
+  const shot=async name=>{
+    if(process.env.RTS_SCREEN_DIR)await page.screenshot({path:path.join(process.env.RTS_SCREEN_DIR,name+'.png')});
+  };
+  const metrics=async()=>page.locator('#panel').evaluate(el=>[el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight]);
+  await page.goto(pathToFileURL(path.resolve(__dirname,'../Sixiang-Conquest.html')).href);
+  await page.evaluate(()=>{
+    const draw=Scene.prototype.draw;
+    Scene.prototype.draw=function(dt){window.match=this.m;return draw.call(this,dt)};
+  });
+  assert.equal(await page.inputValue('#maps'),'0');
+  await page.selectOption('#ruleset','classic');
+  await shot('home');await click('#fieldCard');
+  assert.equal(await page.locator('[data-land]').count(),8);
+  const sizes=[[1366,768],[1920,1080],[960,600]];
+  for(const [i,[width,height]] of sizes.entries()){
+    await page.setViewportSize({width,height});
+    await click('[data-land="'+[0,4,6][i]+'"]');
+    const dims=await metrics();
+    assert.deepEqual(dims,[0,0],'Clipped selection at '+width);
+    await shot('chooser'+width);
+    const n=await page.locator('[data-pin]').count();
+    assert(n>=5);
+    await page.locator('[data-pin="2"]').hover();
+    assert.equal(await page.locator('.siteList .picked').getAttribute('data-pin'),'2');
+  }
+  await click('#applyField');
+  assert.equal(await page.inputValue('#maps'),'6');
+  await shot('small');await click('#go');
+  await page.waitForFunction(()=>window.match?.sim.map.w===128&&match.sim.tick>2);
+  await key('F1');await key('y');
+  assert.equal(await page.evaluate(()=>match.action?.what),'depot');
+  await shot('depot');await key('Escape');
+  const mine=await page.evaluate(()=>match.sim.entities.find(e=>e.type==='node'&&e.kind===1&&match.sim.visible(0,e.x,e.y)));
+  await key('Tab');await mark(mine.x,mine.y,false);
+  assert.equal(await page.evaluate(()=>match.sim.get(match.ids[0]).order.target),mine.id);
+  await key('Tab');await key('Space');await key('Tab');
+  await mark(48,48,false);
+  assert(await page.evaluate(()=>Math.abs(match.sim.get(match.p.base).rally.x-48)<.7));
+  await key('Tab');await key('F2');
+  await key('Tab');
+  assert.equal(await page.evaluate(()=>match.paused),true);
+  await shot('ordersSmall');
+  assert.equal(await page.locator('[data-hunt]').count(),2);
+  await page.locator('[data-hunt="0"]').click({button:'right'});
+  assert.equal(await page.evaluate(()=>match.sim.get(match.ids[0]).order.type),'attackMove');
+  await page.locator('[data-hunt="1"]').click({button:'right',modifiers:['Shift']});
+  assert.equal(await page.evaluate(()=>match.sim.get(match.ids[0]).order.waypoints.length),1);
+  assert.deepEqual(await metrics(),[0,0]);
+  await page.setViewportSize({width:1366,height:768});
+  await key('Tab');await key('Tab');
+  async function mark(x,y,append){
+    const at=await page.evaluate(({x,y})=>{
+      const r=document.getElementById('outlook').getBoundingClientRect(),[u,v]=WorldChart.xy(match.sim.map,{x,y});
+      return [r.x+u*r.width/1000,r.y+v*r.height/660];
+    },{x,y});
+    if(append)await page.keyboard.down('Shift');
+    await page.mouse.click(...at,{button:'right'});
+    if(append)await page.keyboard.up('Shift');
+  }
+  await key('m');await mark(15,46,false);
+  await key('a');await mark(48,48,true);await mark(48,15,true);
+  const order=await page.evaluate(()=>match.sim.get(match.ids[0]).order);
+  assert.equal(order.type,'move');
+  assert.equal(order.waypoints.length,2);
+  assert.equal(order.waypoints[0].type,'attackMove');
+  await shot('orders');
+  for(let i=0;i<7;i++)await mark(52+i,20+i,true);
+  assert.match(await page.textContent('#plotNotice'),/最多/);
+  assert.equal(await page.evaluate(()=>match.sim.get(match.ids[0]).order.waypoints.length),8);
+  await click('[data-pin="1"]');
+  const middle=await page.evaluate(()=>match.scene.world({x:match.scene.ox,y:match.scene.oy}));
+  assert(Math.hypot(middle.x-63,middle.y-63)<1);
+  await page.mouse.move(670,315);
+  await page.mouse.wheel(0,350);
+  await page.waitForTimeout(420);await shot('center');
+  await key('Space');await page.waitForTimeout(300);await shot('base');
+  await key('Escape');await click('#quit');await click('#leave');
+  await click('#workshop');
+  assert.equal(await page.inputValue('#template'),'6');
+  await shot('workshop');
+  await page.selectOption('#blankSize','80');await click('#newMap');
+  assert.match(await page.inputValue('#maptitle'),/80/);
+  await click('#zoomIn');assert.notEqual(await page.textContent('#zoomLevel'),'100%');
+  const area=await page.locator('#editmap').boundingBox();
+  await page.mouse.move(area.x+area.width/2,area.y+area.height/2);await page.mouse.down({button:'middle'});
+  await page.mouse.move(area.x+area.width*.36,area.y+area.height*.45);await page.mouse.up({button:'middle'});
+  await key('0');assert.equal(await page.textContent('#zoomLevel'),'100%');
+  await page.selectOption('#template','1');
+  await page.locator('[data-tool="12"]').click();
+  const edit=await page.locator('#editmap').boundingBox();
+  await page.mouse.click(edit.x+edit.width/2,edit.y+edit.height*.33);
+  await page.locator('#oreBonus').check();
+  await page.locator('[data-tool="6"]').click();
+  await page.mouse.click(edit.x+edit.width/2,edit.y+edit.height*.37);
+  await page.fill('#maptitle','山关演兵');
+  await click('#try');
+  await page.waitForFunction(()=>match.sim.map.name==='山关演兵'&&match.sim.map.w===80);
+  assert(await page.evaluate(()=>match.sim.map.nodes.filter(n=>n.rich).length>4));
+  assert(await page.evaluate(()=>match.sim.map.zones.length>6));
+  await key('Tab');await shot('custom');
+  await key('Escape');await key('Escape');await click('#quit');await click('#leave');
+  await page.reload();
+  assert.match(await page.textContent('#maps'),/山关演兵/);
+  assert.deepEqual(faults,[]);
+  console.log('PASS 8 maps, 3 viewports, 128 battle, depot, order chaining, focus, 80 editor, save/reload');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

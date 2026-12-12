@@ -1,0 +1,38 @@
+#editor{display:grid;grid-template-columns:clamp(245px,22vw,350px) 1fr;grid-template-rows:4.9em 1fr;gap:1px;background:#a2865555;font-size:clamp(13px,1vw,18px)}
+#editor header{grid-column:1/-1;background:#0e2528;display:flex;align-items:center;gap:1.4em;padding:0 1.5em}
+#editor header .row{margin-left:auto}#editor h2{font-size:1.45em}
+#editor aside{min-height:0;min-width:0;display:flex;flex-direction:column;gap:.94em;background:linear-gradient(120deg,#152f32,#06191d);padding:1.5em;overflow:auto;scrollbar-width:thin}
+#editor aside>*{flex:none;min-width:0}
+#editor aside>b{font:600 1.15em var(--serif);letter-spacing:.14em}
+#editor aside input,#editor aside select{min-width:0}
+#editor .blankProject{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.55em}
+#editor .blankProject select{padding-right:1.55em}
+#editor .blankProject button{padding:0 .85em}
+#editor #template{white-space:nowrap;text-overflow:ellipsis}
+#editor aside label{display:flex;align-items:center;justify-content:space-between;gap:.4em}
+#editor aside label input{width:46%;max-width:140px}
+#editor aside input[type=checkbox]{width:1.22em;height:1.22em}
+#editor aside .row>*{flex:1}
+.paint{display:grid;grid-template-columns:repeat(3,1fr);gap:.55em}
+.paint button{font-size:.95em;background:#071a1e99;padding:.54em .16em;border:1px solid #90b8a744}
+.paint button.active{color:var(--light);background:#b697542b;border-color:var(--gold)}
+.paint i{display:block;width:.91em;height:.91em;transform:rotate(45deg) scale(.8);background:var(--paint);box-shadow:0 0 0 1px #fff5}
+#drawing{background:radial-gradient(#22433e,#0b2428 72%,#06191e);min-height:0;min-width:0;position:relative;display:grid;place-items:center;overflow:hidden;padding-bottom:12px}
+#editmap{cursor:crosshair;touch-action:none;display:block;outline:1px solid #95b9ad35;background:#06242736}
+#drawing footer,#checks,#mapView{position:absolute;pointer-events:none;color:#bbceca}
+#drawing footer{bottom:8px;text-align:center;font-size:clamp(11px,.9vw,14px);line-height:1.35}
+#mapView,#checks{left:1.4em;right:1.4em;display:flex;align-items:center;justify-content:space-between;gap:1em;font-variant-numeric:tabular-nums}
+#mapView{bottom:33px;font-size:clamp(12px,.97vw,15px)}
+#position{color:var(--gold);text-align:right}
+#zoomTools{pointer-events:auto;display:flex;align-items:stretch;background:#071b1f;border:var(--line);height:33px}
+#zoomTools button{padding:0 .7em;color:var(--light);font-weight:500}
+#zoomTools button:not(:disabled):hover{background:#a8935e38}
+#zoomTools button:not(#fitMap){font-size:1.23em;width:34px;padding:0}
+#zoomTools #zoomLevel{width:4em;text-align:center;align-self:center;color:var(--gold)}
+#fitMap{border-left:var(--line)}
+#checks{top:13px;line-height:1.42;font-size:clamp(12px,.99vw,15px)}
+#checks span:last-child{white-space:nowrap}
+@media(max-height:870px){#editor aside{padding:1em 1.1em;gap:.64em;font-size:min(14px,1em)}}
+@media(max-height:740px){#editor aside{gap:.48em;font-size:13px}.paint button{padding:.41em .16em}}
+@media(max-height:665px){#editor{grid-template-rows:4.25em 1fr}#editor aside{font-size:12px;padding:.65em 1.1em;gap:.4em}#editor aside input,#editor aside select{padding-top:.3em;padding-bottom:.3em}.paint button{padding:.31em .16em}}
+@media(max-width:800px){#editor{grid-template-columns:196px 1fr;font-size:11px}#editor aside{padding:9px;gap:6px;font-size:11px}#editor header{padding:0 .5em;gap:.6em}#editor header .row{gap:.4em}#editor header .icon{display:none}#checks{flex-wrap:wrap;gap:3px;top:7px;font-size:11px}#editor h2{display:none}#drawing footer{font-size:10px}#mapView{font-size:11px;gap:.35em;left:.8em;right:.8em}}

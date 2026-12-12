@@ -1,0 +1,211 @@
+/* Full-screen school view. The backdrop is the selected menu painting. */
+.sqView{position:absolute;inset:0;overflow:auto;background:#06191c;color:#e4ece4;font:clamp(13px,min(1.11vw,1.79vh),18px)/1.52 "Microsoft YaHei UI","PingFang SC",sans-serif;isolation:isolate;scrollbar-color:#49726a #112428}
+.sqView:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,#07191cc7,#07191cf5),var(--sq-art) var(--sq-focus)/cover;filter:blur(12px);z-index:-1;pointer-events:none}
+.sqWrap{width:min(94vw,1480px);margin:auto;padding:1.3em 0;display:flex;flex-direction:column;gap:1em}
+.sqHead,.sqHead nav,.sqRow,.sqStages,.sqMoves,.sqFoot,.sqBranches,.sqBanner,.sqPivot,.sqInputs,.sqRecipe,.sqZero,.sqDetail{display:flex;align-items:center;gap:.7em}
+.sqView .sqRow{justify-content:space-between;flex-wrap:wrap;gap:.4em}
+.sqHead h2{font-size:1.68em;font-weight:600;letter-spacing:.14em}
+.sqHead .sqBack{color:#e3cfac;padding:.5em 1em .5em .15em;border-right:1px solid #f3de8e44;margin-right:.45em}
+.sqHead nav{margin-left:auto}
+.sqHead nav button{color:#aec6bf;padding:.28em .88em;border:1px solid transparent;border-radius:3px}
+.sqHead .crest{width:1.86em;height:1.86em}
+.sqView button:hover{color:var(--sq-ink);filter:brightness(1.18)}
+.sqView button[aria-pressed=true]{color:var(--sq-ink);border-color:color-mix(in srgb,var(--sq-ink) 67%,transparent);background-color:color-mix(in srgb,var(--sq-ink) 9%,transparent)}
+.sqBanner{isolation:isolate;position:relative;justify-content:space-between;min-height:9em;padding:1.15em 1.6em;border:1px solid #c9ae7e66;box-shadow:0 .55em 1em #05111426;border-radius:4px;background:linear-gradient(90deg,#061517f9,#061619dd 36%,#06161990 55%,#14283005 75%,#031115a6),var(--sq-art) var(--sq-focus) /cover;overflow:hidden}
+.sqBanner>div:first-child{max-width:56%;text-shadow:0 1px 5px #01151a,0 1px 3px #01151a}
+.sqBanner h2{display:flex;gap:.8em;align-items:center;font-size:2.2em;letter-spacing:.12em;line-height:1.5}
+.sqBanner h2 b{font-weight:inherit;white-space:nowrap}
+.sqBanner h2 span{font:400 .5em "Microsoft YaHei UI","PingFang SC",sans-serif;letter-spacing:.04em;color:#f7efd9}
+.sqBanner p{font-size:.98em;color:#d0e6dc}
+.sqKicker{letter-spacing:.2em;color:var(--sq-ink)}
+.sqBranches{align-items:stretch;flex:none}
+.sqBranches button{display:flex;min-width:6.6em;flex-direction:column;gap:.18em;padding:.74em .85em;border-radius:3px;background:#051a20d9;color:#f7f0dc;border:1px solid #eed59b73;text-shadow:0 1px 3px black}
+.sqView .sqBranches button[aria-pressed=true]{background:linear-gradient(#112622ec,#061518dd);box-shadow:inset 0 -3px var(--sq-ink)}
+.sqBranches b{font:600 1.22em var(--serif);letter-spacing:.13em}
+.sqBranches span{font-size:.83em}
+.sqBody{display:grid;grid-template-columns:1.18fr 1fr;gap:1em}
+.sqLeft,.sqRight{border:1px solid #c9ae7e57;box-shadow:0 1em 2em #04181c28;border-radius:4px;background:linear-gradient(140deg,#123034e8,#091d22fa);min-width:0}
+.sqLeft{display:flex;flex-direction:column}
+.sqStages,.sqMoves{padding:0 .7em;background:#081d21c9;gap:.18em;border-bottom:1px solid #ceae7047}
+.sqStages button,.sqMoves button{flex:1;padding:.85em .38em;text-align:center;color:#c8dbd4;border-bottom:2px solid transparent}
+.sqMark{font:600 .8em var(--serif);color:var(--sq-ink);border-radius:50%;border:1px solid #ccb87675;width:1.62em;height:1.62em;display:inline-grid;place-items:center}
+.sqInner{padding:1.05em 1.3em;display:flex;flex:1;flex-direction:column;gap:.7em}
+.sqLineHead strong,.sqSpec strong,.sqProbe strong,.sqInner>.sqRow strong{color:var(--sq-ink);font-size:1.055em}
+.sqMoney{display:inline-flex;align-items:center;gap:.78em;font-size:.94em;color:#eed3a1}
+.sqMoney>span{display:inline-flex;align-items:center;gap:.2em}
+.sqMoney .icon{width:1.14em;height:1.14em}
+.sqRoster{display:grid;gap:.45em;grid-template-columns:repeat(4,minmax(0,1fr))}
+.sqRoster:has(>:last-child:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.sqRoster:has(>:last-child:is(:nth-child(3),:nth-child(5),:nth-child(6))){grid-template-columns:repeat(3,minmax(0,1fr))}
+.sqPortrait{border:1px solid #98c5b333;border-radius:3px;background:linear-gradient(#092225,#071a1e);padding:.26em .2em .36em;position:relative;display:flex;flex-direction:column;gap:.08em;min-width:0}
+.sqPortrait canvas{display:block;width:6.6em;max-width:90%;height:auto}
+.sqPortrait span{font-size:.93em}
+.sqPortrait em,.sqPortrait i{position:absolute;top:.2em;right:.45em;color:var(--sq-ink);font:600 .89em Georgia,serif}
+.sqPortrait i{left:.4em;right:auto;top:.35em;color:#8adbc8;font-family:var(--serif)}
+.sqRosterAll canvas{width:5.55em}
+.sqSmall,.sqNav,.sqHint,.sqCopy,.sqDefense,.sqView small{font-size:.91em;color:#b0c7c0}
+.sqView .sqLink{color:var(--sq-ink);padding:.15em 0;line-height:1.5}
+.sqPlay,.sqAnswer,.sqDefense{color:#d5e5dd}
+.sqPlay b,.sqAnswer b,.sqDefense b{color:var(--sq-ink);margin-right:.8em}
+.sqPlay{padding:.78em 1em;background:#04161878;border-left:2px solid var(--sq-ink)}
+.sqAnswer{font-size:.95em;color:#c0cfc8}
+.sqBanner p,.sqPlay,.sqAnswer{text-wrap:pretty}
+.sqHint{text-wrap:balance}
+.sqNav{margin-top:auto;padding-top:.65em;border-top:1px solid #caac6c38}
+.sqPivot button{flex:1;padding:.55em .75em;border:1px solid #afc0b450;border-radius:3px}
+.sqRecipe{padding:.48em .65em;background:#081d218a;border:1px solid #86b7bd29;border-radius:3px}
+.sqRecipe canvas,.sqNum{width:4.6em;flex:none}
+.sqNum{text-align:center;color:var(--sq-ink)}
+.sqRecipe>div{flex:1}
+.sqRecipe strong{color:#f2debb}
+.sqRecipe p{padding-top:.32em;font-size:.91em;color:#cff0e0}
+.sqZero{flex:1;font-size:1em;color:#ceebdf;background:#05161954}
+.sqZero strong{color:var(--sq-ink)}
+.sqZero canvas{width:30%;margin:1em 2%}
+.sqZero p{padding:.5em 1.8em .5em 0}
+.sqRight,.sqReadout{display:flex;flex-direction:column}
+.sqDetail,.sqMoves,.sqReadout>*{flex:none}
+.sqReadout{flex:1}
+.sqReadout,.sqInner{scrollbar-width:thin;scrollbar-color:#729287 #112428;overscroll-behavior:contain}
+.sqOrder summary,.sqView .sqLink{outline-offset:1px}
+.sqView .sqPortrait:focus-visible{outline-offset:0}
+.sqDetail{background:#06191f;min-height:10.6em;gap:.3em}
+.sqDetails{flex:1;padding:.9em 1em .8em .25em}
+.sqStats,.sqOrigin{display:flex;flex-wrap:wrap;column-gap:.7em}
+.sqDetails h3{color:var(--sq-ink);font-size:1.32em}
+.sqDetails p{font-size:.92em;color:#d0e0dc;margin-top:.26em}
+.sqMovie{width:48%;flex:none}
+.sqMovie canvas{width:100%;height:auto;display:block}
+.sqSpec{margin:1em 1.3em .7em}
+.sqSpec p{margin-top:.42em;color:#d0e0dc}
+.sqOrder{margin-top:.45em;font-size:.94em}
+.sqOrder summary{cursor:pointer;color:var(--sq-ink);line-height:1.7}
+.sqOrder[open]{padding:0 .7em .5em;background:#04161878;border-left:2px solid var(--sq-ink)}
+.sqProbe{margin:.25em 1.3em .55em;padding:.75em 1em;background:#03151885;border:1px solid #d7c1863b;border-radius:3px}
+.sqProbe .sqLink{font-size:.9em}
+.sqRoll p{color:#c8dcd2;margin:.15em 0}
+.sqRoll em{font-style:normal;color:#84ecd1}
+.sqRoll .sqInputs{margin:.6em 0}
+.sqInputs select[data-try=target]{flex:1.45}
+.sqInputs select{padding:.38em 2.1em .38em .65em;font-size:.9em;border-color:#f0d9965e;color:#f2dfbb;flex:1;min-width:0}
+.sqRoll small{color:#a3b9b9}
+.sqDefense{margin:auto 1.48em 0;padding:.65em 0 1.05em;border-top:1px solid #caac6c38}
+.sqFoot{justify-content:flex-end;align-items:center}
+@media(min-width:750px) and (min-height:420px){
+ .sqWrap{height:min(100%,66em);margin-block:max(0px,50vh - 33em)}
+ .sqWrap>*{flex:none}
+ .sqBody{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+ .sqInner,.sqReadout{min-height:0;overflow:auto}
+ .sqStages,.sqInner>*{flex:none}
+ .sqMovie{max-width:28vh}
+ .sqRoster:not(:has(>:nth-child(4))) .sqPortrait canvas{width:min(19vh,11em)}
+}
+
+.sqFoot>span{color:#d4ded4;margin-right:auto;font-size:.93em}
+.sqFoot .icon{color:var(--sq-ink);margin-right:.4em}
+.sqFoot button{padding:.73em 1.3em;border-radius:3px;font-weight:600}
+.sqSave{border:var(--line);color:#ead59f}
+.sqGo,.sqView .sqGo:hover{background:linear-gradient(#f4d99a,#d7b066);border:1px solid #fff0c8;box-shadow:inset 0 0 0 2px #855c2033;color:#2a1c09}
+@media(max-height:1019px),(max-width:1100px){
+ .sqWrap{width:95vw;gap:.72em;padding:.85em 0}
+ .sqBanner{min-height:7.9em;padding:.8em 1.3em}
+ .sqInner{gap:.52em;padding:.85em 1em}
+ .sqStages button,.sqMoves button{padding:.67em .25em}
+ .sqPortrait canvas{width:5.6em}.sqRosterAll canvas{width:4.7em}
+ .sqSpec{margin:.77em 1em .52em}
+ .sqProbe{margin:.25em 1em .48em}
+ .sqDetail{min-height:9.2em}
+ .sqDefense{margin-inline:1.15em;padding:.55em 0 .8em}
+ .sqRecipe{padding:.32em .55em}
+}
+@media(max-height:665px) and (min-width:750px){
+ .sqView{font-size:12px}
+ .sqWrap{gap:.48em;padding:.6em 0}
+ .sqStages,.sqMoves{padding:0 .38em}
+ .sqBanner{min-height:7em;padding:.6em 1em}
+ .sqBanner h2{font-size:1.9em}
+ .sqInner{gap:.45em;padding:.63em .88em}
+ .sqPlay,.sqProbe{padding:.56em .74em}
+ .sqDetails{padding:.7em 1em .65em .12em}
+ .sqDetails p{margin-top:.12em}
+ .sqPortrait canvas{width:4.9em}
+ .sqRosterAll canvas{width:4.2em}
+ .sqFoot button{padding:.61em 1em}
+ .sqView .sqRecipe{padding:.28em .45em}
+ .sqRecipe canvas,.sqRecipe .sqNum{width:3.4em}
+}
+@media(max-width:1040px) and (min-width:750px){
+ .sqBanner>div:first-child{max-width:65%}
+ .sqMovie{width:43%}
+ .sqBody{grid-template-columns:1.12fr 1fr;gap:.65em}
+ .sqSpec{margin-inline:.85em}
+ .sqOrder{font-size:1em}
+ .sqDefense{font-size:.95em;padding-block:.32em .45em}
+ .sqOrigin{column-gap:.5em}
+ .sqDetails{padding-inline:.2em .55em}
+}
+@media(max-height:565px) and (min-width:750px){
+ .sqHead h2{font-size:1.45em}
+ .sqHead .sqBack{padding-block:.25em}
+ .sqHead nav button{padding-block:.12em}
+ .sqHead .crest{width:1.55em;height:1.55em}
+ .sqStages button,.sqMoves button{padding-block:.5em}
+ .sqKicker{display:none}
+ .sqBanner{min-height:5.6em;padding:.45em 1em}
+ .sqBanner>div:first-child{max-width:70%}
+ .sqBanner h2{font-size:1.68em;line-height:1.35}
+ .sqBanner h2 span{font-size:.6em}
+ .sqBranches button{padding:.5em;min-width:6em}
+ .sqBranches button .icon{display:none}
+ .sqFoot button{padding:.5em .85em}
+ .sqDetail{min-height:7.65em}
+ .sqDetails{padding-block:.38em}
+ .sqMovie{width:40%}
+ .sqPortrait canvas{width:4.2em}
+ .sqRosterAll canvas{width:3.8em}
+ .sqInner{gap:.38em}
+ .sqSpec{margin-block:.45em .3em}
+ .sqProbe{padding:.4em .65em}
+ .sqPlay{padding:.4em .65em}
+ .sqHint,.sqCopy{line-height:1.42}
+ .sqPivot+.sqRoster .sqPortrait{flex-direction:row;gap:.12em;min-height:3.65em;padding:.15em}
+ .sqPivot+.sqRoster .sqPortrait canvas{width:40%}
+ .sqPivot+.sqRoster .sqPortrait span{font-size:.90em;white-space:normal;text-wrap:balance}
+ .sqNav{padding-top:.25em}
+ .sqPivot button{padding:.35em .65em}
+}
+@media(max-height:499px) and (min-width:750px){
+ .sqView{line-height:1.42}
+ .sqWrap{padding-block:.3em;gap:.28em}
+ .sqInner{padding-block:.38em;gap:.28em}
+ .sqDetail{min-height:7em}
+ .sqStages button,.sqMoves button{padding-block:.4em}
+ .sqDetails{padding-block:.25em}
+}
+@media(max-width:749px){
+ .sqBody{grid-template-columns:1fr}
+ .sqHead,.sqFoot,.sqBanner{flex-wrap:wrap}
+ .sqHead nav{width:100%;justify-content:space-between}
+ .sqHead nav button{padding:.28em}
+ .sqBanner>div:first-child{max-width:100%}
+ .sqBranches{width:100%}
+ .sqBranches button{flex-direction:row;flex:1;padding:.68em;min-width:0}
+ .sqBranches button .icon,.sqMark{display:none}
+ .sqFoot>span{width:100%}
+ .sqFoot button{padding:.5em .7em}
+ .sqBanner h2 span{font-size:.45em}
+ .sqPortrait span{font-size:.86em}
+ .sqDetail{flex-wrap:wrap}
+ .sqMovie{width:42%}
+ .sqMoves button,.sqStages button{padding:.69em .1em}
+ .sqDetails p{font-size:.85em}
+ .sqInputs select{padding-right:1.45em}
+ .sqPortrait span{white-space:normal;text-wrap:balance}
+ .sqRoster:has(>:last-child:nth-child(2)) canvas{width:7em}
+ .sqInner,.sqReadout{overscroll-behavior:auto}
+}
+@media(max-width:370px){
+ .sqRosterAll{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sqBanner{padding:.8em}
+ .sqHead nav,.sqFoot,.sqBranches{gap:.3em}
+}

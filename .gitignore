@@ -1,0 +1,22 @@
+node_modules/
+check/
+dist/
+coverage/
+*.log
+*.zip
+.env
+.env.*
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+
+# Generated offline games and supplementary galleries
+/*.html
+!/index.html
+!/九州·争鸣.html
+/*.csv
+/*.json
+!/package*.json
+/四族平衡对照.md
+/分阶段交战对照.md

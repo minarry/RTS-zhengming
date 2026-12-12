@@ -1,0 +1,111 @@
+/* Keep the right edge free for panning. The guide and its closed state
+   share the same safe area above the command bar. */
+#mentorGuide{
+  --mt-top:14px;--mt-bottom:4.8em;
+  position:absolute;z-index:3;top:calc(var(--bar) + var(--mt-top));right:20px;
+  width:min(22em,28vw);max-height:calc(100% - var(--dock) - var(--bar) - var(--mt-top) - var(--mt-bottom));
+  display:flex;flex-direction:column;
+  border:1px solid #a68851;border-top:2px solid #dfb576;border-radius:3px;
+  background:linear-gradient(155deg,#102c2ef7,#081b20f5);box-shadow:0 4px 16px #071a1c60;
+  font-size:clamp(12px,1vw,16px);color:#d8e9e4;line-height:1.56;
+  scrollbar-width:thin;scrollbar-color:#967c49 #102628;
+}
+#arena:has(#learnTalent:not([hidden])) #mentorGuide{--mt-top:4.8em}
+#arena:has(#mentorGuide) #tip{z-index:4}
+#mentorGuide header,#mentorGuide footer,#mentorGuide .mtStep{display:flex;align-items:center;justify-content:space-between;gap:.35em}
+#mentorGuide header{flex:none;background:linear-gradient(90deg,#203e3b,#112f31);padding:.38em .64em .38em .9em;color:var(--gold);font-weight:600}
+#mentorGuide header [data-mentor=fold]{font-size:1.25em;width:1.4em;height:1.4em;line-height:1}
+#mentorGuide.mtFold{width:auto}
+#mentorGuide section,#mentorGuide .mtIndex{display:flex;flex-direction:column;min-height:0;padding:.75em 1em}
+#mentorGuide section>*,#mentorGuide .mtIndex>*{flex:none}
+#mentorGuide .mtLinks,#mentorGuide .mtTip{flex:0 1 auto;overflow-y:auto;scrollbar-width:thin}
+#mentorGuide strong{font:700 1.17em var(--serif);letter-spacing:.06em;color:var(--light)}
+#mentorGuide small{font-size:max(11px,.87em);color:#9ebcb5;letter-spacing:.08em}
+#mentorGuide .mtTip{margin:.55em 0 .66em;line-height:1.65;text-wrap:pretty}
+#mentorGuide .mtTip kbd{font:700 1em Consolas,monospace;color:#ffe0a0;background:#354439;border:1px solid #ba9e6d8a;border-radius:3px;padding:0 .21em}
+#mentorGuide [data-mentor=act],#mentorGuide .mtIndex [data-mentor=auto]{width:100%;padding:.36em .8em;border:1px solid #af965e;border-radius:2px;background:linear-gradient(#7655287a,#6e4e2444);color:#fae1ae}
+#mentorGuide [data-mentor=act]:hover,#mentorGuide .mtIndex [data-mentor=auto]:hover{border-color:#ffdb90;background:#705628}
+#mentorGuide .mtGoal{margin-top:.6em;font-size:max(11.5px,.93em);color:#d0b782}
+#mentorGuide footer{margin-top:.52em;padding-top:.38em;border-top:1px solid #c39e6438;font-size:max(12px,.94em);color:#bbd1ca}
+#mentorGuide footer button{min-height:1.62em;min-width:1.6em}
+#mentorGuide .mtOn,#mentorGuide .mtLinks .mtDone{color:var(--jade)}
+#mentorGuide .mtRules{font-size:max(11.5px,.91em);color:#d6c299}
+#mentorGuide .mtRules p,#panel .mentorReport .mtRules p{display:flex;align-items:baseline;gap:.6em;margin:0 0 .15em}
+#mentorGuide .mtRules span,#panel .mentorReport .mtRules span{color:var(--gold);white-space:nowrap}
+#mentorGuide .mtLinks{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;
+  height:15.5em;gap:.32em;margin:.62em 0 .74em
+}
+#mentorGuide .mtLinks button{font-size:max(12px,.96em);border:1px solid #a8c8bc33;padding:0;background:#10282e}
+#mentorGuide .mtLinks button.mtHere{border-color:#ceb073;color:#ffdb9d;background:#59462859}
+#mentorGuide .mtLinks button:hover{border-color:var(--gold)}
+#arena .mentorFocus{outline:2px solid #f4c068;outline-offset:1px;box-shadow:0 0 12px #ffce687a}
+#arena #wallet.mentorFocus{outline-offset:-3px}
+@media(max-width:1100px){
+  #mentorGuide{right:16px}
+  #mentorGuide section,#mentorGuide .mtIndex{padding:.58em .78em}
+}
+@media(max-width:960px){
+  #mentorGuide{--mt-bottom:4.25em}
+  #arena:has(#learnTalent:not([hidden])) #mentorGuide{--mt-top:4.25em}
+}
+@media(max-width:930px){
+  #mentorGuide{--mt-top:4.25em;width:min(22em,34vw)}
+}
+@media(max-width:830px){
+  #mentorGuide{--mt-bottom:.75em}
+}
+@media(max-width:790px){
+  #arena:has(#mentorGuide) #alerts{max-width:59%}
+}
+@media(max-height:680px){
+  #mentorGuide .mtIndex{padding:.42em .8em}
+  #mentorGuide .mtRules p{margin-bottom:0}
+  #mentorGuide .mtLinks{height:14.4em;gap:.24em;margin:.48em 0 .58em}
+  #mentorGuide .mtGoal{margin-top:.36em}
+}
+@media(max-height:560px){
+  #mentorGuide{line-height:1.48}
+  #mentorGuide .mtTip{line-height:1.5;margin:.35em 0 .44em}
+  #mentorGuide .mtLinks{height:13em;margin:.36em 0 .44em}
+  #mentorGuide .mtIndex [data-mentor=auto]{padding:.24em .8em}
+  #mentorGuide footer{margin-top:.3em;padding-top:.28em}
+}
+
+/* Ordinary matches use a different results panel. In practice, keep both
+   action buttons available, even with the records and timelines expanded. */
+#panel:has(.mentorReport){
+  display:flex;flex-direction:column;width:min(92vw,59em);padding:1.55em;
+  max-height:92vh;overflow:hidden;font-size:clamp(13px,1.08vw,16px)
+}
+#panel:has(.mentorReport)>h2{flex:none;font-size:1.65em;margin-bottom:.85em;padding-bottom:.65em}
+#panel:has(.mentorReport)>.actions{flex:none;border-top:var(--line);margin-top:1em;padding-top:.95em}
+#panel:has(.mentorReport)>.center{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.52em 1.5em;
+  align-items:center;align-content:start;overflow-y:auto;min-height:0;scrollbar-width:thin
+}
+#panel:has(.mentorReport)>.center>*{grid-column:1;margin:0}
+#panel:has(.mentorReport)>.center>p{line-height:1.6}
+#panel:has(.mentorReport)>.center>.mentorReport{
+  grid-column:2;grid-row:1 / span 8;align-self:stretch;
+  background:#06191d94;border-left:2px solid var(--gold);padding:1em 1.15em;text-align:left
+}
+#panel .mentorReport b{color:var(--gold);font-size:1.14em}
+#panel .mentorReport p{font-size:.96em;margin:.6em 0;line-height:1.65;color:#d5e2df;text-wrap:pretty}
+#panel .mentorReport .mtRules{margin:.7em 0}
+#panel .mentorReport summary{border-top:var(--line);padding-top:.6em;color:var(--jade);cursor:pointer}
+#panel .mentorReport .mtLog,#panel .mentorReport .mtStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.5em}
+#panel .mentorReport .mtLog{row-gap:.28em;color:#ddc596;font-size:.94em;margin-top:.7em}
+#panel .mentorReport time{font-variant-numeric:tabular-nums;color:#a1beb8;margin-right:.68em}
+@media(max-height:620px),(max-width:850px){
+  #panel:has(.mentorReport){padding:1em 1.25em}
+  #panel:has(.mentorReport)>h2{font-size:1.4em;margin-bottom:.6em;padding-bottom:.45em}
+  #panel:has(.mentorReport)>.center{gap:.4em 1em}
+  #panel:has(.mentorReport)>.actions{margin-top:.68em;padding-top:.68em}
+  #panel:has(.mentorReport)>.center>.mentorReport{padding:.8em .95em}
+}
+@media(max-width:700px){
+  #panel:has(.mentorReport){width:94vw}
+  #panel:has(.mentorReport)>.center{display:flex;flex-direction:column;align-items:stretch}
+}
+

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>九州·争鸣 · 兵种与技能全鉴</title>
+<style>
+:root{--ink:#1b3738;--mute:#586e6c;--edge:#dcdcd0;--paper:#fffef8;--jade:#11665c;--gold:#e9c58a;--serif:"STSong","Songti SC",SimSun,serif}
+*{box-sizing:border-box}body{margin:0;background:#f0efe7;color:var(--ink);font:14px/1.63 "Microsoft YaHei UI","PingFang SC",sans-serif}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none}button,select,input{outline-offset:2px}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #c38231}button:hover,.link:hover{color:#97520f}h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:var(--serif)}h2{font-size:24px}h3{font-size:19px}small,.muted,footer{color:var(--mute);font-size:13px}strong{font-weight:600}select,input{max-width:100%;min-width:0;background:#fffef9;border:1px solid #cfcfc2;border-radius:6px;padding:7px 9px}input::placeholder{color:#72827e}input[type=search]{width:100%}svg{display:block}a{color:var(--jade)}.wrap{max-width:1410px;margin:auto;padding:0 clamp(14px,3vw,52px)}
+header{background:#112f32;color:#fff7e2;border-bottom:3px solid #cba66f}header .wrap,.brand,nav,.line,.hero,.names,.tabrow,.unit,.price,.pages,.switch{display:flex;align-items:center}header .wrap{justify-content:space-between;gap:20px;min-height:74px}.brand{gap:13px;white-space:nowrap}.brand h1{font-size:23px;letter-spacing:3px;line-height:1.25}.brand span{color:var(--gold);font:13px var(--serif);letter-spacing:3px}nav{gap:clamp(4px,1.45vw,26px);overflow-x:auto}nav button{white-space:nowrap;padding:0 5px;line-height:72px;font-size:15px;color:#ccdad5;position:relative}nav button:hover,nav button.on{color:#ffdda7}nav button.on:after{content:"";display:block;height:4px;background:#efc383;position:absolute;bottom:0;left:0;right:0}
+main.wrap{margin-top:22px;min-height:80vh}footer.wrap{padding-top:22px;padding-bottom:22px}#catalog{display:grid;grid-template-columns:clamp(280px,25vw,348px) minmax(0,1fr);align-items:start;gap:20px}#catalog[hidden],[hidden]{display:none!important}
+.panel,aside{background:var(--paper);border:1px solid var(--edge);border-radius:12px;box-shadow:0 3px 10px #19332b05}.panel{padding:20px 23px;min-width:0}.panel+.panel{margin-top:15px}aside{position:sticky;top:12px;overflow:hidden;display:flex;flex-direction:column;height:max(352px,calc(100dvh - 118px))}.filters{padding:14px;border-bottom:1px solid var(--edge)}.line{justify-content:space-between;gap:10px;flex-wrap:wrap}.filters h2{font-size:19px}.switch{gap:4px;margin:10px 0}.switch button{flex:1;white-space:nowrap;color:var(--mute);padding:5px;border-radius:5px}.switch button.on{background:var(--jade);color:white}.selects{display:grid;grid-template-columns:1fr 1fr .72fr;gap:5px;margin-top:8px}
+.selects select{appearance:none;width:100%;padding:6px 15px 6px 5px;font-size:13px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-size:4px 4px;background-position:right 9px center,right 5px center;background-repeat:no-repeat}
+.clear,.link{color:var(--jade);font-weight:600;padding:0}#list{position:relative;flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#b6c8bc transparent}.unit{width:100%;text-align:left;gap:11px;padding:8px 13px;border-bottom:1px solid #e9e8df;position:relative}.unit:hover{background:#f5f2e7}.unit.on{box-shadow:inset 4px 0 var(--jade);background:#deeee6;color:#154e45}.unit canvas{width:47px;height:47px;border-radius:50%;background:#e8e8db}.unit.on canvas{background:#cbdfd6}.unit span{display:grid}.unit b{font-size:15px}.unit small{font-size:12px}.unit i{font-style:normal;font-size:12px;color:var(--mute);margin-left:auto}.empty{padding:26px;text-align:center}
+#detail{min-width:0;container-type:inline-size}.sheet{background:var(--paper);overflow:hidden;border-radius:12px;box-shadow:0 5px 14px #182f3109;margin-bottom:16px;border:1px solid var(--edge)}.hero{display:grid;grid-template-columns:minmax(0,1fr) min(35%,178px);gap:14px;position:relative;isolation:isolate;color:#f6f3de;min-height:190px;background:radial-gradient(ellipse at 82% 68%,var(--accent),transparent 47%),#123135;padding:6px 5% 6px 28px;overflow:hidden}.mount{position:absolute;inset:0;width:100%;height:100%;z-index:-2}.crest{position:relative;aspect-ratio:1;display:grid;place-items:center;min-width:0}.crest:before,.crest:after{content:"";position:absolute;border:1px solid #e1c7865c;aspect-ratio:1;width:86%;border-radius:100%;outline:1px solid #e1c7862b;outline-offset:6px}.crest:after{width:61%;border-radius:3px;transform:rotate(45deg);border-color:#e1c78636}.crest canvas{width:100%;height:auto;min-width:0;z-index:1;filter:drop-shadow(0 9px 5px #0b232b66)}.byline{color:var(--gold);letter-spacing:2px;font-size:13px}.hero h2{font-size:clamp(28px,2.55vw,40px);line-height:1.4;margin:7px 0 10px;letter-spacing:3px}.hero .desc{padding:10px 0}.tags{display:flex;gap:6px;flex-wrap:wrap}.tags span,.tags b{padding:2px 9px;border-radius:4px;font-size:13px;font-weight:400;background:#edf9f815;border:1px solid #d6ece53d;color:#eef8ef}.tags b{color:#ffdb99;background:#dcad5320;border-color:#eabd7844}.numbers{display:grid;grid-template-columns:repeat(7,1fr);padding:14px 0}.numbers div{text-align:center;border-right:1px solid var(--edge)}.numbers div:last-child{border:0}.numbers strong{display:block;font:600 21px/1.4 Georgia,serif;font-variant-numeric:tabular-nums}.price{border-top:1px solid #e1e2d8;flex-wrap:wrap;gap:3px 18px;padding:10px 20px;color:#395452;background:#f8f8ef;font-size:13px}.price b{color:var(--ink)}.data{font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1.35fr;gap:16px;margin:15px 0}.pair .panel{margin:0}.passive{display:flex;gap:18px;align-items:flex-start}.sign{background:#f6ead4;color:#88581c;font-size:13px;padding:3px 10px;border-radius:5px;white-space:nowrap}.passive h3{display:inline-block;margin-right:10px}.passive p{display:inline}.passive small{display:block;margin-top:4px}.skill-head{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.skill-head [data-hero]{width:74px;height:74px;flex:none;border-radius:8px;background:#123135}
+.names{gap:8px;flex-wrap:wrap}.names i{font:600 17px/30px Georgia;text-align:center;border-radius:6px;background:#17665b;color:white;width:30px}.names i.e{background:#89531f}.skill-meta{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px}.skill p,.rule p{margin-top:9px}.skill .auto{border-top:1px dashed var(--edge);padding-top:10px;font-size:13px;color:#466362}.auto b{color:var(--jade);margin-right:5px}.values{color:#854914;font-weight:600}.skill .values{margin-top:6px;background:#f7f1e3;display:inline-block;font-size:13px;border-radius:5px;padding:3px 8px}.panel .line+p,.vs p{margin-top:7px}.vs select{font-size:14px;max-width:100%}.vs .line{margin-bottom:10px}.vs strong{color:#8d521e}.vs .target{color:var(--jade);font-weight:600}.rule h3{display:flex;align-items:center;gap:12px}.rule h3:before{content:"";width:8px;height:8px;transform:rotate(45deg);background:#b28854}.rule{scroll-margin-top:20px}.lead{margin:0 0 17px}.lead p{color:var(--mute);margin-top:5px}.pages{margin:12px 0 16px;gap:8px;flex-wrap:wrap}.pages a{text-decoration:none;border:1px solid #c3cec3;background:#f9f9ef;padding:5px 12px;border-radius:6px}.pages a:hover{background:#deeee6}.headform{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.headform input{flex:1 1 190px}.headform select{flex:0 1 auto}.tablebox{overflow:auto;margin-top:12px;border:1px solid #dedfd4;border-radius:7px}.tablebox.big{max-height:max(252px,calc(100dvh - var(--top,310px)))}table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:9px 11px;vertical-align:top}tr+tr td{border-top:1px solid #e8e9de}th{background:#e5ede5;font-weight:600;color:#38584e;position:sticky;top:0;white-space:nowrap}tr:nth-child(even){background:#fafaf4}tbody tr:hover{background:#f3f0dd}td:first-child{font-weight:600;white-space:nowrap}td:not(:last-child){white-space:nowrap}th button{padding:0;white-space:nowrap;font-size:inherit}th button:hover{text-decoration:underline}
+:is(.rule,.big) :is(td,th):first-child{position:sticky;left:0;background:#f4f5e9;box-shadow:1px 0 #dce2d8}
+:is(.rule,.big) th:first-child{z-index:2;background:#d9e7dc}
+.big .wraptext,.rule .wraptext{white-space:normal;min-width:175px}
+.big .wraptext{min-width:235px}
+.big th,.big td{padding:8px 5px}
+.big.skills td:nth-child(9){min-width:130px;white-space:normal}
+.big.skills td:nth-child(10){min-width:305px;white-space:normal}
+.big.stats td:nth-child(20){min-width:100px;white-space:normal}
+.big.stats td:last-child{min-width:190px;white-space:normal}
+.rule .tablebox{scrollbar-color:#94afa2 #edf2eb;scrollbar-width:thin}
+@media(max-width:1100px){.rule :is(td,th){padding-inline:7px}}
+@media(max-width:540px){.rule :is(td,th){font-size:12px;padding-inline:5px}.rule .tablebox td.wraptext{min-width:140px}}
+.rule td:nth-child(2):last-child{min-width:0;white-space:normal}
+.vs td:nth-child(2),.vs td:last-child{white-space:normal}
+.big th{z-index:1}.big td{white-space:nowrap}.big th[aria-sort]{color:var(--jade);background:#d3e4d6}.rule .generation{font-size:13px}
+@media(max-width:1050px){header .wrap{display:block;padding-top:13px}.brand h1{font-size:22px}.brand h1,.brand span{display:inline-block}.brand span{margin-left:12px}.brand svg{height:37px}nav{justify-content:space-between}nav button{line-height:49px;font-size:14px}aside{height:max(352px,calc(100dvh - 134px))}main.wrap{margin-top:16px}#catalog{gap:13px;grid-template-columns:255px minmax(0,1fr)}.panel{padding:16px}.pair{gap:12px}.hero{padding-inline:18px}.numbers small{font-size:12px}.numbers strong{font-size:18px}.numbers{gap:0}.tags span,.tags b{font-size:12px;padding:2px 5px}.passive{gap:10px}}
+@media(max-width:760px){#catalog{display:block}aside{position:static;height:auto;min-height:0;margin-bottom:14px}.filters{padding:10px 13px}.switch{margin:5px 0}.filters h2{font-size:16px}.selects{margin-top:5px}#list{display:flex;overflow:auto}.unit{width:auto;flex:none;padding:7px 11px;gap:5px}.unit canvas{width:38px;height:38px}.unit i{display:none}.unit.on{box-shadow:inset 0 -3px var(--jade)}.hero{min-height:156px;padding-inline:14px}.byline{letter-spacing:1px;font-size:12px}.hero h2{font-size:26px}.passive{display:block}.sign{display:inline-block;margin-right:8px}.passive p{display:block;margin-top:7px}.price{padding:9px 14px}.panel{padding:14px}.lead h2{font-size:22px}.vs select{width:100%}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px;margin-top:7px}nav button{line-height:36px;font-size:13px}nav button.on:after{height:2px}.brand h1{font-size:20px}.brand span{letter-spacing:1px}.unit b{font-size:14px}}
+@media print{nav,aside,.filters,.pages,.headform,.clear,footer{display:none}#catalog{display:block}.tablebox,.tablebox.big{max-height:none;overflow:visible}.panel,.sheet{break-inside:avoid}body{background:white}*{print-color-adjust:exact}}
+@container(min-width:621px){
+  .skill-head{min-height:74px}
+  .skill{display:flex;align-items:start;flex-direction:column}
+  .skill-head{width:100%}
+  .skill .values+p{margin-bottom:10px}
+  .skill .auto{margin-top:auto;width:100%}
+}
+@media(max-width:760px){
+  .big.skills :is(table,thead,tbody){display:block}
+  .big.skills thead{position:sticky;top:0;z-index:2;background:#e5ede5}
+  .big.skills tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;padding:10px}
+  .big.skills thead tr{gap:0 9px;padding:5px 10px}
+  .big.skills :is(td,th){display:block;position:static;padding:0;box-shadow:none;background:none;border:none}
+  .big.skills thead button{line-height:2}
+  .big.skills tbody tr+tr{border-top:1px solid var(--edge)}
+  .big.skills tbody td:nth-child(1),.big.skills tbody td:nth-child(2){font-size:15px;font-weight:600}
+  .big.skills tbody td:nth-child(3){margin-left:auto;color:var(--mute)}
+  .big.skills tbody td:nth-child(4){order:-1;font:bold 14px/1.6 Georgia;color:#89531f}
+  .big.skills tbody td:nth-child(5){width:100%;color:var(--mute)}
+  .big.skills tbody td:nth-child(n+9){width:100%;min-width:0;white-space:normal}
+  .big.skills tbody td:nth-child(9){color:#854914;font-weight:600}
+  .big.skills tbody td:is(:nth-child(6),:nth-child(7),:nth-child(8),:nth-child(11)):before{content:attr(data-label);margin-right:5px;color:var(--mute)}
+}
+@media(max-height:375px){aside{position:static}}
+@media(max-width:540px){
+  .headform{display:grid;grid-template-columns:1fr 1fr}
+  .headform input{grid-column:1/-1}
+  .pages{gap:6px}.pages a{padding:5px 8px;font-size:13px}
+  td,th{padding:8px 7px}
+  .brand{gap:7px}.brand span{margin-left:6px}
+  .tags span,.tags b{padding:2px 4px}
+}
+@container(max-width:620px){
+  .pair{grid-template-columns:1fr}
+  .vs td,.vs th{padding:8px 6px}
+}
+@container(max-width:445px){
+  .hero{gap:8px}
+  .numbers{grid-template-columns:repeat(12,1fr);gap:9px 0}
+  .numbers div{grid-column:span 3}.numbers div:nth-child(4){border:0}
+  .numbers div:nth-child(n+5){grid-column:span 4}
+  .price{gap:3px 12px}.price span:first-of-type{order:1;flex-basis:100%}
+  .price b:last-child{order:2}
+  .growth th,.growth td,.vs td,.vs th{padding:8px 4px;font-size:12px}
+  .growth th span{display:none}
+}
+@container(max-width:350px){
+  .growth th,.growth td,.vs td,.vs th{padding-inline:3px}
+  .vs td:first-child{min-width:66px}
+  .skill-head [data-hero]{width:62px;height:62px}
+}
+</style>
+<header><div class="wrap"><div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#e9c58a"><path d="M22 1 43 22 22 43 1 22Z M22 7 37 22 22 37 7 22Z"/><path fill="#e9c58a" d="M22 10 25 19 34 22 25 25 22 34 19 25 10 22 19 19Z"/><circle cx="22" cy="22" r="2.7" fill="#133738"/></svg><div><h1>九州·争鸣</h1><span>兵种与技能全鉴</span></div></div><nav id="nav" aria-label="图鉴栏目"></nav></div></header>
+<main class="wrap"><div id="catalog"><aside><div class="filters"><div class="line"><h2>兵种名录 <small id="count"></small></h2><button class="clear" id="reset">重置</button></div><div class="switch" id="factions"></div><input type="search" id="search" placeholder="搜兵种、技能、效果或建筑" aria-label="搜索兵种"><div class="selects"><select aria-label="防御类型" id="def"></select><select aria-label="普攻类型" id="atk"></select><select aria-label="对空能力" id="air"></select></div></div><div id="list"></div></aside><div id="detail"></div></div><div id="reader" hidden></div></main>
+<footer class="wrap" id="foot"></footer>
+<script>
+/* game */
+</script>
+<script>
+const book=/* book */;
+
+'use strict';
+const $=id=>document.getElementById(id), A=Affinity, {units,buildings,wild}=book, targets=[...units,...buildings,...wild],races=DATA.races;
+const tabs=['兵种图鉴','属性总表','技能总表','克制与战斗','建筑与研究','逐鹿与守兽'];
+let current=units.find(d=>d.attack==='volley'),target=units.find(d=>d.attack==='s_titan'),faction=-1;
+const option=(text,value)=>'<option value="'+value+'">'+text+'</option>';
+const options=(labels)=>labels.map((v,i)=>option(v,i?v:'')).join('');
+const btn=(content,key,cls='')=>'<button class="'+cls+'" data-id="'+key+'">'+content+'</button>';
+const unitLink=d=>btn(d.name,d.id,'link');
+function table(head,rows,kind='',sort=-1,dir=1){
+  const cols=head.map((label,i)=>kind?'<th'+(i===sort?' aria-sort="'+(dir===1?'ascending':'descending')+'"':'')+'><button data-sort="'+i+'">'+label+(sort===i?dir===1?' ↑':' ↓':'')+'</button></th>':'<th>'+label+'</th>');
+  const cell=(v,i)=>'<td'+(kind==='skills'?' data-label="'+head[i]+'"':'')+(typeof v==='string'&&v.length>18&&!v.includes('<')?' class="wraptext"':'')+'>'+v+'</td>';
+  return '<div class="tablebox'+(kind?' big '+kind:'')+'"><table><thead><tr>'+cols.join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(cell).join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+const summary=(title,desc)=>'<div class="lead"><h2>'+title+'</h2><p>'+desc+'</p></div>';
+const portrait=(d,hero=false)=>'<canvas width="260" height="260" data-art="'+d.id+'" '+(hero?'data-hero':'')+' aria-hidden="true"></canvas>';
+const pics=new Map();
+function draw(parent){
+  for(const c of parent.querySelectorAll('[data-art]')){
+    const d=units.find(u=>u.id===c.dataset.art),ctx=c.getContext('2d');
+    const hero=c.hasAttribute('data-hero'),key=d.id+(hero?':hero':''),extra=hero?17:0;
+    if(pics.has(key)){ctx.drawImage(pics.get(key),0,0);continue}
+    const [w,h,b]=Art.extent(d.role,d.air,hero),s=(hero?239:210)/Math.max(w*2,h+b+extra);
+    ctx.save();ctx.translate(130,130+(h-b+extra)*s/2);ctx.scale(s,s);
+    Art.draw(ctx,{id:1,race:d.race,type:d.role,team:0,portrait:true,face:1,air:d.air,hp:d.hp,maxHp:d.hp,progress:1,attackCd:0,hero,order:{type:'idle'},lastStrike:-10},.85);
+    ctx.restore();pics.set(key,c);
+  }
+}
+const mountains='<svg class="mount" viewBox="0 0 850 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><pattern id="dots" width="33" height="33" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#fce5a6" opacity=".15"/></pattern></defs><path d="M0 0H850V210H0Z" fill="url(#dots)"/><circle cx="444" cy="80" r="37" fill="#f4e5b4" opacity=".08"/><g fill="#b9d1ba" opacity=".14"><path d="M0 191L111 176 211 191 331 142 354 151 377 128 413 112 446 74 481 108 500 99 554 131 610 109 687 162 780 99 804 109 850 64V210H0Z"/></g><path fill="#0d292c" opacity=".58" d="M0 196L105 178 219 201 304 185 415 130 453 145 488 126 511 145 545 100 600 159 640 164 697 177 737 155 773 162 816 112 850 135V210H0Z"/><path d="M200 210 370 181 455 195 525 168 640 201 716 188 748 199 850 162V210H200Z" fill="#0c2428" opacity=".7"/></svg>';
+const dataLine=(label,n)=>'<div><small>'+label+'</small><strong>'+n+'</strong></div>';
+function skillCard(s){
+  const hero=s.key==='E',title=hero?current.heroTitle+' · 英雄技':'一级战技';
+  const details=['冷却 '+s.cd+' 秒',s.radius?'范围 '+s.radius+' 格':'仅自身'];
+  if(s.duration)details.push('持续 '+s.duration+' 秒');
+  return '<section class="panel skill"><div class="skill-head"><div><div class="names"><i class="'+s.key.toLowerCase()+'">'+s.key+'</i><h3>'+s.name+'</h3></div>'+
+    '<small>'+title+' · '+s.label+'</small></div>'+(hero?portrait(current,true):'')+'</div>'+
+    '<div class="skill-meta muted">'+details.map(v=>'<span>'+v+'</span>').join('')+'</div>'+
+    '<p class="values">'+s.powerText+'</p><p>'+s.desc+'</p><p class="auto"><b>自动</b>'+s.timing+'</p></section>';
+}
+function showDetail(){
+  const d=current,r=races[d.race];
+  const tags=[d.reachClass+d.pattern,d.bodyClass+' · 半径 '+d.bodyRadius+' 格',d.category==='普通'?'普通 · '+d.def:d.def,d.air?'空中':'地面',d.antiAir?'可对空':'普攻限地'];
+  const stats=[['生命',d.hp],['攻击',d.damage],['射程',d.range],['间隔 / 秒',d.period],['每秒伤害',d.dps],['移速',d.speed],['视野',d.vision]];
+  $('detail').innerHTML='<section class="sheet"><div class="hero" style="--accent:'+['#447765','#985138','#387a8c','#6f527e'][d.race]+'">'+mountains+'<div class="desc"><div class="byline">'+r.name+'　/　'+r.title+'　·　'+(d.role==='worker'?'工人':'战兵')+'</div><h2>'+d.name+'</h2><div class="tags"><b>'+d.attackType+'普攻</b>'+(d.attackElement&&!d.basic.elemental?'<b>'+d.attackElement+'元素技能</b>':'')+tags.map(t=>'<span>'+t+'</span>').join('')+'</div></div><div class="crest">'+portrait(d)+'</div></div><div class="numbers">'+stats.map(l=>dataLine(...l)).join('')+'</div><div class="price"><b>'+d.fromName+'</b><span>金矿 '+d.cost[0]+'　灵木 '+d.cost[1]+'　'+r.resource+' '+d.cost[2]+'</span><span>训练 '+d.time+' 秒</span><span>人口 '+d.pop+'</span>'+(d.need==='—'?'':'<b>还需 '+d.need+'</b>')+'</div></section>'+
+    '<div class="panel passive"><span class="sign">普攻与被动</span><div><h3>'+d.style+'</h3><p>'+d.trait+'</p><small>'+d.note+'</small></div></div><div class="pair">'+d.skills.map(skillCard).join('')+'</div>'+
+    '<section class="panel vs"><div class="line"><h3>对阵试算</h3><select id="target" aria-label="受击目标"></select></div><p><b>进攻　</b>'+d.counter+'</p><p><b>防守　</b>'+d.hint+'。</p><div id="calc"></div></section>'+
+    '<section class="panel growth"><div class="line"><h3>等级成长</h3><small>被击杀提供 '+d.xp+' 经验</small></div>'+
+    table(['等级','一级','二级','三级','四级<span> · 可晋升</span>','五级'],[['累计经验',0,50,140,280,460],['生命',...d.levels.map(l=>l[0])],['攻击',...d.levels.map(l=>l[1])]])+
+    '<p class="muted">4 级起按 I 晋升，解锁 E 与号令，攻速 ×1.1。每级主城开放 1 席，最多同时 3 名。每兵种每局限一次。阵亡 30 秒后可由其他兵种补位。技能基础数值不随等级增长。</p></section>'+
+    '<div class="panel rule"><h3>'+r.name+' · '+r.trait+'</h3><p>'+book.economy[d.race].parts[0]+'</p><p class="muted">右键技能图标或按 D、F，分别开关战技、英雄技自动释放。手动施放与自动共享冷却。</p></div>';
+  $('target').innerHTML=[...races.map(r=>r.name),'建筑','中立守兽'].map((name,i)=>'<optgroup label="'+name+'">'+(i<4?units.filter(t=>t.race===i):i===4?buildings:wild).map(t=>option((i===4?t.faction+' · ':'')+t.name+' · '+t.def,t.id)).join('')+'</optgroup>').join('');
+  $('target').value=target.id;
+  $('target').onchange=()=>{target=targets.find(t=>t.id===$('target').value);calculate()};
+  calculate();draw($('detail'));
+}
+function calculate(){
+  const a=current,b=target;
+  function hit(label,p,scale,skip=''){
+    if(skip)return [label,'—',skip,'—'];
+    if(A.immune(p,b))return [label,'精神免疫','0','不叠层'];
+    const sections=[];
+    for(const [key,k] of [['physical','物理'],['elemental',p.element],['mental','精神']]){
+      if(!p[key])continue;
+      const m=1-A.resist(b,key,p.element)/100;
+      sections.push(k+' '+p[key]+(m===1?'':m?' × '+Number(m.toFixed(2)):'（免疫）'));
+    }
+    const shell=b.attack==='shell';
+    const raw=(label==='普攻'?A.amount(a.basic,b)*(a.damage*scale):A.amount(p,b)*scale)*(shell ? .75 : 1);
+    const effects=A.trigger(p,b);
+    return [label,sections.join(' + ')+(scale===1?'':'，合计 × '+Number(scale.toFixed(3)))+(shell?'，龟甲 × 0.75':''),'<strong>'+Math.max(1,Math.round(raw))+' 点</strong>',effects||'—'];
+  }
+  const primary={...a.basic};
+  for(const k of ['physical','mental','elemental'])primary[k]*=a.damage;
+  const rows=[hit('普攻',primary,1+A.specialty(a,b)/100,b.air&&!a.antiAir?'无法对空':'')];
+  for(const s of a.skills){
+    const fail=!s.parts?'辅助技能':b.building&&!['shot','blast','chain','shatter'].includes(s.kind)?'不打建筑':'';
+    const scale=s.kind==='shatter'?(b.building?1:.5):(b.building ? .5 : 1);
+    rows.push(hit(s.key+' '+s.name,s.parts,scale,fail));
+  }
+  $('calc').innerHTML='<p class="target">'+b.name+' · '+b.def+'　'+b.hint+'</p>'+table(['攻击','分量与倍率','预计伤害','命中叠层'],rows)+'<p class="muted">按一级普攻、技能基础值和满血主目标试算，计入抗性、固定专长、玄龟常驻减伤与技能目标倍率。晋升后解锁 E。未计蓄力、低血量效果、阵型、科技、护体、天赋、次伤或持续伤害，不按剩余生命截断。叠层按未进入保护期预览。</p>';
+}
+const searchText=d=>[d.name,d.heroTitle,d.faction,d.category,d.def,d.attackType,d.desc,d.note,A.offense(d),d.fromName,d.need,d.air?'空中 飞行':'地面',d.antiAir?'对空':'限地',...d.skills.flatMap(s=>[s.name,s.desc,s.label,s.powerText])].join(' ').toLowerCase();
+const match=(text,q)=>q.toLowerCase().trim().split(/\s+/).every(word=>text.includes(word));
+function roster(reveal=false){
+  const selected=id=>$(id).value;
+  const list=units.filter(d=>(faction<0||d.race===faction)&&(!selected('def')||[d.def,d.category].includes(selected('def')))&&d.attackType.includes(selected('atk'))&&(!selected('air')||(selected('air')==='空中'?d.air:selected('air')==='对空'?d.antiAir:!d.antiAir))&&match(searchText(d),selected('search')));
+  $('count').textContent=list.length+' / '+units.length;
+  $('factions').innerHTML=['全部',...races.map(r=>r.name)].map((r,i)=>'<button data-f="'+(i-1)+'" class="'+(faction===i-1?'on':'')+'">'+r+'</button>').join('');
+  if(list.length&&!list.includes(current))current=list[0];
+  $('list').innerHTML=list.map(d=>btn(portrait(d)+'<span><b>'+d.name+'</b><small>'+d.def+' · '+d.attackType+'</small></span><i>'+d.faction+'</i>',d.id,'unit'+(current===d?' on':''))).join('')||'<div class="empty">没有匹配的兵种</div>';
+  draw($('list'));
+  if(list.length)showDetail();else $('detail').innerHTML='<div class="panel empty">试试“禁法”“中毒”或“治疗”，也可点击重置清空条件。</div>';
+  if(reveal){
+    revealUnit();
+    if(window.scrollY>$('catalog').offsetTop&&getComputedStyle($('list').parentNode).position==='sticky')window.scrollTo(0,0);
+  }
+}
+function revealUnit(){
+  const list=$('list'),active=list.querySelector('.on');
+  if(!active)return;
+  if(active.offsetTop<list.scrollTop||active.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)
+    list.scrollTop=active.offsetTop-(list.clientHeight-active.offsetHeight)/2;
+  if(active.offsetLeft<list.scrollLeft||active.offsetLeft+active.offsetWidth>list.scrollLeft+list.clientWidth)
+    list.scrollLeft=active.offsetLeft-(list.clientWidth-active.offsetWidth)/2;
+}
+function fitPage(){
+  if(!$('catalog').hidden)return revealUnit();
+  const hint=$('wideHint');
+  if(hint)hint.hidden=![...$('reader').querySelectorAll('.tablebox')].some(el=>el.scrollWidth>el.clientWidth);
+  const grid=$('rows')?.firstChild;
+  if(grid){
+    $('swipe').hidden=grid.scrollWidth<=grid.clientWidth;
+    grid.style.setProperty('--top',Math.ceil(grid.getBoundingClientRect().top+scrollY+36)+'px');
+  }
+}
+window.addEventListener('resize',fitPage);
+
+function reset(){
+  faction=-1;
+  for(const id of ['search','def','atk','air'])$(id).value='';
+  roster(true);
+}
+function directory(skills){
+  const head=skills?['所属单位','技能','阵营','按键','类别','冷却','范围','持续','分量或强度','效果','自动释放条件']:['兵种','阵营','防御','普攻','空地','对空','生命','攻击','射程','间隔','每秒伤害','移速','视野','人口','金矿','灵木','族属','训练秒','来源','前置','普攻与被动'];
+  const rows=skills?units.flatMap(d=>d.skills.map(s=>[d,s.name,d.faction,s.key,s.label,s.cd,s.radius||'自身',s.duration||'—',s.powerText,s.desc,s.timing])):units.map(d=>[d,d.faction,d.def,d.attackType,d.air?'空中':'地面',d.antiAir?'是':'否',d.hp,d.damage,d.range,d.period,d.dps,d.speed,d.vision,d.pop,...d.cost,d.time,d.fromName,d.need,d.reachClass+d.pattern+' · '+d.bodyClass+' · 半径 '+d.bodyRadius+' 格。'+d.desc]);
+  const types=skills?[...new Set(rows.map(r=>r[4]))]:['物理','元素','精神'];
+  $('reader').innerHTML=summary(skills?'技能总表':'属性总表',skills?'Q 为一级战技，E 为晋升后英雄技。冷却、持续按秒，范围按格。点击所属单位查看完整兵种卡。':book.reading)+
+    '<div class="panel"><div class="headform"><input type="search" placeholder="'+(skills?'搜索技能、单位、效果或释放条件':'搜索兵种、被动、前置建筑')+'" id="q" aria-label="搜索总表"><select id="race" aria-label="阵营">'+options(['全部阵营',...races.map(r=>r.name)])+'</select><select id="kind" aria-label="类型">'+options([skills?'全部技能':'全部普攻',...types])+'</select></div><div class="line"><small id="shown"></small><small>点击表头排序<span id="swipe"> · 左右滑动查看更多</span></small></div><div id="rows"></div></div>';
+  let sort=-1,dir=1;
+  const text=(r,i)=>i===0?r[0].name:r[i];
+  function display(){
+    const data=rows.filter(r=>(!$('race').value||r[0].faction===$('race').value)&&r[skills?4:3].includes($('kind').value)&&match([r[0].name,r[0].category,...r.slice(1)].join(' ').toLowerCase(),$('q').value));
+    if(sort>=0)data.sort((a,b)=>{const left=text(a,sort),right=text(b,sort);return dir*(typeof left==='number'&&typeof right==='number'?left-right:String(left).localeCompare(String(right),'zh-CN',{numeric:true}))});
+    $('shown').textContent='显示 '+data.length+' / '+rows.length+' 条';
+    const old=$('rows').firstChild?.scrollLeft||0;
+    $('rows').innerHTML=table(head,data.map(r=>[unitLink(r[0]),...r.slice(1)]),skills?'skills':'stats',sort,dir);
+    if(!data.length)$('rows').insertAdjacentHTML('beforeend','<div class="empty">没有匹配的条目，请调整搜索或筛选条件。</div>');
+    $('rows').firstChild.scrollLeft=old;
+    fitPage();
+  }
+  $('q').oninput=$('race').onchange=$('kind').onchange=display;
+  $('rows').onclick=e=>{const b=e.target.closest('[data-sort]');if(!b)return;const k=+b.dataset.sort;dir=sort===k?-dir:1;sort=k;display()};
+  display();
+}
+function showTab(i){
+  $('nav').innerHTML=tabs.map((name,j)=>'<button data-tab="'+j+'" class="'+(j===i?'on':'')+'">'+name+'</button>').join('');
+  $('catalog').hidden=i!==0;$('reader').hidden=i===0;
+  if(i===0)revealUnit();
+  if(i===1||i===2)directory(i===2);
+  if(i>2){
+    const blocks=i===3?book.rules:i===4?[book.production,...book.economy]:book.war;
+    $('reader').innerHTML=summary(tabs[i],i===3?book.intro:i===4?book.reading:'逐鹿模式专属机制。兵种抗性、元素与精神累积和经典模式相同。')+
+      '<small id="wideHint" hidden>宽表可左右滑动，首列固定显示。</small><div class="pages">'+blocks.map((s,k)=>'<a href="#p'+i+'-'+k+'">'+s.title+'</a>').join('')+'</div>'+
+      blocks.map((s,k)=>'<section class="panel rule" id="p'+i+'-'+k+'"><h3>'+s.title+'</h3>'+s.parts.map(p=>typeof p==='string'?'<p>'+p+'</p>':table(p.head,p.rows)).join('')+'</section>').join('');
+    fitPage();
+  }
+  window.scrollTo(0,0);
+}
+$('foot').textContent=book.sources;
+$('def').innerHTML=options(['全部防御','普通','轻甲','重甲','灵体',...A.elements.map(el=>el+'灵体'),'机械']);
+$('atk').innerHTML=options(['全部普攻','物理','精神','元素',...A.elements.map(el=>el+'元素')]);
+$('air').innerHTML=options(['空地','空中','对空','限地']);
+$('factions').onclick=e=>{const b=e.target.closest('[data-f]');if(b){faction=+b.dataset.f;roster(true)}};
+for(const id of ['def','atk','air','search'])$(id).oninput=()=>roster(true);
+$('reset').onclick=reset;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.hasAttribute('data-tab'))showTab(+b.dataset.tab);
+  if(b.hasAttribute('data-id')){
+    current=units.find(d=>d.id===b.dataset.id);
+    if(b.closest('#list')){
+      document.querySelectorAll('.unit').forEach(x=>x.classList.toggle('on',x===b));revealUnit();showDetail();window.scrollTo(0,0);
+    }else{showTab(0);reset()}
+  }
+});
+showTab(0);roster(true);
+</script>
+</html>

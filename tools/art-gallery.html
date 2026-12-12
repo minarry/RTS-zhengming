@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>九州·争鸣 · 美术与特效对照</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1150px;padding:22px;background:#08171c;color:#f5e8c7;font:15px/1.65 "Microsoft YaHei",sans-serif}
+h1,h2,p{margin:0}h1,h2{font-family:STKaiti,KaiTi,serif;letter-spacing:.06em}h1{font-size:30px}h2{font-size:21px;color:var(--tone)}small,p,footer{color:#afc5c2}small{font-size:13px}header,nav,section,article>div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,article>div{justify-content:space-between}nav{margin:14px 0 10px}section{margin-bottom:12px}
+button,select{background:#11292f;border:1px solid #365058;border-radius:5px;color:inherit;padding:7px 12px;cursor:pointer;font:inherit}button:hover,select:hover{border-color:#c6a56d}button.on{background:#eec882;color:#172328}input{accent-color:#eec882;flex:1;min-width:85px}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}article{border:1px solid #274147;border-top:2px solid var(--tone);background:#0e2228;border-radius:6px;overflow:hidden}article>div,article p{padding:8px 14px}article p{font-size:14px}canvas{display:block;width:100%;height:auto}b{color:#f6ddb0;font-weight:500}footer{margin-top:16px;font-size:14px}#tabs{display:contents}@media(max-width:720px){main{grid-template-columns:1fr}body{padding:12px}h1{font-size:24px}}
+main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-column:1/-1;--tone:#ecc779}
+@media(max-width:720px){main.scenery{grid-template-columns:1fr}.landscape canvas{aspect-ratio:1.6;object-fit:cover}.scenery small{font-size:12px}}
+</style>
+<header><h1>九州·争鸣 · 美术与特效</h1><small>6 战场　3 资源　/　48 单位　40 建筑　3 守卫</small></header>
+<nav><button id="prev" aria-label="上一组">‹</button><select id="role" aria-label="选择兵种、建筑或战场"></select><button id="next" aria-label="下一组">›</button><div id="tabs"></div></nav>
+<section><button id="play">暂停</button><select id="rate" aria-label="速度"><option value=".25">¼ 倍速</option><option value=".5">½ 倍速</option><option value="1" selected>原速</option></select><input type="range" aria-label="动画进度" id="time" min="0" max="2649" value="0"><button id="hit">定格出手</button></section>
+<main></main>
+<footer>拖动进度条逐帧查看。资源演示依次呈现充足、减少和稀少三种外观，实战按实际余量变化。建造演示压缩了施工时间。主城开局直接启动。普攻与技能采用固定靶位，法阵大小不代表实战范围。</footer>
+<!-- game art -->
+<script>
+const el=id=>document.getElementById(id),role=el('role'),bar=el('time'),grid=document.querySelector('main')
+const keys='worker melee ranged vanguard heavy mage flyer sage warden titan seeker avatar base tower house barracks temple roost relic forge shrine depot wild'.split(' ')
+const labels='工人 近战 远程 先锋 重型 术士 飞行 精锐 分支一·初始 分支一·进阶 分支二·初始 分支二·进阶 主城 防御塔 人口 兵营 法术 飞行建筑 特殊建筑 分支一建筑 分支二建筑 分矿前哨 中立守卫'.split(' ')
+const palette=['#ffcf82','#ff9964','#7ce6db','#d9abff']
+const sig=['八枚菱纹','十二枚尖牙','九瓣莲纹','六张朱符']
+const architecture=['青瓦、朱柱与鎏金构件','黑岩、骨牙与火星','白玉、青金与云气','黑瓦、纸灯与幽火']
+const strikes=[
+ '金弧敲击|金弧与落地波纹|两支弩矢错时飞出|浅金冲线接单道弧光|旋转石弹高抛，落地裂纹|薄荷绿光团拖尾|双箭高抛，向侧目标分射|金色流星斜降|宽刃横扫|铜色撞锤砸地|青金三角飞镖拖出双色尾迹|火弹爆开，地面扩散金环',
+ '三道橙红爪痕|扑击速度线与三道爪痕|骨刺向多目标散射|黄绿毒液拖尾|橙金地裂震波|粉红狐火|橙红火羽拖尾|熔岩巨石拖火落地|两组兽颚先后合拢|黑日吞光，火弧扫过|飞砂抛射，落点扬尘|蛇形毒流分叉，绿滴飞散',
+ '粉色灵光拖尾|双道青色剑弧|发光月牙旋转弹射|紫色直射镜光|青白弧光与足下震波|青蓝折线跳电|三层弯月潮浪|青色尾迹分送飞剑|突刺与两重残影|目标上方金莲展开|蝶翼振动，花粉飘散|靛蓝跳雷，星芒旋转',
+ '纸白双弧|逐节伸缩的锁链|紫色灯火拖尾|三道桃红抓痕|绯红双弧与落地波纹|薄荷色雾团向前扩散|玫红直射光束|朱红方印落下，亮出勾痕|三根红线牵动十字木架|白面裂开，碎片飞散|舟波向外，绿色魂光回流|暗紫弯刃划弧，红屑炸开'
+].map(x=>x.split('|'))
+const fx={chain:'连锁跳电',blast:'落点碎片迸发',shot:'弹道与星芒',shatter:'破城震波',execute:'交叉斩痕',guard:'青色护体环',aegis:'金色群盾环',heal:'翠绿治疗环',mend:'金黄修复环',fury:'橙红攻速环',drain:'紫色内收魂火',snare:'冰蓝减速环',storm:'族色震波'}
+const finales=[
+ '城垛升起|八面卦纹金盾围合|扇形齐射|金锋突刺|陨火接连下坠|绿叶与金光|三束火焰俯冲|北斗星图|刀阵封锁|铜锤震地、碎块飞散|风雷会聚|龙首吐焰',
+ '地表裂纹扩散|火环升起|尖棘向心攒刺|獠牙合拢|落雷撼地|粉色九尾聚拢|赤焰旋转|岩火爆发|爪痕撕裂|蚀日升起、赤焰环绕|砂石飞散|九道蛇影与绿色毒雨',
+ '莲瓣护体|三色剑光|弦月旋转|镜面星环|山岳升起|六道雷光|云潮翻卷|飞剑汇聚、巨剑落下|飞花剑阵|金莲结界|蝶群升空|星图与靛色落雷',
+ '符纸飞散|锁链向外展开|长街红灯|紫光与尖牙|纸灯巡游|朱线牵引|群目凝视|卷轴展开、朱笔落印|红丝收拢|面具裂开、符纸迸散|青灯水波|三盏游灯'
+].map(s=>s.split('|'))
+const states={guardTime:'青玉双盾浮动',furyTime:'橙色余烬上升',slowTime:'冰蓝晶片绕行',burnTime:'橙红火焰',venom:'绿色气泡与毒环',silenceTime:'金色禁印',hexTime:'朱丝悬符'}
+const beasts=['镇山犀','赤羽鸾','玄渊蛟'],wildnotes=['八向地裂与碎石，实际为单体攻击','橙红火球拖出弧形尾焰','蓝白折线雷光，命中点亮星芒']
+keys.forEach((k,i)=>role.add(new Option(labels[i]+(i===22?'':' · '+DATA.races.map(r=>r.defs[k].name).join(' / ')),k)))
+role.add(new Option('山河与资源 · 六张战场','scenery'))
+role.style.maxWidth='min(100%, 380px)'
+const motions={
+  "九鼎皇城": "门扇启闭，配重随门升降，双层旌旗升起",
+  "连弩关": "弩台左右巡转，发射时向后回弹",
+  "井田庄": "水轮安入轴心后转动",
+  "玄甲营": "营门开启，两侧鼓槌交错摆动",
+  "杏林苑": "院前花轮迎风转动",
+  "天工船坞": "双侧绞盘牵引舰体升降",
+  "钦天监": "两侧观星臂摆动，浑仪多环交转",
+  "神枢工坊": "齿轮咬合，连杆带动双侧活塞",
+  "御风台": "主风轮起转，侧轮随吊杆摆动",
+  "驿仓": "滑轮收放吊索，粮箱上下搬运",
+  "万兽窟": "兽首昂起，骨牙随下颌张合",
+  "棘骨林": "骨棘托起瞳心，攻击时收缩",
+  "菌苔巢": "大小菌盖错向摇摆",
+  "裂牙谷": "骨闸上下开合，兽首微倾",
+  "祀火台": "火盆起落，骨铃左右摆荡",
+  "赤羽崖": "巢中巨卵摆动，羽冠舒张",
+  "夔鼓阵": "双槌轮流击鼓，鼓面随击点颤动",
+  "月嚎穴": "狼影仰首，獠牙随下颌开合",
+  "祖骨山": "骨节伸缩，两列牙饰依次摆动",
+  "藏粮洞": "巢格逐个开启，蜂群绕巢飞行",
+  "悬圃仙山": "仙宫浮起，玉石沿台阶依次升空",
+  "照月镜": "月镜偏转，出手时镜盘回旋",
+  "露华莲池": "莲瓣舒展，莲心升降",
+  "洗剑岩": "主剑上下浮动，剑池水纹向外扩散",
+  "鸣雷古树": "花冠随风摇动，金环在树后旋转",
+  "星海天门": "门环旋开，顶莲起伏",
+  "周天仪": "三重轨道逐层展开，星珠交错运行",
+  "铸剑天池": "两侧悬剑展开，主剑从金液中升起",
+  "观星阙": "双阙先后浮起，星盘与金星逆向运转",
+  "纳宝台": "云中元宝环行，宝晶浮起",
+  "鬼门关": "鬼面抬升，两侧灯架错时展开",
+  "孽镜台": "铜盘自转，瞳心左右巡动",
+  "纸人坊": "纸人左右摆动，屋顶纸符随风摇曳",
+  "阴兵冢": "镇墓碑起落，铁闸随之升降",
+  "奈何桥": "灯影过桥，桥下挂饰轻摆",
+  "招魂幡": "前后幡杆错向摇摆",
+  "轮回井": "井沿转动，八枚石瓣退开，游魂升起",
+  "白骨戏台": "左右帷幕错时拉开，提线双偶登场",
+  "引魂渡": "柳枝摇动，泊舟随水起伏",
+  "寄魂栈": "钱纹转动，纸包沿柜台传递"
+}
+let mode='build',clock=0,playing=true,last=0,cards=[],period=2.65
+const timeline=()=>mode==='build'||mode==='finish'
+const scenes=keys.length
+function landscapes(){
+ const {maps,views,deposits}=Scenery
+ period=12;bar.max=11999;clock=playing?0:1.56
+ el('hit').textContent='定格采集'
+ el('tabs').replaceChildren()
+ maps.forEach((m,j)=>{
+   const b=document.createElement('button')
+   b.textContent=m.name;b.className=j===mode?'on':''
+   b.onclick=()=>{mode=j;landscapes()}
+   el('tabs').append(b)
+ })
+ grid.replaceChildren()
+ function panel(title,note,w,h,tint,cls){
+   const box=document.createElement('article');box.className=cls
+   if(tint)box.style.setProperty('--tone',tint)
+   box.innerHTML='<div><h2>'+title+'</h2><small>'+note+'</small></div><canvas width="'+w+'" height="'+h+'"></canvas>'
+   grid.append(box)
+   return {c:box.querySelector('canvas').getContext('2d'),caption:box.querySelector('small')}
+ }
+ const side=maps[mode].w
+ cards=[panel(maps[mode].name,side+' × '+side+'　'+views[mode][2],1696,620,null,'landscape'),
+   ...deposits.map((s,k)=>panel(s,'',640,300,Terrain.resourceColors[k],''))]
+ render()
+}
+function update(){
+ grid.className=role.selectedIndex===scenes?'scenery':''
+ if(role.selectedIndex===scenes){mode=0;landscapes();return}
+ if(typeof mode==='number')mode=role.selectedIndex>=12&&role.selectedIndex<22?'build':''
+ const i=role.selectedIndex,key=keys[i],wild=i===22,building=i>=12
+ const modes=wild?{'':'攻击演示'}:building?{build:'建造全程',finish:'落成启动',run:'结构运行',...(i===12||i===13?{'':'防御演示'}:{}),hurt:'受损',death:'摧毁',red:'红方外观',...(i===12?{fort:'主城固守'}:{}),...([12,18,19,20].includes(i)?{queue:'生产'}:{})}:{'':'普攻',skill:'Q 战技',advanced:'E 英雄技',guardTime:'护盾',furyTime:'攻速提升',slowTime:'减速',burnTime:'灼烧',venom:'中毒',silenceTime:'禁法',hexTime:'攻速降低',death:'阵亡',red:'红方外观'}
+ if(!Object.hasOwn(modes,mode))mode=Object.keys(modes)[0]
+ period=timeline()?Art.architecture.preview(key,0,mode).period:mode==='run'?12:2.65
+ bar.max=Math.round(period*1000)-1
+ if(playing)clock=timeline()||mode==='run'?0:.85
+ else clock=pose()
+ el('hit').textContent=mode==='build'?'定格施工':mode==='finish'?'定格启动':building&&!wild?'定格细节':'定格出手'
+ el('tabs').replaceChildren()
+ for(const [k,label] of Object.entries(modes)){
+  const button=document.createElement('button');button.textContent=label;button.className=k===mode?'on':''
+  button.onclick=()=>{mode=k;update()};el('tabs').append(button)
+ }
+ grid.replaceChildren()
+ cards=DATA.races.slice(0,wild?3:4).map((race,r)=>{
+  const d=race.defs[key],s=['skill','advanced'].includes(mode)?d[mode]:null,box=document.createElement('article')
+  let note=wild?wildnotes[r]:building?architecture[r]:strikes[r][i]
+  if(!wild&&building&&d.damage)note+=' · '+(i===12?['双弩','地裂','月轮弹射','紫色灯火']:['双弩','骨刺散射','紫色镜光','伸缩锁链'])[r]
+  if(timeline()||mode==='run')note=motions[d.name]||architecture[r]
+  if(mode==='hurt')note='耐久低于 42% · '+['瓦片掉落与烟火','骨片迸落与赤焰','浮玉逸散与灵焰','符纸脱落与幽焰'][r]
+  if(mode==='queue')note='队色弧线随训练进度延伸'
+  if(mode==='death')note=['金属残片','兽牙散落','玉晶与星芒','符纸与魂火'][r]
+  if(mode==='fort')note='金色穹顶、椭圆底环与七颗巡行星芒'
+  if(states[mode])note=states[mode]
+  if(mode==='red')note=building?architecture[r]:'红方队色 · '+d.style
+  if(s)note=(mode==='advanced'?d.heroTitle+' · '+finales[r][i]:fx[s.kind])+' · '+sig[r]
+  box.style.setProperty('--tone',palette[r])
+  box.innerHTML='<div><h2>'+(wild?beasts[r]:d.name)+'</h2><small>'+(wild?'逐鹿 · 中立':race.name+' · '+race.title)+'</small></div><canvas width="800" height="428"></canvas><p><b>'+(s?s.name:wild?'守卫攻击':d.style)+'</b>　'+note+(s?'<br>'+s.desc:'')+'</p>'
+  grid.append(box)
+  return {c:box.querySelector('canvas').getContext('2d'),d,r,key,wild}
+ })
+ render()
+}
+function render(){
+ bar.value=Math.round(clock*1000)
+ if(role.selectedIndex===scenes){
+   Scenery.field(cards[0].c,mode,clock)
+   const label=['储量充足','储量减少','储量稀少'][Math.floor(clock/4)]
+   for(let k=0;k<3;k++){
+     const card=cards[k+1]
+     Scenery.gathering(card.c,k,clock)
+     if(card.caption.textContent!==label)card.caption.textContent=label
+   }
+   return
+ }
+ for(const {c,d,r,key,wild} of cards){
+  if(!wild&&['','skill','advanced','build','finish','run'].includes(mode)){Codex.draw(c,r,key,clock,mode);continue}
+  c.save();c.scale(2,2);const bg=c.createRadialGradient(200,110,8,200,110,224);bg.addColorStop(0,'#29474b');bg.addColorStop(1,'#06191f');c.fillStyle=bg;c.fillRect(0,0,400,214)
+  if(wild){
+   c.translate(112,162);WildArt.draw(c,{kind:r,id:1,face:1,lastStrike:1.08},clock)
+   c.strokeStyle=palette[r];c.beginPath();c.arc(182,-22,13,0,2*Math.PI);c.stroke()
+   if(clock>=1.08&&clock<1.59)WarPaint.strike(c,{age:clock-1.08,duration:.51,kind:r},182,0)
+  }else{
+   const [w,h,b]=Art.extent(key,d.air),z=mode==='fort'?1:Math.min(2.65,162/(h+Math.max(b,0)),155/w)
+   c.translate(200,mode==='fort'?155:107+(h-Math.max(0,b))*z/2);c.scale(z,z)
+   const e={id:1,race:r,team:mode==='red'?1:0,type:key,face:1,building:d.building,air:d.air,hp:mode==='hurt'?30:100,maxHp:100,progress:1,order:{type:'idle'}}
+   if(states[mode])e[mode]=2
+   if(mode==='venom'){e.burnTime=2;e.burnPower=5}
+   if(mode==='queue')e.queue=[{type:'train',progress:clock/2.65}]
+   if(mode==='death'&&clock>=1.08){
+     CombatFX.draw(c,{type:'death',unit:key,race:r,age:clock-1.08,duration:1.34,air:d.air},0,0)
+   }else Art.draw(c,e,clock)
+   if(mode==='fort')WarPaint.fort(c,clock,1,false)
+  }
+  c.restore()
+ }
+}
+function pause(){playing=false;el('play').textContent='播放'}
+el('play').onclick=()=>{if(playing)pause();else{playing=true;el('play').textContent='暂停'}}
+bar.oninput=()=>{pause();clock=bar.value/1000;render()}
+function pose(){
+ if(role.selectedIndex===scenes)return [1.56,4.56,10.56][Math.floor(clock/4)]
+ const key=keys[role.selectedIndex]
+ if(mode==='build')return Art.architecture.preview(key,0,mode).completedAt*.62
+ if(mode==='finish')return Art.architecture.duration(key)*.48
+ return mode==='advanced'?1.89:mode==='death'?1.75:mode==='skill'?1.58:1.31
+}
+el('hit').onclick=()=>{pause();clock=pose();render()}
+role.onchange=update
+for(const [id,dir] of [['prev',-1],['next',1]])el(id).onclick=()=>{role.selectedIndex=(role.selectedIndex+dir+scenes+1)%(scenes+1);update()}
+function frame(t){if(playing){clock=(clock+Math.min(75,t-last)*el('rate').value/1000)%period;render()}last=t;requestAnimationFrame(frame)}
+role.selectedIndex=scenes;update();requestAnimationFrame(frame)
+</script></html>

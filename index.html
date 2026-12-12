@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a2025">
+<title>九州·争鸣</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="src/style.css">
+<link rel="stylesheet" href="src/hud.css">
+<link rel="stylesheet" href="src/inspection.css">
+<link rel="stylesheet" href="src/codex.css">
+<link rel="stylesheet" href="src/editor.css">
+<link rel="stylesheet" href="src/chart.css">
+<link rel="stylesheet" href="src/conquest.css">
+<link rel="stylesheet" href="src/chronicles.css">
+<link rel="stylesheet" href="src/drill.css">
+<link rel="stylesheet" href="src/squad.css">
+<link rel="stylesheet" href="src/mentor.css">
+<link rel="stylesheet" href="src/mixer.css">
+<link rel="stylesheet" href="src/finale.css">
+<link rel="stylesheet" href="src/review.css">
+</head>
+<body>
+<main id="home">
+  <div id="artscape" aria-hidden="true">
+    <i class="iron"></i><i class="sky"></i>
+    <i class="hunt"></i><i class="marsh"></i>
+    <i class="sword"></i><i class="stars"></i>
+    <i class="puppet"></i><i class="ferry"></i>
+  </div><div id="leaves"></div>
+  <nav id="tools">
+    <button id="workshop" data-icon="map">地图工坊</button>
+    <button id="codex" data-icon="book">四族图鉴</button>
+    <button id="guide" data-icon="help" aria-label="操作指引" title="操作指引"></button>
+    <button class="sound" aria-label="开关声音" title="开关声音"></button>
+    <button class="full" data-icon="full" aria-label="切换全屏" title="切换全屏"></button>
+  </nav>
+  <section id="setup">
+    <header id="logo"><img src="assets/title.webp" alt="九州·争鸣" width="1080" height="360"></header>
+    <button id="chronicleOpen" type="button">
+      <span class="jrStamp">新手<br>推荐</span>
+      <span class="jrInvite"><b>四族列传</b><small>学操作 · 练配兵 · 闯十六关</small></span>
+      <svg class="jrVista" viewBox="0 0 240 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="dusk"><stop stop-color="#ffe1a1"/><stop offset=".5" stop-color="#d8ad67" stop-opacity=".62"/><stop offset="1" stop-color="#63bcad" stop-opacity="0"/></radialGradient>
+          <path id="eave" d="M-35 0Q-20 1 -7 -8L0 -14 7 -8Q20 1 35 0L39 -4 34 4 25 5 21 8H-21L-25 5 -34 4 -39 -4ZM-19 7H19V18H-19Z"/>
+          <path id="lights" d="M-14 9h4v7h-4zM-7 9h4v7h-4zM3 9h4v7H3zM10 9h4v7h-4z"/>
+        </defs>
+        <circle cx="130" cy="39" r="81" fill="url(#dusk)"/>
+        <circle cx="128" cy="38" r="24" fill="#ffe4a2"/>
+        <g stroke="#ffdfa2" opacity=".7"><path d="M72 39h60m-85 4h57m68-17h44m-34 3h18M62 55h81"/></g>
+        <path fill="#416860" d="M-2 69L35 47 44 49 59 42 72 50 93 39 99 36 112 44 118 43 137 54 167 33 180 37 203 23 215 29 240 11V84H0Z"/>
+        <path fill="#799482" d="M42 57l17-15 13 8 27-14-11 13 8-4-10 11-10 2-9-5-7-7zm126-23 12 3 23-14-19 21 2-6-12 4z"/>
+        <path fill="#244d49" d="M12 84l49-28 13 1 11-6 26 13 16-9 12 3 18-7 21-3 10 2 24-11 12 4 20-7v48Z"/>
+        <g fill="#0a2d30" stroke="#0a2d30" stroke-width=".8">
+          <path d="M76 30q6-2 10 1 2-5 10-6-7 3-9 9zM62 23q5 0 7 2 2-3 7-4-5 3-6 6zM100 18q4-1 6 1 1-2 5-3-4 2-5 5z" stroke="none"/>
+          <g transform="translate(150 22) scale(.56)"><path d="M0-24V-7" stroke-width="2.5"/><circle cy="-18" r="2"/><use href="#eave"/><use href="#lights" fill="#ffd68c"/></g>
+          <g transform="translate(150 34) scale(.67)"><use href="#eave"/><use href="#lights" fill="#ffd68c"/></g>
+          <g transform="translate(150 48) scale(.86)"><use href="#eave"/><use href="#lights" fill="#ffcb76"/></g>
+          <path d="M105 70l14-7h9v-3h45v3h15l14-6 38-9v36H10l38-6 23-9 17 2z"/>
+          <path d="M91 68l8-1 8-6 9 5 6 1-7 3v5H99v-5zm81-16q8 2 17-6 6 5 18 6l-9 3v9h-18v-9z"/>
+        </g>
+        <path stroke="#f4d397" opacity=".6" d="M60 73h62m-34 3h27m72-10h25m-11-2h15"/>
+      </svg>
+      <svg class="jrEnter" viewBox="0 0 30 24" aria-hidden="true"><path d="M1 12h26m-9-9 9 9-9 9" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+    <div id="modes">
+      <button class="active" data-icon="swords" id="pve">人机对战</button>
+      <button id="pvp" data-icon="lan">局域网对战</button>
+    </div>
+    <div id="crests" role="group" aria-label="选择种族"></div>
+    <div id="lineage">
+      <b id="raceTitle"></b>
+      <small id="artHint">再点当前族徽切换背景</small>
+    </div>
+    <div id="config">
+      <label><span data-icon="mountain">战场</span><select id="maps" aria-label="战场"></select></label>
+      <label><span data-icon="helm">对手</span><select id="opponent" aria-label="对手"></select></label>
+      <label id="diff"><span data-icon="rank">难度</span><select id="difficulty" aria-label="难度"><option value="4">入门 · 练习</option><option selected value="0">简单 · 试探</option><option value="1">普通 · 渐进</option><option value="2">困难 · 协同</option><option value="3">宗师 · 多线</option></select></label>
+      <label id="attitude"><span data-icon="rally">战术</span><span class="tacticChoice"><span id="mindName" aria-hidden="true"></span><select id="personality" aria-label="电脑战术"></select></span></label>
+    </div>
+    <section id="ruleLabel" aria-label="对战规则">
+      <div class="ruleHead">
+        <button id="ruleBook" data-icon="help" type="button">玩法说明</button>
+        <label id="popLabel">人口上限<input id="popLimit" type="number" step="1" inputmode="numeric" autocomplete="off" aria-label="每方人口上限"></label>
+        <label id="fogLabel"><span data-icon="cloud">战争迷雾</span><input type="checkbox" id="fog" checked><i></i></label>
+      </div>
+      <select id="ruleset" aria-label="对战规则"><option value="conquest" selected>逐鹿 · 占点或破城</option><option value="classic">经典 · 摧毁主城</option></select>
+      <div class="ruleCards" role="group" aria-label="选择获胜方式">
+        <button type="button" id="ruleConquest" data-rule="conquest">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 42l7-4 6-5 9 2 9 7H4ZM15 4v31M12 7h6M17 9c9-6 17 7 28 1l-7 8 4 8c-11 5-17-8-25-1z"/><path d="M20 12c6-2 12 6 19 2M10 30l-1 5m20-8 3 6m1-4 3 5"/></svg>
+          <span><b>逐鹿</b><small id="winConquest">占点积威望或破城</small></span>
+        </button>
+        <button type="button" id="ruleClassic" data-rule="classic">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 40h42M5 40V24h5v4h4v-4h5v4h10v-4h5v4h4v-4h5v16M14 23v-7h20v7M8 13q7 2 16-8 9 10 16 8l-5 4H13zM19 40v-5a5 5 0 0 1 10 0v5m-10-20v3m5-3v3m5-3v3M9 33h5m20 0h5"/></svg>
+          <span><b>经典</b><small>摧毁敌方主城</small></span>
+        </button>
+      </div>
+    </section>
+    <div id="launch"><button class="primary" id="go"><span>开始对战</span></button><button class="minor" id="join" hidden>加入房间</button></div>
+  </section>
+  <button id="fieldCard" title="查看全图与资源布局" aria-label="选择战场与预览资源"><span id="fieldName"></span><canvas id="postage" width="520" height="304"></canvas><span id="fieldLine"></span></button>
+</main>
+<section id="chronicles" aria-label="初阵学堂与四族列传" hidden></section>
+<section id="arena" hidden>
+  <aside id="missionHUD" data-mission-hud hidden></aside>
+  <canvas id="game"></canvas>
+  <div id="bar">
+    <div class="bar-part" id="identity"></div>
+    <div class="bar-part" id="wallet"></div>
+    <div class="bar-part" id="clock"><time></time><button id="rate" title="切换游戏速度">1×</button><button class="sound" title="开关声音"></button><button data-icon="help" id="tips" title="操作指引"></button><button data-icon="menu" id="pause" title="对局菜单 (Esc)"></button></div>
+  </div>
+  <div id="alerts"></div>
+  <div id="warHUD" hidden><div id="warBar"></div><button id="warClock"></button><button id="learnTalent" hidden></button></div>
+  <div id="fieldButtons"><div id="shortcuts"></div><button id="atlasToggle" title="全图和行军路线（Tab）" data-icon="map">全图 <kbd>Tab</kbd></button><button id="strategy" title="科技路线与研究进度（F4）"></button><button id="matchups" title="兵种克制与伤害预览（K）">克制 <kbd>K</kbd></button></div>
+  <div id="buildhint" hidden></div>
+  <div id="dock">
+    <div id="radar" class="frame"><canvas id="minimap" width="540" height="350"></canvas></div>
+    <section id="info" class="frame" aria-label="选中对象与生产队列"></section>
+    <div id="orders" class="frame"></div>
+  </div>
+  <div id="tip" hidden></div>
+  <div id="inspectTip" role="tooltip" hidden></div>
+  <section id="productionList" aria-label="生产总览" hidden>
+    <header><b>生产总览</b><span>点击建筑定位并管理队列</span><button aria-label="收起生产总览" data-icon="close"></button></header>
+    <div id="productionRows"></div>
+  </section>
+</section>
+<section id="editor" hidden></section>
+<div id="shade" hidden><article id="panel"></article></div>
+<div id="toast" hidden></div>
+<noscript>请使用允许 JavaScript 的浏览器打开游戏。</noscript>
+<script src="src/data.js"></script>
+<script src="src/affinity.js"></script>
+<script src="src/frontiers.js"></script>
+<script src="src/lands.js"></script>
+<script src="src/terrain.js"></script>
+<script src="src/art.js"></script>
+<script src="src/regalia.js"></script>
+<script src="src/architecture.js"></script>
+<script src="src/human.js"></script>
+<script src="src/beast.js"></script>
+<script src="src/spirit.js"></script>
+<script src="src/ghost.js"></script>
+<script src="src/heroes.js"></script>
+<script src="src/effects.js"></script>
+<script src="src/validate.js"></script>
+<script src="src/warfield.js"></script>
+<script src="src/conquest.js"></script>
+<script src="src/sim.js"></script>
+<script src="src/ai.js"></script>
+<script src="src/lan.js"></script>
+<script src="src/score.js"></script>
+<script src="src/combat-sound.js"></script>
+<script src="src/lines.js"></script>
+<script src="src/voice-bank.js"></script>
+<script src="src/calls.js"></script>
+<script src="src/ambience.js"></script>
+<script src="src/landscape-sound.js"></script>
+<script src="src/work-sound.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/icons.js"></script>
+<script src="src/codex.js"></script>
+<script src="src/chart.js"></script>
+<script src="src/wildart.js"></script>
+<script src="src/warpaint.js"></script>
+<script src="src/war-ui.js"></script>
+<script src="src/app.js"></script>
+<script src="src/mixer.js"></script>
+<script src="src/beacons.js"></script>
+<script src="src/scene.js"></script>
+<script src="src/council.js"></script>
+<script src="src/matchups.js"></script>
+<script src="src/annals.js"></script>
+<script src="src/missions.js"></script>
+<script src="src/mentor.js"></script>
+<script src="src/drill.js"></script>
+<script src="src/squad.js"></script>
+<script src="src/ledger.js"></script>
+<script src="src/finale.js"></script>
+<script src="src/review.js"></script>
+<script src="src/inspection.js"></script>
+<script src="src/battle.js"></script>
+<script src="src/journey.js"></script>
+<script src="src/chronicles.js"></script>
+<script src="src/editor.js"></script>
+</body></html>

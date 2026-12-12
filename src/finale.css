@@ -1,0 +1,54 @@
+/* Moving scroll after the last command. All layers live inside the result dialog. */
+.lastStand{
+  --sun:#ffd77f;--light:#ffffdd;--ink:#031922;--shade:#9a4d13;--low:#c77629;
+  position:absolute;inset:0;isolation:isolate;overflow:hidden;cursor:pointer;touch-action:manipulation;
+  background:var(--ink);text-align:center;container-type:size;color:var(--sun);outline:none;
+}
+.lastStand.fallen{--sun:#ff9b72;--light:#ffe1be;--ink:#170f19;--shade:#701726;--low:#b74437}
+.lastStand canvas,.lastStand .lastScreen{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.lastStand .lastScreen{background:var(--ink);z-index:4}
+.lastStand .lastCrest{
+  position:absolute;display:grid;place-items:center;top:26%;left:50%;transform:translate(-50%,-50%);
+  color:#523015;filter:drop-shadow(0 .25cqh 0 #ffffb7)
+}
+.lastStand.fallen .lastCrest{color:#ffb580;filter:drop-shadow(0 0 .9cqh #fa441b)}
+.lastStand .lastCrest .crest{height:min(11.8cqh,18cqw);width:auto}
+.lastStand .lastWord{
+  position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;gap:.105em;
+  font:400 min(20.5cqh,19cqw)/1 "STXingkai","Xingkai SC","FZShuTi","Kaiti SC",KaiTi,var(--serif);
+  filter:drop-shadow(0 .019em 0 var(--shade)) drop-shadow(0 .037em .035em #03070acc) drop-shadow(0 0 .09em #080e19)
+}
+.lastStand .lastWord span{
+  display:block;padding:.12em;margin:-.12em;color:var(--light);
+  background:linear-gradient(174deg,var(--sun) 12%,var(--light) 46%,var(--sun) 59%,var(--low) 78%,var(--sun) 88%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.008em var(--sun);transform-origin:50% 58%
+}
+.lastStand .lastReason{
+  position:absolute;left:50%;top:69.5%;transform:translate(-50%,-50%);
+  width:86%;display:flex;align-items:center;justify-content:center;gap:1.4em;
+  color:var(--light);font:600 clamp(13px,min(3.25cqh,4cqw),40px)/1.65 var(--serif);
+  text-shadow:0 2px 5px var(--ink),0 2px 12px var(--ink);
+}
+.lastStand .lastReason b{flex:0 0 auto;max-width:76%;letter-spacing:.19em;min-width:0;margin-right:-.19em;text-wrap:balance;overflow-wrap:anywhere}
+.lastStand .lastReason i{
+  position:relative;display:block;flex:0 1 7em;min-width:7%;height:1px;background:linear-gradient(90deg,transparent,var(--sun))
+}
+.lastStand .lastReason i:after{
+  content:"";position:absolute;right:0;top:0;width:.32em;height:.32em;transform:translate(80%,-50%) rotate(45deg);
+  background:var(--sun);box-shadow:0 0 .44em var(--sun)
+}
+.lastStand .lastReason i:last-child{transform:rotate(180deg)}
+.lastStand .lastSkip{
+  position:absolute;bottom:max(14px,4.8%);left:50%;transform:translateX(-50%);padding:.5em 1em;
+  color:#e6e5dc;font:400 clamp(12px,1.87cqh,23px)/1.5 var(--serif);letter-spacing:.17em;
+  text-shadow:0 2px 5px #000;gap:.85em;
+}
+.lastStand .lastSkip:after{content:"";width:1.5em;height:.7em;background:var(--sun);clip-path:polygon(0 47%,75% 47%,61% 0,100% 50%,61% 100%,75% 56%,0 56%)}
+.lastStand .lastSkip:hover{color:var(--light)}
+.lastStand .lastSkip:focus-visible{outline-color:color-mix(in srgb,var(--sun) 32%,transparent)}
+@media(max-aspect-ratio:4/5){
+  .lastStand .lastReason{top:65%;gap:1em;width:93%}
+  .lastStand .lastWord{top:50%}
+}

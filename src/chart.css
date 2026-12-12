@@ -1,0 +1,169 @@
+.fieldOrders{display:flex;gap:.5em;margin:.35em 0}
+.fieldOrders button{flex:1;font-size:.98em;padding:.32em .15em;color:#ffde95;background:#183733;border:1px solid #9d966f}
+.fieldOrders button:hover{background:#394836}
+.landMining{font-size:.87em;line-height:1.65;color:#e0dec6;border-block:1px solid #9bc9af33;padding:.55em 0;margin-bottom:.4em}
+.landMining b{color:#ffe1a3}
+.landMining span{font-weight:bold;color:#53f5df}
+.landMining span:nth-of-type(2){color:#efac72}
+.landMining span:nth-of-type(3){color:#cebaff}
+/* Field selector and live command map */
+#fieldCard{
+  position:absolute;right:2.8vw;bottom:4.3vh;width:clamp(195px,min(20vw,32vh),340px);
+  font-size:clamp(12px,min(1.08vw,1.76vh),18px);flex-direction:column;gap:0;
+  color:var(--light);padding:.9em 1em .78em;background:linear-gradient(155deg,#173536ed,#03191df5);
+  box-shadow:inset 0 0 0 3px #0b2024,inset 0 0 0 4px #987f485e,0 8px 30px #0008;
+  border:1px solid #d7b778;transition:transform .2s,border-color .2s
+}
+#fieldCard:hover{transform:translateY(-3px);border-color:#fff0bd}
+#fieldName,#fieldLine{display:flex;justify-content:space-between;width:100%;align-items:center;gap:.4em}
+#fieldName{font:600 1.25em var(--serif);letter-spacing:.08em;white-space:normal;text-align:left;overflow-wrap:anywhere}
+#fieldName small{font:500 .85em Georgia;letter-spacing:.03em;white-space:nowrap;color:var(--gold)}
+#postage{width:100%;height:auto;filter:drop-shadow(0 4px 3px #05161599)}
+#fieldLine{padding-top:.55em;border-top:var(--line);font-size:.91em;color:#bfd3cc}
+#fieldLine b{color:var(--gold);font-weight:500}
+#atlasToggle{background:#0b2828f5;color:#fcdf9d;font-weight:600;border:1px solid #ac905a;border-radius:2px;box-shadow:0 2px 7px #0005;padding:0 .82em}
+#atlasToggle kbd{font:500 .85em sans-serif}
+#panel.charts{
+  --gap:clamp(12px,1.4vw,24px);width:min(1420px,96vw);max-height:95vh;
+  padding:var(--gap);font-size:clamp(12px,min(1.12vw,1.94vh),17px);
+  background:radial-gradient(ellipse at 38% 36%,#1d413e,#0b2024 74%,#08191e)
+}
+#panel.charts>h2{font-size:1.46em;letter-spacing:.24em;padding-bottom:.55em;margin:0 0 .72em}
+.chartGrid,.landCols{display:grid;gap:var(--gap);grid-template-columns:minmax(155px,16%) minmax(0,1fr)}
+#lands{align-self:start;display:flex;flex-direction:column;gap:.46em;max-height:72vh;overflow:auto;scrollbar-width:thin}
+#lands button,.siteList button{
+  border:1px solid #b59d6638;background:#05161861;text-align:left;white-space:normal;
+  color:#f0e4c9;justify-content:flex-start;padding:.65em .82em;gap:.3em;line-height:1.33
+}
+#lands button{flex-direction:column;align-items:flex-start;padding:.56em .9em;border-left:3px solid #d4ba791f}
+#lands span,.siteList b{font:600 1.13em/1.26 var(--serif);letter-spacing:.06em;overflow-wrap:anywhere}
+#lands small,.siteList small{color:#b4c9c6;font:400 .88em/1.48 "Microsoft YaHei",sans-serif;display:block}
+#lands .picked,.siteList .picked,#panel.charts .pickMode{
+  background:linear-gradient(100deg,#96703957,#302a1b61);border-color:#ecce83b3;color:#ffe5a3
+}
+#lands button:hover,.siteList button:hover{border-color:var(--gold)}
+#landView,#battleAtlas,.chartBody,.landNotes{min-width:0}
+.landTitle{display:flex;gap:1em;align-items:baseline;margin-bottom:.67em;line-height:1.2}
+.landTitle h3{color:var(--light);font:600 1.58em/1.35 var(--serif);letter-spacing:.1em;overflow-wrap:anywhere}
+.landTitle b{font:500 1.18em Georgia;letter-spacing:.06em;color:var(--gold);white-space:nowrap}
+.landTitle span{font:500 1em var(--serif);margin-left:auto;color:var(--jade);letter-spacing:.14em;white-space:nowrap}
+.landCols{grid-template-columns:minmax(0,1fr) 30%;align-items:stretch}
+#battleAtlas .landCols{grid-template-columns:minmax(0,1fr) 28%}
+.chartBody{display:flex;flex-direction:column;justify-content:center;
+  background:radial-gradient(ellipse at center,#2f5a5361,transparent 69%),#04141885;
+  border:1px solid #ceb67457;box-shadow:inset 0 0 35px #050d1291;position:relative}
+.mapPaper{position:relative;margin:auto;width:min(100%,83vh)}
+.mapPaper canvas{width:100%;height:auto;display:block;cursor:crosshair;touch-action:none}
+.chartHint{position:absolute;left:.7em;bottom:.5em;color:#ffefc2;background:#041718e6;border:var(--line);font-size:.9em;padding:.42em .68em;pointer-events:none}
+.chartHint:empty,#plotNotice:empty{display:none}
+#plotNotice{position:absolute;top:.6em;left:.6em;pointer-events:none;background:#071e22e8;color:var(--jade);border:var(--line);padding:.42em .75em;font-size:.95em}
+#plotNotice.warn{color:#ffab89}
+.plotKey{display:flex;justify-content:center;flex-wrap:wrap;gap:1.6em;font-size:.91em;padding:.65em 0;border-top:1px solid #c4a56836}
+.plotKey i{font-style:normal;color:#45ffdf}
+.plotKey i:nth-child(2){color:#ff8372}.plotKey i:nth-child(3){color:#ffcd52}
+.plotKey i:nth-child(4){color:#99ed78}.plotKey i:nth-child(5){color:#e6a4ff}
+.landNotes{display:flex;flex-direction:column;gap:.65em;justify-content:flex-start}
+#panel .landNotes p{font-size:.96em;color:#d0dfd6;line-height:1.57;margin:0}
+.siteList{display:grid;gap:.28em}
+.siteList button{align-items:flex-start;gap:.66em;padding:.49em .62em;min-width:0}
+.siteList em{flex-shrink:0;text-align:center;border:1px solid #e5c584aa;border-radius:50%;width:1.6em;height:1.6em;font:500 1em/1.45 Georgia;color:#ffdf9e;background:#082022}
+.siteList .picked em{background:var(--gold);color:#122324}
+.siteList b{font-size:1.04em}.siteList small{margin-top:.18em}
+.oreTotal{margin-top:auto;color:var(--muted);font-size:.88em;line-height:1.4}
+.oreTotal>div{display:flex;justify-content:space-between;gap:.15em;margin-top:.2em;color:var(--light);font-size:1.15em;font-variant-numeric:tabular-nums}
+.oreTotal span{display:flex;align-items:center;gap:.25em}.oreTotal svg{height:1.25em;width:1.25em}
+.chartFoot{display:flex;justify-content:space-between;align-items:center;gap:1em;margin-top:.85em}
+.chartFoot>div{display:flex;gap:.6em}.chartFoot>span{font-size:.93em;color:#c0d2c8}
+.chartFoot .primary,.chartFoot .minor{padding:.53em 1.6em}
+@media(max-height:775px),(max-width:1180px){
+  #panel.charts{--gap:13px;font-size:clamp(12px,min(1.14vw,1.82vh),14px)}
+  #panel.charts>h2{margin-bottom:.5em;padding-bottom:.42em}
+  .landCols{grid-template-columns:minmax(0,1fr) 32%}
+  .siteList button{padding:.4em .5em}.landNotes{gap:.42em}.siteList small{line-height:1.39}
+  .mapPaper{width:min(100%,79vh)}.chartFoot{margin-top:.65em}
+}
+@media(max-height:670px){
+  #panel.charts{--gap:10px}.mapPaper{width:min(100%,74vh)}
+  #lands button{padding:.56em .72em}
+  .siteList button{padding:.28em .47em}.siteList small{margin-top:.09em}
+  #panel .landNotes p{line-height:1.38}.chartFoot .minor,.chartFoot .primary{padding:.39em 1.1em}
+}
+@media(max-aspect-ratio:1/1),(max-width:550px){
+  #fieldCard{position:relative;inset:auto;margin:0 auto 32px;width:100%}#postage{max-width:206px}
+}
+@media(max-width:850px),(max-aspect-ratio:1/1){
+  .chartGrid,.landCols,#battleAtlas .landCols{grid-template-columns:minmax(0,1fr)}
+  #lands{display:grid;grid-template-columns:repeat(3,1fr);max-height:24vh}
+  .siteList{grid-template-columns:repeat(2,minmax(0,1fr))}.mapPaper{width:min(100%,67vh)}
+  .chartFoot{flex-wrap:wrap}.plotKey{gap:.8em}#atlasToggle kbd{display:none}
+  .oreTotal>div{justify-content:flex-start;gap:1.2em}
+}
+/* The objective and survey views share the chart, but never stack pins. */
+.hasObjectives .landTitle{align-items:center}
+.hasObjectives .landTitle h3{max-width:35%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hasObjectives .landTitle>span{margin:0}
+.chartLayers{display:flex;gap:0;border:var(--line);background:#06171b9e;margin-left:auto;flex:none}
+.chartLayers button{font-size:.96em;padding:.49em .96em;color:#c5d4ca;border:1px solid transparent}
+#panel.charts .chartLayers .pickMode{border-color:#e6bf7161}
+.hasObjectives .chartHint{max-width:95%;line-height:1.45}
+.warKey{display:flex;flex-wrap:wrap;justify-content:center;gap:1em;font-size:.92em;padding:.65em 0;border-top:1px solid #c4a56836}
+.warKey i{font-style:normal;color:#ffe199}
+.warKey i:first-child{color:#45ffdf}.warKey i:nth-child(2){color:#ff8372}
+#warNotes{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:.64em}
+#warNotes small{display:block;color:#bcd0cb;font-size:.84em;line-height:1.48}
+#chartScore,#chartEvent{border-left:2px solid #cfb275;padding:.51em .72em;background:linear-gradient(100deg,#8d6f343a,#13292b96)}
+#chartEvent{border-color:#86d8c6;background:linear-gradient(100deg,#328c8152,#13292b96)}
+.warRace{display:flex;align-items:center;justify-content:space-between;line-height:1.52;color:#f2e8cf;gap:.38em;margin-bottom:.17em;font-variant-numeric:tabular-nums}
+.warRace b{font:600 1.1em/1.4 var(--serif);letter-spacing:.06em}
+#warNotes .warRace small{display:inline;color:inherit}
+#chartEvent .warRace{font-size:.96em}
+#chartEvent .warRace b{color:var(--jade)}
+#chartSites{display:grid;gap:.28em}
+#chartSites:empty,#chartCamps:empty{display:none}
+.siteRow{display:flex;align-items:stretch;gap:.3em}
+#warNotes [data-obj]{
+  min-width:0;flex:1;color:#faebcb;background:linear-gradient(125deg,#102c2f,#081b21);
+  border:1px solid #89978550;padding:.46em .52em;line-height:1.36;white-space:normal;text-align:left;
+  justify-content:flex-start;gap:.58em
+}
+#warNotes .siteRow em{font:600 1.1em/1.58 Georgia,serif;flex:none;text-align:center;padding:0;border:1px solid;border-radius:50%;width:1.68em;height:1.68em;background:#061d22}
+#warNotes .siteRow i{font:500 .84em/1.3 sans-serif;font-variant-numeric:tabular-nums;margin-left:.22em}
+#warNotes [data-obj] strong{font:600 1.08em/1.34 var(--serif);letter-spacing:.05em}
+#warNotes [data-obj] small{margin-top:.12em}
+#warNotes .warOrder{flex:none;border:1px solid #d6b16d66;color:#ffdb9a;background:#92693733;padding:0 .58em;font-size:.96em}
+#warNotes button.picked,#warNotes button:hover{background:linear-gradient(115deg,#9772355c,#112629);border-color:#efce86ad}
+#chartCamps{display:flex;gap:.32em}
+#warNotes .roostMark{display:flex;flex-direction:column;align-items:center;gap:.04em;text-align:center;padding:.22em .06em .42em}
+#warNotes .roostMark canvas{height:clamp(38px,6.2vh,75px);width:auto;max-width:100%;object-fit:contain}
+#warNotes .roostMark.slayed canvas{filter:grayscale(1);opacity:.7}
+#warNotes .roostMark strong{font-size:.98em}
+#warNotes .roostMark small{font-size:.8em;line-height:1.35;margin-top:.1em;color:#c5d5ce}
+@media(max-width:1180px),(max-height:775px){
+  #warNotes{gap:.42em}
+  #chartScore,#chartEvent{padding:.37em .58em}
+  #warNotes [data-obj]{padding:.4em .51em;gap:.52em}
+  #warNotes .roostMark{padding:.18em .07em .36em;gap:.06em}
+  #warNotes .warOrder{padding:0 .44em}
+}
+@media(max-height:670px){
+  #warNotes{gap:.36em}
+  #warNotes small{font-size:.9em;line-height:1.32}
+  #warNotes .siteRow [data-obj]{padding:.29em .41em;gap:.42em}
+  #warNotes .siteRow em{font-size:.98em}
+  #warNotes .roostMark canvas{height:34px}
+  #warNotes .roostMark small{font-size:.87em}
+  #chartSites{gap:.21em}
+  #chartScore,#chartEvent{padding:.34em .44em}
+  .chartLayers button{padding:.42em .75em}
+}
+@media(max-width:850px),(max-aspect-ratio:1/1){
+  .hasObjectives .landTitle{flex-wrap:wrap}
+  .hasObjectives .landTitle>span{display:none}
+  #chartSites{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #warNotes .roostMark canvas{height:48px}
+}
+@media(max-width:540px){
+  #chartSites{grid-template-columns:minmax(0,1fr)}
+  .hasObjectives .landTitle h3{max-width:50%}
+  .chartLayers{margin:0}
+}

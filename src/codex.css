@@ -1,0 +1,309 @@
+/* Four-realm field guide. Keep the two views at the same scale. */
+#panel.catalog{
+  --space:clamp(14px,1.65vw,25px);
+  --hairline:1px solid #b9ac813f;
+  --gold-path:#f2cc83;
+  --jade-path:#88e0d9;
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+  grid-template-rows:auto minmax(0,1fr);
+  gap:0 var(--space);width:min(1270px,95vw);height:min(838px,94vh);max-height:94vh;padding:16px var(--space) var(--space);
+  font-size:clamp(13px,min(1.1vw,1.95vh),15px);overflow:hidden;
+  background:radial-gradient(ellipse at 14% 3%,color-mix(in srgb,var(--base) 48%,#112528),transparent 62%),
+    radial-gradient(ellipse at 80% 82%,#173238,#08191e 68%)
+}
+#panel.catalog>h2{margin:0;padding:0;border:0;letter-spacing:.12em;font-size:1.43em;line-height:1.4}
+#panel.catalog .x{top:17px;right:13px}
+#atlasHeader{display:flex;align-items:center;gap:1em;justify-content:space-between;padding-right:37px;min-width:0}
+#panel.catalog #factions{gap:clamp(5px,.8vw,16px);margin:0}
+#panel.catalog #factions button{font-size:1.03em;letter-spacing:.05em;gap:.43em;padding:.42em .75em;border-bottom:2px solid transparent}
+#panel.catalog #factions .crest{width:1.87em;height:1.87em}
+#panel.catalog #factions span{font-size:.85em;color:#b8c3b9}
+#panel.catalog #factions .active{color:var(--light);border-color:var(--color);background:linear-gradient(transparent,#ffffff0d)}
+#atlasMode{border:var(--line);display:inline-flex;gap:0;background:#06171cbf}
+#atlasMode button{padding:.51em .95em;color:#c2d2cf;gap:.45em}
+#atlasMode button.active{background:#b48e462c;color:#fbe3ab;box-shadow:inset 0 0 0 1px #f8d99656}
+#atlasMode .icon{color:var(--gold)}
+/* The tabs and close button stay in view. In landscape mode a long
+   description scrolls independently, without shifting the roster. */
+#codexBody,#techAtlas,#character,#entry,#catalog{
+  min-height:0;min-width:0;scrollbar-width:thin;scrollbar-color:#b49c6c90 #06181d66
+}
+#codexBody,#techAtlas{
+  grid-column:1/-1;min-width:0;display:grid;gap:var(--space);
+  align-self:stretch;overflow:auto;overscroll-behavior:contain;
+  margin-top:13px;padding-top:18px;border-top:var(--hairline);line-height:1.6
+}
+#codexBody{grid-template-columns:1.06fr 1fr;grid-template-rows:minmax(0,1fr)}
+#catalog{display:flex;flex-direction:column;overflow:auto}
+#blurb{color:#d4e0db;font-size:.96em;line-height:1.7}
+#blurb h3{color:var(--color);font-weight:600;font-size:1.38em;letter-spacing:.14em}
+#panel #blurb p{margin:.36em 0 .7em;color:#c6d6cf;line-height:1.65;text-wrap:pretty}
+#blurb b{display:inline-flex;align-items:center;min-width:4.1em;gap:.4em}
+#roster{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(5.2em,1.52fr)) repeat(4,minmax(3.2em,1fr));gap:6px;margin:14px 0 0;flex:1;min-height:0}
+#roster button{
+  position:relative;font-size:.95em;padding:4px 0 5px;border:1px solid #5775728c;min-height:0;
+  background:radial-gradient(ellipse at 50% 55%,#34575780,#0b1b1fde 95%)
+}
+#roster button.place{
+  grid-column:span 2;flex-direction:row;gap:4%;padding:3px 0;
+  background:radial-gradient(ellipse at 26% 58%,#4e423393,#0a191e 85%);border-color:#9487646b
+}
+#roster button.active{
+  background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--base) 65%,#243133),#142224);
+  border-color:var(--gold);box-shadow:inset 0 0 0 2px #d4c08212
+}
+#roster .active:after{content:"";position:absolute;right:5px;top:5px;width:5px;height:5px;transform:rotate(45deg);background:var(--gold)}
+#roster canvas{width:100%;height:0;min-height:0;flex:1;object-fit:contain;max-width:120px}
+#roster .place canvas{width:46%;max-width:110px;flex:none;height:100%}
+#roster span{white-space:normal;line-height:1.4;text-wrap:balance}
+#roster .place span{width:5.25em;text-align:left}
+@media(min-width:496px){
+  #roster .place:nth-last-child(-n+4){grid-column:span 3}
+}
+#roster .branchFlag{position:absolute;left:3px;top:3px;font-size:10px;line-height:1.3;letter-spacing:.05em;writing-mode:vertical-rl;background:#07171ace;padding:3px 1px}
+#roster .branchFlag.forge{color:var(--gold-path);border-top:1px solid}
+#roster .branchFlag.shrine{color:var(--jade-path);border-top:1px solid}
+#roster button:hover,.catalog .schoolNode:hover{border-color:#ecd496bd;color:var(--light)}
+#toRoster{display:none}
+#character{border-left:var(--hairline);padding-left:var(--space);display:grid;grid-template-rows:min(32vh,284px) auto minmax(0,1fr)}
+.codexStage{position:relative;min-height:0;min-width:0}
+#display{width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;display:block;border:1px solid #d7b8776b;background:#06191f}
+#hearUnit{
+  position:absolute;right:7px;top:7px;gap:.4em;padding:.37em .6em;font-size:.94em;
+  background:#06191fe6;border:var(--hairline);border-radius:3px;color:var(--light)
+}
+#hearUnit .icon,#hideSpeech .icon{color:var(--gold)}
+#codexSpeech{
+  position:absolute;inset:auto 0 0;max-height:100%;display:grid;gap:6px;
+  padding:clamp(5px,1.25vh,14px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  border:1px solid #d7b8776b;background:linear-gradient(157deg,#071417f2,#10272dd9,#06161af5)
+}
+#codexSpeech .speakers{display:grid;grid-template-columns:1fr 1fr auto;gap:4px}
+#codexSpeech button{
+  padding:.3em 0;line-height:1.5;min-height:2.2em;color:#c0d6ce;
+  border:1px solid #93bfb23b;background:#0c2027b8;border-radius:2px
+}
+#codexSpeech .speakers button{letter-spacing:.06em;font-family:var(--serif);font-weight:600}
+#codexSpeech button[aria-pressed=true],#codexSpeech button:hover,#hearUnit:hover{
+  border-color:#e2bf7e99;background:#483d29;color:var(--light)
+}
+#codexSpeech #hideSpeech{width:2.2em}
+#speechChoices{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;font-size:.94em}
+@media(max-height:610px),(max-width:370px){
+  #codexSpeech{padding:4px;font-size:12px}
+}
+@media(max-width:740px) and (min-height:540px){
+  #speechChoices{grid-template-columns:repeat(3,1fr)}
+  #codexSpeech button{min-height:2.5em}
+}
+#exhibit{display:flex;justify-content:space-around;align-items:center;font-size:.94em;background:#051318;border-bottom:var(--line)}
+#exhibit button{flex:1;padding:7px 0;color:#c3cfc1}
+#exhibit button.active{background:#efd18416;color:var(--gold);box-shadow:0 -2px var(--gold) inset}
+#entry{margin-top:15px;font-size:1em;line-height:1.7;overflow:auto;overscroll-behavior:contain}
+#entry h3{font-size:1.44em}#entry .row{justify-content:space-between;flex-wrap:wrap;gap:3px 10px}
+#entry .gilt{font-size:.95em;white-space:nowrap}#entry .gilt .icon{margin-left:3px}
+#panel #entry p{margin:.56em 0;line-height:1.64;color:#e2e4d9}
+#panel #entry p.nums{display:flex;flex-wrap:wrap;gap:0 1em;font-size:.95em;color:var(--color)}
+#entry .ability small,#panel #entry .usage{color:#adc2bf}
+#entry .cooldown,#entry .trainlink span{white-space:nowrap}
+#entry .spellLink{color:var(--gold);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#bba57e85}
+#entry .spellLink:hover{color:var(--light)}
+#entry .call b{color:var(--color)}
+#entry .trainlink{display:flex;flex-wrap:wrap;gap:.12em 1em;margin-top:.78em;padding-top:.6em;border-top:var(--hairline);font-size:.96em;color:#b2c3bc;line-height:1.65}
+.catalog .route{color:var(--gold);text-decoration:underline;text-decoration-color:#bba57e85;text-underline-offset:3px}
+.catalog .pathJump{color:var(--color);gap:.32em}
+.catalog .route:hover,.catalog .pathJump:hover{color:var(--light)}
+
+/* The left and right columns follow the same order as the research panel. */
+#techAtlas{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;row-gap:1em}
+#techAtlas .pathRules{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#dee7dd;line-height:1.8}
+#techAtlas .pathRules .icon{vertical-align:middle;margin:0 .52em 0 0;color:var(--gold)}
+#techAtlas .pathRules .route{margin:0 .3em}
+#techAtlas .materials{white-space:nowrap;color:#c3d1c7;font-size:.92em}
+#techAtlas .materials .icon{margin:0 .3em 0 .6em}
+#techAtlas .school{
+  --accent:var(--gold-path);--atmosphere:#b77e3422;
+  position:relative;min-width:0;display:grid;align-content:space-between;row-gap:1em;
+  padding:1.45em 1.55em;border:1px solid color-mix(in srgb,var(--accent) 43%,#081b1c);
+  background:radial-gradient(ellipse at 8% -2%,var(--atmosphere),transparent 65%),#071a20d9;
+  box-shadow:inset 0 0 0 3px #061c1f,inset 0 0 0 4px var(--atmosphere)
+}
+#techAtlas .school.shrine{--accent:var(--jade-path);--atmosphere:#37888635}
+#techAtlas .school:after,#techAtlas .school:before{content:"";position:absolute;top:0;left:0;border-top:2px solid var(--accent);border-left:2px solid var(--accent);height:1.15em;width:1.15em;pointer-events:none}
+#techAtlas .school:after{top:auto;left:auto;right:0;bottom:0;transform:rotate(180deg)}
+#techAtlas .schoolHead{display:flex;align-items:center;gap:1.15em}
+#techAtlas .schoolHead h3{
+  flex:none;letter-spacing:.16em;font-size:1.65em;line-height:1.5;color:var(--accent);
+  padding-right:.55em;border-right:1px solid color-mix(in srgb,var(--accent) 35%,transparent)
+}
+#techAtlas .schoolHead p,#techAtlas .study p{margin:0;color:#d5e0d9;line-height:1.6}
+#techAtlas .schoolChain{display:flex;gap:.67em;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.94em}
+#techAtlas .schoolChain i{font-style:normal;color:#94a99b}
+#techAtlas .schoolChain .route{color:var(--light);text-decoration-color:#ceb88645}
+#techAtlas .schoolChain .route:last-child{color:var(--accent)}
+#techAtlas .schoolUnits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:stretch}
+#techAtlas .schoolNode{
+  min-width:0;flex-direction:column;gap:.14em;padding:.5em .2em;
+  border:1px solid #a6babe45;background:radial-gradient(ellipse at 50% 40%,var(--atmosphere),transparent 70%),#07161bc4
+}
+#techAtlas .schoolNode:first-child{border-color:color-mix(in srgb,var(--accent) 45%,#0f2528)}
+#techAtlas .schoolNode canvas{width:min(100%,15vh);max-width:149px;height:auto}
+#techAtlas .schoolNode strong{font:600 1.08em/1.4 var(--serif);letter-spacing:.08em}
+#techAtlas .schoolNode small{font-size:.87em;color:var(--accent)}
+#techAtlas .schoolNode:hover{color:var(--accent);border-color:var(--accent)}
+#techAtlas .buildingPrice,#techAtlas .studyRow{display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+#techAtlas .buildingPrice{font-size:.94em;color:#c5d2ce;padding-bottom:.64em;border-bottom:var(--hairline)}
+#techAtlas .ledger{font-size:.94em;margin-left:auto;color:#f3e1bc;white-space:nowrap;font-variant-numeric:tabular-nums}
+#techAtlas .ledger .icon{margin:0 .16em 0 .49em}
+#techAtlas .studies{display:grid;row-gap:1em}
+#techAtlas .study{position:relative;padding-left:3em}
+#techAtlas .rankMark{
+  position:absolute;top:0;left:0;display:grid;place-items:center;width:2em;height:2em;
+  color:var(--accent);font:600 1.06em/1 Georgia,serif;border-radius:50%;border:1px solid currentColor;background:#102228
+}
+#techAtlas .study:first-child:before{content:"";position:absolute;top:2.12em;left:1.06em;height:calc(100% - 1.12em);width:1px;background:var(--accent);opacity:.5}
+#techAtlas .study strong{color:var(--accent);font-size:1.12em;font-family:var(--serif);letter-spacing:.08em}
+#techAtlas .study .tag{font-size:.82em;color:#d4e2d6;border:1px solid #95beb268;background:#88d9c415;padding:0 .45em}
+#techAtlas .study:nth-child(2) .tag{color:#ffd4a2;border-color:#d7ad6678;background:#d89c3815}
+#techAtlas .study.learned .tag{color:#93f4c7;background:#176b50a6;border-color:#68c9a8bf}
+#techAtlas .study.barred .tag{color:#ffac94;background:#8f3e2d59;border-color:#e0816b}
+#techAtlas .study p{margin-top:.2em;font-size:.96em;min-height:3.2em}
+@supports(grid-template-rows:subgrid){
+  @media(min-width:741px){
+    #techAtlas{grid-template-rows:auto auto auto minmax(max-content,1fr) auto auto auto}
+    #techAtlas .school{grid-row:span 6;grid-template-rows:subgrid}
+    #techAtlas .studies{grid-row:span 2;grid-template-rows:subgrid}
+  }
+}
+
+@media(max-width:1150px){
+  #panel.catalog #factions span{display:none}
+  #panel.catalog #factions button{padding:.5em 1em}
+}
+@media(max-height:820px),(max-width:1050px){
+  #panel.catalog{padding:11px var(--space) 15px}
+  #panel.catalog .x{top:13px}
+  #codexBody,#techAtlas{margin-top:8px;padding-top:12px}
+  #panel #entry p{margin:.31em 0;line-height:1.5}
+  #panel #entry p.nums{gap:0 .7em;line-height:1.38}
+  #character{grid-template-rows:min(30vh,268px) auto minmax(0,1fr)}
+  #entry{margin-top:10px}
+  #techAtlas .school{padding:1em 1.25em;row-gap:.7em}
+  #techAtlas .studies{row-gap:.7em}
+  #techAtlas .study:first-child:before{height:calc(100% - 1.42em)}
+  #roster{margin-top:10px;gap:5px}
+  #roster canvas{max-width:104px}
+  #roster .place canvas{max-width:96px}
+}
+@media(max-width:1000px),(max-height:680px){
+  #panel.catalog{font-size:13px;--space:14px}
+  #panel.catalog #factions button{padding:.36em .65em}
+  #codexBody{grid-template-columns:1.08fr 1fr}
+  #character{grid-template-rows:min(25vh,20vw) auto minmax(0,1fr)}
+  #entry h3{font-size:1.34em}
+  #panel #entry p{line-height:1.5;margin:.36em 0}
+  #roster{grid-template-rows:repeat(2,minmax(4.7em,1.5fr)) repeat(4,minmax(3em,1fr))}
+  #entry .trainlink{margin-top:.55em;padding-top:.45em}
+  #exhibit button{padding:5px 0}
+  #blurb{font-size:12px}
+  #panel #blurb p{margin:.3em 0 .5em}
+  #roster button{font-size:12px;padding-bottom:3px}
+  #roster .place canvas{max-width:69px}
+  #techAtlas .schoolHead{gap:.9em}
+  #techAtlas .schoolHead h3{font-size:1.45em}
+  #techAtlas{row-gap:.75em}
+  #techAtlas .school{padding:.8em 1em;row-gap:.55em}
+  #techAtlas .schoolNode canvas{width:min(100%,12vh)}
+  #techAtlas .schoolUnits{gap:6px}
+  #techAtlas .studyRow{gap:.44em}
+  #techAtlas .study{padding-left:2.45em}
+  #techAtlas .study p{font-size:.95em}
+  #techAtlas .study strong{font-size:1.05em}
+  #techAtlas .study .tag{padding:0 .28em}
+  #techAtlas .schoolChain{gap:.46em}
+}
+@media(max-width:880px){
+  #panel.catalog #factions button{padding:.35em .4em}
+  #atlasMode button{padding:.5em}
+  #techAtlas .materials{display:none}
+  #techAtlas .schoolChain{gap:.36em;font-size:12px}
+  #techAtlas .study p{min-height:0}
+  #techAtlas .ledger .icon{margin:0 .05em 0 .25em}
+  #roster .branchFlag{display:none}
+  #roster button{font-size:11.5px}
+  #panel #entry p{line-height:1.5;margin:.34em 0}
+  #panel #entry p.nums{gap:0 .7em}
+  #entry h3{font-size:1.25em}
+  #entry .gilt{font-size:.9em}
+}
+@media(max-height:580px){
+  #panel.catalog{padding:7px 11px 10px;--space:11px}
+  #panel.catalog .x{top:9px}
+  #codexBody,#techAtlas{margin-top:5px;padding-top:8px}
+  #blurb{line-height:1.5}
+  #blurb h3{font-size:1.26em}
+  #panel #blurb p{line-height:1.48;margin:.2em 0 .32em}
+  #roster{grid-template-rows:repeat(2,minmax(4.5em,1.45fr)) repeat(4,minmax(2.75em,1fr));gap:4px;margin-top:6px}
+  #entry{margin-top:6px;font-size:12.5px}
+  #entry .trainlink{gap:.1em .7em}
+  #panel #entry p{line-height:1.48;margin:.32em 0}
+  #techAtlas .pathRules{line-height:1.55}
+  #techAtlas .school{padding:.72em;row-gap:.46em}
+  #techAtlas .schoolHead p,#techAtlas .study p{line-height:1.45}
+  #techAtlas .schoolNode canvas{width:min(100%,10.4vh)}
+  #techAtlas .schoolNode{padding:.28em .15em}
+  #techAtlas .schoolNode strong{font-size:1em}
+  #techAtlas .study p{min-height:0}
+  #techAtlas .buildingPrice{padding-bottom:.4em}
+  #techAtlas .studies{row-gap:.55em}
+}
+@media(max-width:1000px) and (max-height:665px),(max-height:630px){
+  #entry .qPreview{display:none}
+}
+@media(min-width:741px) and (max-height:550px){
+  #character{grid-template-rows:21vh auto minmax(0,1fr)}
+  #panel #entry p{line-height:1.4;margin:.24em 0}
+  #panel #entry p.nums{gap:0 .55em;font-size:.95em}
+  #techAtlas .school{padding:.58em .7em}
+  #techAtlas .schoolHead{gap:.54em}
+  #techAtlas .schoolHead h3{font-size:1.36em}
+}
+@media(max-width:740px){
+  #panel.catalog{padding:10px;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:6px}
+  #panel.catalog>h2{font-size:16px;text-align:left;letter-spacing:.05em}
+  #panel.catalog .x{top:9px;right:7px}
+  #atlasHeader{display:contents}
+  #panel.catalog #factions{grid-area:2/1/3/-1;gap:2px;margin-top:5px;justify-content:space-around}
+  #panel.catalog #factions .crest{width:1.5em;height:1.5em}
+  #atlasMode{grid-area:1/2/2/3;justify-self:end;margin-right:31px}
+  #atlasMode button{padding:.45em .65em}
+  #codexBody,#techAtlas{grid-template-columns:minmax(0,1fr)}
+  #codexBody,#catalog{display:block}
+  #catalog,#entry{overflow:visible}
+  #character{border-left:none;display:block;padding:0 0 12px}
+  #display{aspect-ratio:400/214;height:auto;max-height:40vh}
+  #toRoster{display:block;color:var(--gold);margin:.6em 0 .4em;padding:.22em}
+  #roster{grid-template-rows:repeat(2,5.5em) repeat(4,3.9em)}
+  #roster button{font-size:11.5px}
+  #roster .place canvas{max-width:72px}
+  #techAtlas{grid-template-rows:auto auto auto}
+  #techAtlas .school{min-width:0;grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:495px){
+  #roster{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,5.5em) repeat(5,3.8em)}
+  #atlasMode button{font-size:12px;padding:.42em .6em}
+  #atlasMode .icon{display:none}
+  #panel.catalog #factions button{font-size:12px}
+  #techAtlas .schoolNode small{white-space:normal;line-height:1.4}
+  #techAtlas .schoolNode strong{white-space:normal;text-wrap:balance;letter-spacing:0}
+  #techAtlas .schoolChain{font-size:11px}
+  #techAtlas .pathRules{font-size:12px}
+}
+@media(max-width:370px){
+  #techAtlas .school{padding:.6em}
+  #techAtlas .schoolHead{gap:.55em}
+  #techAtlas .schoolHead h3{font-size:1.25em}
+  #panel.catalog>h2{font-size:14px}
+  #techAtlas .studyRow{row-gap:3px}
+  #techAtlas .study .ledger{width:100%;margin-left:0}
+}

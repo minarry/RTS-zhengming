@@ -1,0 +1,248 @@
+/* The center of the dock scales with the space left by the minimap and commands. */
+#dock #info{
+  container:inspect / size;display:flex;align-items:stretch;
+  gap:clamp(6px,.85vw,18px);padding:clamp(7px,.73vw,16px) clamp(9px,1vw,20px);
+  overflow:hidden;background:radial-gradient(ellipse at 12% 20%,#20433f88,transparent 58%),
+    linear-gradient(115deg,#132e30,#0b2225 60%,#10282b);
+}
+#info .icon,#inspectTip .icon{width:1.16em;height:1.16em}
+#info .inspectArt{
+  position:relative;min-width:0;flex:none;width:min(27cqw,101cqh);
+  height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0;
+  background:radial-gradient(ellipse at 50% 38%,#82825655,#21413d 62%,#0a2425);
+  border:1px solid #bfa06899;box-shadow:inset 0 0 0 2px #0e2424, inset 0 0 18px #0016;
+}
+.inspectArt:before,.inspectArt:after{content:"";position:absolute;inset:3px auto auto 3px;border:solid #dfbd77;border-width:2px 0 0 2px;width:.68em;height:.68em}
+.inspectArt:after{left:auto;right:3px;transform:scaleX(-1)}
+.inspectArt canvas{width:100%;height:100%;object-fit:contain;transform:scale(1.07);pointer-events:none;min-height:0;min-width:0}
+.inspectArt b{color:var(--gold);background:#091e1fea;border-top:1px solid #b6975f77;font-size:.93em;line-height:1.7;font-weight:500;width:100%}
+.inspectArt span,.inspectMeter span,.inspectLine span{display:inline-flex;align-items:center;gap:.34em}
+.inspectBody{
+  display:flex;flex-direction:column;justify-content:space-between;gap:2px;min-width:0;flex:1;
+  font-size:clamp(11px,min(2.87cqw,11.3cqh),20px);line-height:1.24;
+}
+.inspectHead,.inspectTask,.inspectLine{display:flex;align-items:center;gap:.55em;min-width:0;white-space:nowrap}
+.inspectHead h3,.inspectHead>span,.inspectLine b,.inspectTask>b,.inspectBody p{
+  min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.inspectHead h3{letter-spacing:.05em;font-size:1.27em;line-height:1.29}
+.inspectHead>span{color:var(--gold);font-size:.91em}
+.inspectHead button,.inspectTask button,.inspectLine button{
+  flex:none;gap:.28em;font-size:.91em;border:1px solid #c4a46a77;color:#efcd8f;
+  padding:.12em .46em;background:linear-gradient(#463d263d,#7b653221);margin-left:auto
+}
+.inspectLine button{margin:0}
+.inspectHead button+button{margin-left:0}
+.inspectHead h3{flex-shrink:.45}
+.inspectHead button[aria-expanded=true],.inspectHead button:hover,.inspectTask button:hover,.inspectLine button:hover,.inspectArt:hover{border-color:#fbd687}
+.inspectHead .smallBadge{display:none}
+.inspectMeter{
+  position:relative;height:13.3cqh;min-height:1.18em;flex:none;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:#061416;border:1px solid #52736b88;
+  color:#f4fffa;font-size:.92em;line-height:1;font-weight:500;text-shadow:0 1px 2px #000,0 0 2px #021916;
+}
+.inspectMeter i,.taskTrack i,.inspectRoster i{display:block;height:100%;background:linear-gradient(#4db093,#258369 49%,#1a6e5d 50%,#236b59)}
+.inspectMeter i{position:absolute;inset:0 auto 0 0;box-shadow:inset -1px 0 #bcffdf85}
+.inspectMeter span{position:absolute;left:.45em;font-size:.92em}
+#info .inspectMeter .icon{height:1em;width:1em}
+.inspectMeter b{position:relative;font-weight:600;letter-spacing:.03em;line-height:1;color:#fffbe6}
+.inspectMeter.hurt i,.inspectRoster i.low{background:linear-gradient(#cc6245,#8c352e)}
+.inspectMeter.xp i{background:linear-gradient(#a37b36,#855d29)}
+.inspectMeter.xp{color:#ffeac2;border-color:#88774f85}
+.inspectMeter.stock i,.inspectMeter.build i{background:linear-gradient(#328a9e,#1f6876)}
+.inspectStats{display:flex;align-items:stretch;justify-content:space-between;gap:3px}
+.inspectStats>div{display:flex;flex:1;align-items:center;justify-content:center;gap:.35em;background:#152f30;border:1px solid #63867845;min-width:0;min-height:1.94em}
+.inspectStats small{color:#bfd2c5;font-size:.86em}
+.inspectStats b{color:#fff1cf;font-size:1.05em}
+.inspectStats .icon{color:#f5b986}
+.inspectStats [data-hint=reach] .icon{color:#dfc58c}
+.inspectStats [data-hint=period] .icon{color:#9abfe6}
+.inspectStats [data-hint=pace] .icon,.inspectStats [data-hint=vision] .icon,.inspectStats .gain{color:#75e4c3}
+.inspectLine,.inspectBody p{font-size:.93em;color:#c2d5cd}
+.inspectLine span{flex:none;color:#ded6b2}
+.inspectLine b{font-weight:500;margin-left:auto;color:#a7d9cc}
+.inspectLine b.active,.inspectTask .blocked{color:#ffbd85}
+.inspectTask{justify-content:space-between}
+.inspectTask>b{color:var(--light);font-weight:500}
+.inspectTask>span{color:var(--gold);font-size:.94em}
+.inspectTask button{color:#ffd2b8;border-color:#b77b58aa}
+.taskTrack{height:4px;flex:none;background:#041417}
+.taskTrack i{background:linear-gradient(90deg,#aa7733,#ffdb82);box-shadow:0 0 5px #f0c46655}
+.inspectSlots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:34cqh;min-height:0;gap:clamp(3px,1cqw,8px)}
+.inspectSlots .vacant{display:grid;place-items:center;font:italic 1.03em var(--serif);color:#80988d;background:#081d20;border:1px dashed #617e716e}
+.queued,.inspectRoster button{
+  display:grid;grid-template:100% / 100%;place-items:center;position:relative;min-height:0;
+  border:1px solid #7d957f9c;background:radial-gradient(ellipse,#38534c,#11292a);overflow:hidden;
+}
+.queued:first-child,.inspectRoster .champion{border-color:#f1c273;box-shadow:inset 0 0 6px #e5bb544a}
+.queued small,.inspectRoster small{position:absolute;top:0;left:0;padding:0 .24em;background:#041518cf;color:#ffdda7;font-size:.83em;line-height:1.3}
+.queued canvas,.inspectRoster canvas{min-width:0;min-height:0;object-fit:contain;max-width:100%;height:100%;pointer-events:none}
+#info .queued>.icon:not(:last-child){color:var(--gold);width:50%;height:64%}
+#info .queued>.icon:last-child{position:absolute;top:0;right:0;background:#111919b0;color:#f0d6b3;width:1.03em;height:1.03em}
+.queued:is(:hover,:focus-visible){border-color:#ef9e73;background:#663931}
+#info .queued:is(:hover,:focus-visible)>.icon:last-child{color:#ffede3;background:#9a483d;width:1.36em;height:1.36em}
+/* Every grid cell represents one unit. Keep actions beside the roster even
+   when it scrolls, and let the card's own dimensions decide its detail. */
+.squadBody{display:flex;width:100%;gap:clamp(4px,1.1cqw,9px);min-width:0}
+.squadTools{width:clamp(33px,8.4cqw,60px);display:grid;grid-template-rows:1fr 1fr;gap:4px}
+.squadTools button{
+  flex-direction:column;gap:.23em;background:#1a3836;color:var(--gold);
+  border:1px solid #b49b635e;font-size:clamp(10px,2.45cqw,16px);line-height:1.14
+}
+.squadTools [data-wounded]:enabled{color:#ffb994;background:#4d3029;border-color:#d48661}
+.squadTools button:enabled:hover,.squadTools [aria-expanded=true]{border-color:var(--gold)}
+.inspectRoster{
+  --gap:clamp(2px,.74cqw,5px);
+  --cell:calc((100% + var(--gap)) / var(--cols) - var(--gap) - .1px);
+  display:grid;flex:1;min-width:0;gap:var(--gap);
+  grid-template-columns:repeat(auto-fit,minmax(max(clamp(30px,8cqw,61px),var(--cell)),1fr));
+  grid-auto-rows:calc((100% + var(--gap)) / var(--rows) - var(--gap) - .1px);
+  overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#819781 #0a2021;
+  overscroll-behavior:contain;scroll-snap-type:y proximity
+}
+.inspectRoster button{
+  container:member / size;min-width:0;scroll-snap-align:start;
+  background:radial-gradient(ellipse at 50% 40%,#39584e,#102b2c 82%);
+}
+.inspectRoster .champion{background:radial-gradient(ellipse at 50% 40%,#605230,#22332c 85%)}
+.inspectRoster button:hover{border-color:var(--jade)}
+.inspectRoster button:focus-visible{outline-offset:-2px}
+.inspectRoster canvas{position:absolute;inset:0;width:100%;height:calc(100% - 4px);object-fit:contain}
+.inspectRoster small,.memberAction{
+  display:flex;align-items:center;font-size:clamp(10px,14cqh,15px);
+  padding:.07em .22em;gap:.15em;line-height:1.2;background:#06191ce6
+}
+.memberAction{position:absolute;top:0;right:0;color:#c8e3da}
+.memberAction.danger{background:#782e25;color:#ffdbbc}
+.memberAction.boost{background:#185a4c;color:#a4ffe3}
+.memberAction.fight{background:#533d22;color:#ffdd90}
+#info .inspectRoster .icon{width:1em;height:1em}
+.memberName,.memberAction span,.memberLife b{display:none}
+.memberLife{position:absolute;inset:auto 0 0;height:4px;background:#061516}
+.inspectRoster i.worn{background:linear-gradient(#eec375,#a3742e)}
+.inspectRoster i.low{background:linear-gradient(#ff9870,#c34838)}
+.inspectRoster button:has(i.low){border-color:#f68663}
+@container member (min-width:48px){
+  .memberAction span{display:inline}
+  #info .memberAction .icon{display:none}
+}
+@container member (min-width:63px) and (min-height:72px){
+  .inspectRoster canvas{height:calc(100% - 1.58em);top:2px}
+  .memberName{
+    display:block;position:absolute;inset:auto 0 5px;line-height:1.3;
+    padding:0 2px;font-size:clamp(10px,16cqw,16px);overflow:hidden;
+    text-overflow:ellipsis;color:#ffedc6;text-shadow:0 1px 2px #051514
+  }
+}
+@container member (min-width:82px) and (min-height:56px){
+  .memberLife{height:clamp(14px,13cqh,21px);font-size:clamp(11px,10cqh,16px)}
+  .memberLife b{
+    display:grid;position:absolute;inset:0;place-items:center;font-weight:600;
+    font-variant-numeric:tabular-nums;line-height:1;color:#fffbe6;text-shadow:0 1px 2px #031a1b,0 0 3px #061417
+  }
+  .inspectRoster canvas{height:calc(100% - 14px)}
+}
+@container member (min-width:82px) and (min-height:72px){
+  #info .memberAction .icon{display:inline-block}
+  .memberName{bottom:clamp(14px,13cqh,21px);line-height:1.5;font-size:clamp(12px,12cqh,18px)}
+  .inspectRoster canvas{height:calc(100% - clamp(33px,32cqh,50px));top:2px}
+}
+@container member (min-width:108px) and (56px <= height < 85px){
+  .inspectRoster canvas{width:47%;height:calc(100% - 15px);top:1px}
+  .memberName{
+    display:block;position:absolute;inset:8% 3px auto 43%;line-height:1.3;
+    font-size:clamp(11px,9.4cqw,15px);overflow:hidden;text-overflow:ellipsis;
+    text-align:right;color:#ffedc6
+  }
+  .memberAction{inset:auto 4px 19px auto;font-size:clamp(10px,9cqw,13px)}
+  #info .memberAction .icon{display:inline-block}
+}
+@container member (max-width:43px){
+  .inspectRoster small,.memberAction{padding:.03em .11em}
+  #info .champion small .icon{display:none}
+  .inspectRoster .champion small{color:#0c2020;background:#f1c273}
+  .inspectRoster small:has(span:empty){display:none}
+}
+@container member (max-height:47px){
+  .inspectRoster canvas{height:calc(100% - 3px)}
+  .memberLife{height:3px}
+  .memberAction[data-action=idle],.memberAction[data-action=ready]{display:none}
+}
+#info [data-hint]:not(button):hover{background-color:#45766d47}
+#inspectTip{
+  position:absolute;bottom:calc(var(--dock) + 12px);left:calc(var(--dock)*1.62 + 10px);
+  z-index:7;pointer-events:none;background:linear-gradient(115deg,#122f30fa,#06191bf7);padding:.78em 1em;
+  width:max-content;max-width:min(93vw,26em);border:1px solid #d0ac6b;box-shadow:0 6px 14px #0006;
+  line-height:1.6;color:#d3e0d6
+}
+#inspectTip strong{font-family:var(--serif);letter-spacing:.04em;color:var(--gold);font-size:1.1em}
+#inspectTip p{margin-top:.26em;font-size:.95em}
+#productionList{
+  position:absolute;bottom:calc(var(--dock) + 9px);left:calc(var(--dock)*1.62 + 10px);
+  width:clamp(365px,39vw,780px);max-width:96vw;z-index:6;line-height:1.4;
+  border:1px solid #c3a76e;background:linear-gradient(135deg,#183636fa,#06191bfb);
+  box-shadow:0 4px 24px #001a;padding:.45em .8em .72em
+}
+#productionList header{display:flex;align-items:center;justify-content:space-between;gap:.65em;color:var(--gold)}
+#productionList header b{font-family:var(--serif);font-size:1.1em}
+#productionList header span,#productionRows p{color:#acc6bf;font-size:.9em}
+#productionList header button{padding:.42em}
+#productionRows{overflow:auto;max-height:min(40vh,22em);scrollbar-width:thin}
+#productionRows p{text-align:center;padding:1em 0}
+#productionRows button{
+  position:relative;display:grid;grid-template-columns:3.3em 6em 1fr auto;gap:.4em;width:100%;
+  align-items:center;text-align:left;height:3.35em;padding-right:.55em;border-top:1px solid #91b6a243
+}
+#productionRows canvas{width:100%}
+#productionRows button:hover{background:#25524e}
+#productionRows button em{font-style:normal;color:var(--gold)}
+#productionRows button span,#productionRows button b{overflow:hidden;text-overflow:ellipsis}
+#productionRows button span{color:#b5dacc}
+#productionRows button i{position:absolute;left:0;bottom:0;height:2px;background:linear-gradient(90deg,#967136,#ffcf78)}
+@media(max-width:1120px),(max-height:640px){
+  #dock #info{padding:6px 8px;gap:6px}
+  #inspectTip,#productionList{left:21vw}
+}
+@media(max-aspect-ratio:4/5),(max-width:550px){#inspectTip,#productionList{left:2vw}}
+@media(max-width:460px){#productionRows button{grid-template-columns:2.5em 5em 1fr auto}}
+@container inspect (min-width:440px) and (min-height:113px){
+  .inspectStats>div{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:.52em;row-gap:0;padding:.12em 0}
+  #info .inspectStats .icon{grid-row:span 2;height:1.44em;width:1.44em}
+  .inspectStats small{font-size:.8em}
+  .inspectStats b{font-size:1.12em}
+}
+@container inspect (max-width:439px){
+  #info .inspectArt{width:min(23cqw,94cqh)}
+  .inspectBody{font-size:clamp(11px,min(3.14cqw,11.1cqh),14px)}
+  .inspectStats>div{gap:.24em}
+  #info .inspectStats .icon{display:none}
+  .inspectStats small{font-size:.91em}
+  .inspectHead h3{font-size:1.19em}
+  .inspectHead,.inspectTask,.inspectLine{gap:.35em}
+  .inspectSlots{height:31cqh}
+}
+@container inspect (max-width:315px){
+  #info .inspectArt{display:none}
+  .inspectHead .largeBadge{display:none}
+  .inspectHead .smallBadge{display:inline}
+  .inspectHead>span:has(.smallBadge){flex:none}
+  .inspectHead button{padding:.08em .27em}
+  .inspectHead,.inspectTask,.inspectLine{gap:.3em}
+  .inspectStats>div{min-height:1.6em}
+  .inspectHead h3{font-size:1.15em}
+  .inspectSlots{height:30cqh}
+}
+@container inspect (max-width:385px){
+  #info .inspectHead button .icon{display:none}
+  .inspectHead>span{font-size:.9em}
+  .inspectHead button{padding:.12em .32em}
+  .inspectHead h3{flex-shrink:.4}
+}
+@container inspect (max-height:95px){
+  .inspectBody{gap:1px}
+  .inspectStats>div{min-height:1.55em}
+  .inspectMeter{min-height:12px}
+  .inspectTask button{padding:.04em .2em}
+  .inspectSlots{height:29cqh}
+}

@@ -1,0 +1,21 @@
+{
+  "name": "rts-zhengming",
+  "private": true,
+  "description": "九州·争鸣 | 东方玄幻即时战略游戏，支持离线人机与局域网双人对战。",
+  "license": "MIT",
+  "repository": "github:minarry/RTS-zhengming",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node tools/build.js",
+    "test": "node --test --test-concurrency=3 tests/*.test.js",
+    "smoke": "node tools/build.js && node tools/smoke.js",
+    "test:browser": "node tools/build.js && node tools/test-backdrops.js && node tools/test-population.js && node tools/test-lan.js",
+    "handbook": "node tools/build-handbook.js",
+    "dist": "node tools/build.js && node tools/package.js --play"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "jszip": "3.10.1",
+    "playwright": "1.62.1"
+  }
+}

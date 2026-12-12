@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.webp binary
+九州·争鸣.html linguist-generated=true -diff
+docs/balance/*.html linguist-generated=true
