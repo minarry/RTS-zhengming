@@ -1,14 +1,16 @@
 # 九州·争鸣
 
-**一款可以离线游玩的东方玄幻即时战略游戏。** 在长风渡架起盾墙，趁退潮从浅滩绕后，或把守住第一座桥的老兵晋升为英雄，带队直取敌城。
+**一款支持在线和离线游玩的东方玄幻即时战略游戏。** 在长风渡架起盾墙，趁退潮从浅滩绕后，或把守住第一座桥的老兵晋升为英雄，带队直取敌城。
 
-[**下载单文件游玩版**](https://github.com/minarry/RTS-zhengming/raw/refs/heads/main/%E4%B9%9D%E5%B7%9E%C2%B7%E4%BA%89%E9%B8%A3.html)　·　[下载完整源码](https://github.com/minarry/RTS-zhengming/archive/refs/heads/main.zip)　·　[对战手册](docs/对战手册.md)　·　[兵种图鉴](docs/九州·争鸣兵种全鉴.md)　·　[开发指南](docs/开发指南.md)
+[**在线游玩**](https://minarry.github.io/RTS-zhengming/)　·　[下载单文件游玩版](https://github.com/minarry/RTS-zhengming/raw/refs/heads/main/%E4%B9%9D%E5%B7%9E%C2%B7%E4%BA%89%E9%B8%A3.html)　·　[下载完整源码](https://github.com/minarry/RTS-zhengming/archive/refs/heads/main.zip)　·　[对战手册](docs/对战手册.md)　·　[兵种图鉴](docs/九州·争鸣兵种全鉴.md)　·　[开发指南](docs/开发指南.md)
 
 ![长风渡实机画面，双方部队在玄渊蛟附近交战](docs/images/battle.webp)
 
 ## 第一局怎么玩
 
-下载 `九州·争鸣.html`，用桌面版 Chrome 或 Edge 打开。单机游戏无需安装引擎、启动服务器或联网。使用源码包时，先完整解压，再打开根目录的 `index.html`。
+用桌面版 Chrome 或 Edge [打开游戏](https://minarry.github.io/RTS-zhengming/)，即可体验人机对战、四族列传和地图工坊。局域网双人对战需要房主[启动本地服务](#局域网对战)。
+
+离线游玩可下载 `九州·争鸣.html`，直接用浏览器打开。使用源码包时，先完整解压，再打开根目录的 `index.html`。
 
 - **初次带兵**　进入「四族列传」，点「先练一招」。在演武场练习选兵、攻击和技能，再带陆砚的小队过桥。
 - **直接开战**　选择人族、长风渡、简单难度。按 **F2** 选全军，按 **A** 再左击近矿，清掉守兽后派工人建前哨。按 **Tab** 查看地形和据点。
