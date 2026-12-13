@@ -50,7 +50,7 @@ h1,h2,h3,b,p{margin:0}h1,h2,h3{font-family:var(--serif);letter-spacing:.1em;colo
 @keyframes souls{0%{transform:translate(-12vw,59vh) rotate(24deg)}24%{opacity:.55}45%{transform:translate(-32vw,29vh) rotate(-20deg);opacity:.25}68%{opacity:.8}100%{transform:translate(-23vw,-24vh) rotate(28deg)}}
 #tools{position:absolute;right:3.1vw;top:4.2vh;display:flex;gap:clamp(10px,1vw,18px);font-size:clamp(14px,1.08vw,18px)}
 #tools button{background:linear-gradient(155deg,#172828ed,#051616de);border:1px solid #e2c5909c;color:#fff1d2;box-shadow:0 3px 9px #0003;min-width:2.65em;height:2.65em;border-radius:50%}
-#tools button:nth-child(-n+2){border-radius:3px;padding:0 1em;letter-spacing:.07em;font-family:var(--serif);font-weight:600}
+#tools button:nth-child(-n+3){border-radius:3px;padding:0 1em;letter-spacing:.07em;font-family:var(--serif);font-weight:600}
 #tools button:hover{border-color:var(--light);background:#223c38}
 #tools .icon{color:var(--gold)}
 #setup{position:absolute;left:6.6vw;top:50%;transform:translateY(-50%);font-size:clamp(11px,min(1.23vw,1.9vh),23px);width:28em;max-width:43vw;display:flex;flex-direction:column;gap:.98em;text-shadow:0 2px 6px #001519}
@@ -115,6 +115,11 @@ h1,h2,h3,b,p{margin:0}h1,h2,h3{font-family:var(--serif);letter-spacing:.1em;colo
 #toast{position:fixed;z-index:15;bottom:9%;left:50%;transform:translateX(-50%);font-size:15px;background:#081d21f5;border:var(--line);box-shadow:0 6px 22px #0004;padding:11px 25px;color:var(--light);pointer-events:none;text-align:center;max-width:85vw}
 #panel .code{font:600 36px Georgia;letter-spacing:.22em;margin:14px 0;color:var(--gold);user-select:text}
 #panel a{color:#92e5d2;user-select:all}
+.contactCard{display:grid;justify-items:center;text-align:center;color:var(--muted);gap:8px}
+.contactCard strong{display:flex;align-items:center;gap:.8em;margin:0 0 13px;color:var(--gold);font:600 26px/1.45 var(--serif);letter-spacing:.12em;user-select:text}
+.contactCard strong:before,.contactCard strong:after{content:"";width:1.6em;border-top:var(--line)}
+.contactCard a{max-width:100%;font-size:clamp(13px,3.55vw,15px);padding:11px min(2vw,14px);text-wrap:balance;border:1px solid #76d8c352;border-radius:3px;background:#07191c99;overflow-wrap:anywhere;text-underline-offset:4px}
+.contactCard a:is(:hover,:focus-visible){border-color:var(--jade);background:#163738}
 #panel kbd{border:1px solid #9ea48866;padding:1px 5px;background:#061719;box-shadow:0 1px #9ea48866;font:13px sans-serif}
 /* Thin native scroll tracks stay visible even on systems with overlay scrollbars. */
 @supports selector(::-webkit-scrollbar){
@@ -201,8 +206,18 @@ h1,h2,h3,b,p{margin:0}h1,h2,h3{font-family:var(--serif);letter-spacing:.1em;colo
 @media(max-width:680px) and (aspect-ratio>1/1){
  #setup{left:3vw;max-width:50vw}
  #artscape i{--read-edge:51%}
+}
+@media(max-width:945px) and (aspect-ratio>1/1),(max-width:450px){
+ #tools button:nth-child(-n+3){padding-inline:.6em}
+ #tools button:nth-child(-n+3) .icon{display:none}
+}
+@media(max-width:740px) and (aspect-ratio>1/1){
  #tools{font-size:11px;gap:5px;right:1.5vw}
- #tools button:nth-child(-n+2){padding-inline:.5em}
+}
+@media(min-width:551px) and (max-width:630px) and (aspect-ratio>1/1){
+ #tools{gap:3px}
+ #tools button{min-width:2.3em;height:2.3em}
+ #tools button:nth-child(-n+3){padding-inline:.26em;letter-spacing:0}
 }
 @media(max-aspect-ratio:1/1),(max-width:550px){
   #home{overflow:auto;display:grid;place-content:start center;--scene-height:clamp(60px,45vh - 235px,210px)}
@@ -216,7 +231,7 @@ h1,h2,h3,b,p{margin:0}h1,h2,h3{font-family:var(--serif);letter-spacing:.1em;colo
   #roster{grid-template-columns:repeat(3,1fr)}#panel{padding:22px 15px}.tabs{gap:2px}.tabs button{padding:4px}
 }
 @media(max-width:355px){
- #tools{font-size:11px;gap:5px}#tools button:nth-child(-n+2){padding:0 .6em}
+ #tools{font-size:11px;gap:4px}
  #config label>span:first-child .icon{display:none}
 }
 @media(prefers-reduced-motion:reduce){#leaves{display:none}*,*:before,*:after{transition:none!important}}

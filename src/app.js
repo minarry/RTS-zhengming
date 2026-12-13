@@ -44,6 +44,25 @@ function renderPics(el){
 const cost=d=>d.cost.map((n,i)=>n?icon(i)+' '+n+' ':'').join('')+(d.pop?icon(3)+' '+d.pop+' ':'')+(d.time?' · '+d.time+' 秒':'');
 const stats=d=>['生命 '+d.hp,...(d.damage?['攻击 '+d.damage,'射程 '+d.range,'间隔 '+d.period+' 秒',...(d.building?[]:[d.reachClass+' · '+d.pattern,'移速 '+d.speed,d.bodyClass+' · 半径 '+d.bodyRadius])]:[]),d.air?'空中':d.building?'建筑':'地面',d.antiAir?'可对空':''].filter(Boolean).join('　');
 function book(back,race=S.race,paths=false,player=null){Codex.open(back,race,paths,player)}
+function contact(){
+  const repo='https://github.com/minarry/RTS-zhengming';
+  const panel=$('panel'),home=$('home'),button=$('contact');
+  modal(button.textContent,
+    '<div class="contactCard"><span>开发者</span><strong>乌鸦快跑</strong>'+
+    '<span>GitHub 项目地址</span><a href="'+repo+'" target="_blank" rel="noopener noreferrer">'+repo+'</a></div>',
+    ()=>{
+      home.inert=false;
+      panel.removeAttribute('role');
+      panel.removeAttribute('aria-modal');
+      panel.removeAttribute('aria-label');
+      button.focus({preventScroll:true});
+    });
+  panel.setAttribute('role','dialog');
+  panel.setAttribute('aria-modal','true');
+  panel.setAttribute('aria-label',button.textContent);
+  home.inert=true;
+  $('close').focus({preventScroll:true});
+}
 function guide(back){
   const groups=[
     ['开局与胜负','rally',[
@@ -228,6 +247,7 @@ function boot(){
   listen('pve',()=>mode(false));listen('pvp',()=>mode(true));listen('guide',()=>guide());listen('codex',()=>book());
   listen('go',()=>S.lan?network(false):Battle.start(config(),0));listen('join',()=>network(true));
   listen('workshop',()=>Editor.open());
+  listen('contact',contact);
 }
 globalThis.UI={minds,ranks,chooseRace,$,esc,set,S,maps,storage,refresh,clone,show,toast,modal,hide,dismiss,listen,pic,renderPics,stats,cost,book,guide,config,mode,closeLan};
 boot();

@@ -50,6 +50,20 @@ async function run() {
         const [hub,tactic,rules,mode,config]=await Promise.all(['chronicleOpen','attitude','ruleLabel','pve','config'].map(rect));
         assert.ok(hub.y<mode.y && hub.width>1.8*mode.width,'Missing prominent learning entry');
         assert.ok(tactic.width<=config.width/2 && rules.height>2*tactic.height,'Rule cards or tactic layout changed');
+        const contact=page.getByRole('button',{name:'联系我们'});
+        const dialog=page.getByRole('dialog',{name:'联系我们'});
+        await contact.click();
+        assert.match(await dialog.innerText(),/开发者\s*乌鸦快跑/);
+        const repo='https://github.com/minarry/RTS-zhengming';
+        const link=dialog.getByRole('link',{name:repo});
+        assert.equal(await link.getAttribute('href'),repo);
+        assert.equal(await link.getAttribute('target'),'_blank');
+        assert.ok(await dialog.evaluate(el=>el.scrollWidth===el.clientWidth));
+        await page.keyboard.press('Escape');
+        assert.ok(await contact.evaluate(el=>el===document.activeElement));
+        await contact.click();
+        await dialog.getByRole('button',{name:'关闭'}).click();
+        assert.ok(await dialog.isHidden());
         let before;
         for (const [i,name] of scenes.entries()) {
           // Human is already selected. A click on the current crest changes
