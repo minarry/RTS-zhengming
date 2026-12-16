@@ -17,13 +17,14 @@ function listen(id,f){$(id).onclick=f}
 function show(screen){UI.Mixer?.close(false);S.screen=screen;for(const id of ['arena','home','editor','chronicles'])$(id).hidden=id!==screen}
 function toast(str,ms=2500){clearTimeout(S.tt);$('toast').textContent=str;$('toast').hidden=false;S.tt=setTimeout(()=>$('toast').hidden=true,ms)}
 function modal(title,html,back=()=>{},wide=false){
+  UI.BattleDisplay?.suspend();
   UI.Mixer?.close(false);
   S.back=back;$('shade').hidden=false;$('panel').className=wide?'wide':'';
   $('panel').innerHTML=(back?'<button aria-label="关闭" class="x" id="close">'+icon('close')+'</button>':'')+'<h2>'+title+'</h2>'+html;
   $('panel').scrollTop=0;if(back)listen('close',dismiss);
   if(!$('arena').hidden)$('tip').hidden=true;
 }
-function hide(){$('shade').hidden=true;S.back=null}
+function hide(){$('shade').hidden=true;S.back=null;UI.BattleDisplay?.resume()}
 function dismiss(){const cb=S.back;if(cb){hide();cb()}}
 $('shade').onclick=e=>{if(e.target===$('shade'))dismiss()};
 function pic(race,type,kind=0,team=0,hero=false){
@@ -72,7 +73,7 @@ function guide(back){
     ]],
     ['行军与视野','lan',[
       ['选择与行军','左键点选或框选，双击选中视野内同类，Shift 增减选择。右键移动或攻击。按 A 再点地面，四人以上分排迎敌，远程可边打边退。H 原地驻守，S 停止。'],
-      ['视野与镜头','滚轮缩放，按住中键拖拽、方向键或鼠标贴边移屏。小地图左键定位，右键下令。空格返回主城。单选可看射程，按住 Alt 显示血条并查看指针下单位的射程。点击战报定位，按 F6 循环查看最近八处。'],
+      ['视野与镜头','开战自动请求全屏。多屏时自动锁定鼠标，F8 切换锁定，Esc 可释放。滚轮缩放，按住中键拖拽、方向键或鼠标贴边移屏。小地图左键定位，右键下令。空格返回主城。单选可看射程，按住 Alt 显示血条并查看指针下单位的射程。点击战报定位，按 F6 循环查看最近八处。'],
       ['声音设置','点击声音图标分别调节音乐、战斗音效、环境音、角色语音和警报，右键快速静音。四族图鉴可试听兵种与英雄。没有本机中文语音时使用内置短句和角色特色音色。'],
       ['快速调兵','F1 选工人，F2 选全军，F3 选英雄。Ctrl 加数字编队，数字选队，连按两次定位。Esc 取消当前操作或打开菜单。单机按 P 暂停。'],
       ['守矿与练级','主城旁的矿区安全。外围守兽会反击，击杀者和 8 格内友军战兵获得经验。守兽未清时每趟运量减半。金环矿在清场后会产出额外资源，随工人交货入库。'],

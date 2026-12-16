@@ -224,3 +224,10 @@
 }
 
 .history{background:#08181a85;border:1px solid #a9946659;color:#e8e0c3;text-align:left;margin:.6em auto;padding:.55em 1em;font-size:.9em}.history summary{color:#ffe2ae;cursor:pointer}.history>div{display:flex;align-items:center;gap:1.4em;margin-top:.55em}.history time{font-variant-numeric:tabular-nums;color:#babfba}
+/* Confined desktop cursor. Its origin is the actual hit point. */
+#battlePointer{position:fixed;left:0;top:0;width:22px;height:26px;pointer-events:none;z-index:1000;transform-origin:0 0;will-change:transform;filter:drop-shadow(1px 2px 2px #0008)}
+#battlePointer svg{width:100%;height:100%;fill:#ffe8ac;stroke:#22180b;stroke-linejoin:round;stroke-width:1.7}
+#battlePointer.hand svg{fill:#86ffe2}
+#battlePointer.aim svg{display:none}
+#battlePointer.aim:before{content:"";position:absolute;left:-10px;top:-10px;width:18px;height:18px;border-radius:50%;border:1px solid #ffefc8;box-shadow:0 0 0 1px #142124,inset 0 0 0 1px #142124}
+#battlePointer.aim:after{content:"";position:absolute;left:-2px;top:-2px;width:4px;height:4px;background:#fff3c4;box-shadow:0 0 0 1px #142124}

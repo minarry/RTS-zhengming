@@ -473,6 +473,13 @@ h1,h2,h3,b,p{margin:0}h1,h2,h3{font-family:var(--serif);letter-spacing:.1em;colo
 }
 
 .history{background:#08181a85;border:1px solid #a9946659;color:#e8e0c3;text-align:left;margin:.6em auto;padding:.55em 1em;font-size:.9em}.history summary{color:#ffe2ae;cursor:pointer}.history>div{display:flex;align-items:center;gap:1.4em;margin-top:.55em}.history time{font-variant-numeric:tabular-nums;color:#babfba}
+/* Confined desktop cursor. Its origin is the actual hit point. */
+#battlePointer{position:fixed;left:0;top:0;width:22px;height:26px;pointer-events:none;z-index:1000;transform-origin:0 0;will-change:transform;filter:drop-shadow(1px 2px 2px #0008)}
+#battlePointer svg{width:100%;height:100%;fill:#ffe8ac;stroke:#22180b;stroke-linejoin:round;stroke-width:1.7}
+#battlePointer.hand svg{fill:#86ffe2}
+#battlePointer.aim svg{display:none}
+#battlePointer.aim:before{content:"";position:absolute;left:-10px;top:-10px;width:18px;height:18px;border-radius:50%;border:1px solid #ffefc8;box-shadow:0 0 0 1px #142124,inset 0 0 0 1px #142124}
+#battlePointer.aim:after{content:"";position:absolute;left:-2px;top:-2px;width:4px;height:4px;background:#fff3c4;box-shadow:0 0 0 1px #142124}
 
 </style>
 <style>
@@ -2656,6 +2663,7 @@ h1,h2,h3,b,p{margin:0}h1,h2,h3{font-family:var(--serif);letter-spacing:.1em;colo
   <button id="fieldCard" title="查看全图与资源布局" aria-label="选择战场与预览资源"><span id="fieldName"></span><canvas id="postage" width="520" height="304"></canvas><span id="fieldLine"></span></button>
 </main>
 <section id="chronicles" aria-label="初阵学堂与四族列传" hidden></section>
+<div id="battlePointer" aria-hidden="true" hidden><svg viewBox="0 0 24 28"><path d="M2 2L20 16L12 16L17 25L12 27L7 18L2 23Z"/></svg></div>
 <section id="arena" hidden>
   <aside id="missionHUD" data-mission-hud hidden></aside>
   <canvas id="game"></canvas>
@@ -20729,13 +20737,14 @@ function listen(id,f){$(id).onclick=f}
 function show(screen){UI.Mixer?.close(false);S.screen=screen;for(const id of ['arena','home','editor','chronicles'])$(id).hidden=id!==screen}
 function toast(str,ms=2500){clearTimeout(S.tt);$('toast').textContent=str;$('toast').hidden=false;S.tt=setTimeout(()=>$('toast').hidden=true,ms)}
 function modal(title,html,back=()=>{},wide=false){
+  UI.BattleDisplay?.suspend();
   UI.Mixer?.close(false);
   S.back=back;$('shade').hidden=false;$('panel').className=wide?'wide':'';
   $('panel').innerHTML=(back?'<button aria-label="关闭" class="x" id="close">'+icon('close')+'</button>':'')+'<h2>'+title+'</h2>'+html;
   $('panel').scrollTop=0;if(back)listen('close',dismiss);
   if(!$('arena').hidden)$('tip').hidden=true;
 }
-function hide(){$('shade').hidden=true;S.back=null}
+function hide(){$('shade').hidden=true;S.back=null;UI.BattleDisplay?.resume()}
 function dismiss(){const cb=S.back;if(cb){hide();cb()}}
 $('shade').onclick=e=>{if(e.target===$('shade'))dismiss()};
 function pic(race,type,kind=0,team=0,hero=false){
@@ -20784,7 +20793,7 @@ function guide(back){
     ]],
     ['行军与视野','lan',[
       ['选择与行军','左键点选或框选，双击选中视野内同类，Shift 增减选择。右键移动或攻击。按 A 再点地面，四人以上分排迎敌，远程可边打边退。H 原地驻守，S 停止。'],
-      ['视野与镜头','滚轮缩放，按住中键拖拽、方向键或鼠标贴边移屏。小地图左键定位，右键下令。空格返回主城。单选可看射程，按住 Alt 显示血条并查看指针下单位的射程。点击战报定位，按 F6 循环查看最近八处。'],
+      ['视野与镜头','开战自动请求全屏。多屏时自动锁定鼠标，F8 切换锁定，Esc 可释放。滚轮缩放，按住中键拖拽、方向键或鼠标贴边移屏。小地图左键定位，右键下令。空格返回主城。单选可看射程，按住 Alt 显示血条并查看指针下单位的射程。点击战报定位，按 F6 循环查看最近八处。'],
       ['声音设置','点击声音图标分别调节音乐、战斗音效、环境音、角色语音和警报，右键快速静音。四族图鉴可试听兵种与英雄。没有本机中文语音时使用内置短句和角色特色音色。'],
       ['快速调兵','F1 选工人，F2 选全军，F3 选英雄。Ctrl 加数字编队，数字选队，连按两次定位。Esc 取消当前操作或打开菜单。单机按 P 暂停。'],
       ['守矿与练级','主城旁的矿区安全。外围守兽会反击，击杀者和 8 格内友军战兵获得经验。守兽未清时每趟运量减半。金环矿在清场后会产出额外资源，随工人交货入库。'],
@@ -21033,8 +21042,10 @@ function close(restore=true){
   trigger.setAttribute('aria-expanded','false');
   if(restore&&trigger.isConnected)trigger.focus({preventScroll:true});
   trigger=null;
+  if(restore)UI.BattleDisplay?.resume();
 }
 function open(anchor,race){
+  UI.BattleDisplay?.suspend();
   close(false);
   trigger=anchor;
   trigger.setAttribute('aria-expanded','true');
@@ -25323,6 +25334,215 @@ globalThis.Inspection={render,close,toggle,reset};
 
 </script>
 <script>
+// Fullscreen is session-owned. Menus use the native cursor. With pointer lock
+// the browser only supplies relative motion, so hit-test a bounded game cursor.
+(() => {
+'use strict';
+const {$,toast}=UI, arena=$('arena'), cursor=$('battlePointer');
+let match=null, autoFull=false, entering=false, waiting=false, wanted=false;
+let pending=false, releasing=false, relock=false, confirmLock=false;
+let shown=false, hover=null, press=null, last=null;
+let x=0,y=0,origin=null;
+const locked=()=>document.pointerLockElement===arena;
+const playing=()=>match?.active()&&!document.hidden&&!$('soundMixer');
+const gesture=()=>!navigator.userActivation||navigator.userActivation.isActive;
+const fine=()=>matchMedia('(any-pointer: fine)').matches;
+// Keep the cursor under the actual mouse when switching to relative motion.
+function remember(e){
+  if(!e.isTrusted)return;
+  if(locked()&&e.pointerType==='mouse'){
+    // Ignore the frozen native coordinates, including on the HUD.
+    e.stopImmediatePropagation();
+  }else if(e.pointerType==='mouse')origin={x:e.clientX,y:e.clientY};
+}
+for(const type of ['pointermove','pointerdown','pointerup'])addEventListener(type,remember,true);
+function place(){
+  x=Math.max(0,Math.min(innerWidth-1,x));
+  y=Math.max(0,Math.min(innerHeight-1,y));
+  // Flip the arrow inward at the two trailing edges, keeping its tip visible.
+  const dx=x>innerWidth-22?-1:1,dy=y>innerHeight-26?-1:1;
+  cursor.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+dx+','+dy+')';
+}
+function reset(){
+  if(hover)move(null,{bubbles:false});
+  hover=null;press=null;last=null;
+  cursor.hidden=true;shown=false;
+  if(match){
+    const s=match.scene;
+    s.over=s.mapDrag=false;s.drag=s.edgePointer=null;
+    $('tip').hidden=true;
+  }
+}
+function suspend(){
+  relock=confirmLock=false;
+  if(shown)reset();
+  if(locked()&&!releasing){
+    releasing=true;
+    document.exitPointerLock();
+  }
+}
+function denied(){
+  if(!pending)return;
+  pending=confirmLock=wanted=false;
+  if(playing())toast('未能锁定鼠标，可允许浏览器锁定指针后按 F8 重试',4300);
+}
+function lock(){
+  if(!wanted||!playing()||pending||!document.hasFocus())return;
+  // exitPointerLock can clear the DOM element before its change event arrives.
+  if(releasing){relock=true;return}
+  if(locked())return;
+  if(!arena.requestPointerLock){confirmLock=wanted=false;toast('当前浏览器不支持锁定鼠标');return}
+  x=origin?.x??innerWidth/2;y=origin?.y??innerHeight/2;
+  pending=true;
+  try{arena.requestPointerLock()?.catch(denied)}catch{denied()}
+}
+document.addEventListener('pointerlockerror',denied);
+document.addEventListener('pointerlockchange',()=>{
+  pending=false;
+  if(locked()){
+    if(!playing()||!wanted||!document.hasFocus()){suspend();return}
+    shown=true;
+    cursor.hidden=false;place();
+    cursor.classList.remove('hand','aim');
+    if(confirmLock)toast('鼠标已锁定 · F8 释放',2000);
+    confirmLock=false;
+  }else{
+    const nativeExit=shown&&!releasing;
+    releasing=false;
+    if(shown)reset();
+    if(relock){relock=false;lock();return}
+    if(nativeExit&&playing()&&document.hasFocus()){
+      wanted=false;toast('鼠标已释放 · F8 重新锁定');
+    }
+  }
+});
+function fullscreen(){
+  // Fullscreen consumes transient user activation. Always request lock first.
+  lock();
+  const root=document.documentElement;
+  if(document.fullscreenElement||entering)return;
+  if(!root?.requestFullscreen){toast('浏览器未提供全屏，可尝试 F11');return}
+  entering=true;
+  try{
+    Promise.resolve(root.requestFullscreen()).then(()=>{
+      autoFull=true;
+      if(!match)restore();
+    },()=>{if(match)toast('未能进入全屏，可按 F11 或在对局菜单重试')})
+    .finally(()=>{entering=false});
+  }catch{entering=false;toast('未能进入全屏，可尝试 F11')}
+}
+function restore(){
+  if(autoFull&&document.fullscreenElement===document.documentElement)
+    document.exitFullscreen()?.catch(()=>{});
+  autoFull=false;
+}
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement){
+    autoFull=false;
+    if(shown){wanted=false;suspend()}
+  }
+});
+function enter(g){
+  match=g;waiting=confirmLock=false;
+  // Single-display desktops can also opt in with F8. Older browsers may not
+  // expose screen topology, so err on the side of confinement there.
+  wanted=!!arena.requestPointerLock&&fine()&&window.screen?.isExtended!==false;
+  if(!document.documentElement?.requestFullscreen&&!wanted)return;
+  if(!gesture()||!document.hasFocus()){
+    waiting=true;
+    toast('点击战场进入全屏',3800);
+    return;
+  }
+  fullscreen();
+}
+function end(){
+  wanted=waiting=false;suspend();match=null;
+}
+function toggle(){
+  if(((locked()||pending)&&!releasing||relock)&&wanted){wanted=false;suspend();toast('鼠标已释放 · F8 重新锁定');return}
+  if(!fine()){toast('请使用鼠标后再锁定指针');return}
+  confirmLock=wanted=true;lock();
+}
+function resume(){
+  if(!wanted||!match)return;
+  queueMicrotask(()=>{if(playing()&&gesture())lock()});
+}
+arena.addEventListener('click',e=>{
+  if(!e.isTrusted||!playing()||locked()||!e.target.closest('#game,#minimap'))return;
+  if(waiting){waiting=false;fullscreen()}else lock()
+});
+addEventListener('blur',suspend);
+addEventListener('resize',()=>{if(shown)place()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+
+// Keep the existing canvas, minimap and command panel handlers as the sole
+// source of orders. Synthetic events never re-enter these trusted listeners.
+function hit(){
+  const el=document.elementFromPoint(x,y);
+  return el&&arena.contains(el)?el:null;
+}
+function pointer(el,type,init){
+  el.dispatchEvent(new PointerEvent(type,{...init,pointerId:1,pointerType:'mouse',isPrimary:true}));
+}
+function move(el,init){
+  if(hover!==el){
+    const exit={...init,relatedTarget:el,bubbles:false};
+    for(let old=hover;old&&!old.contains(el)&&old!==arena;old=old.parentElement)
+      pointer(old,'pointerleave',exit);
+    hover=el;
+  }
+  if(!el)return;
+  cursor.classList.toggle('aim',el===$('minimap')||el===$('game')&&!!match.action);
+  cursor.classList.toggle('hand',!!el.closest('button,[role="button"],.locate'));
+  pointer(el,'pointermove',init);
+}
+function route(e){
+  if(!e.isTrusted||!locked())return;
+  e.stopImmediatePropagation();
+  if(e.cancelable)e.preventDefault();
+  if(!shown||!playing())return;
+  if(e.type==='mousemove'){
+    x+=e.movementX;y+=e.movementY;place();
+  }
+  const el=press?.capture||hit();
+  const init={bubbles:true,cancelable:true,clientX:x,clientY:y,button:e.button,buttons:e.buttons,
+    altKey:e.altKey,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,view:window};
+  if(e.type==='mousemove'){move(el,init);return}
+  if(e.type==='wheel'){
+    if(!el)return;
+    const wheel=new WheelEvent('wheel',{...init,deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode});
+    if(el.dispatchEvent(wheel)){
+      for(let a=el;a&&a!==arena;a=a.parentElement){
+        if(a.scrollHeight>a.clientHeight&&/auto|scroll/.test(getComputedStyle(a).overflowY)){
+          a.scrollTop+=e.deltaY*(e.deltaMode===1?16:1);break;
+        }
+      }
+    }
+    return;
+  }
+  if(e.type==='mousedown'){
+    if(!el||el.closest(':disabled'))return;
+    const target=el.closest('button')||el;
+    press={target,capture:el.matches('#game,#minimap')?el:null,button:e.button};
+    pointer(el,'pointerdown',init);
+    if(e.button===2&&shown)el.dispatchEvent(new MouseEvent('contextmenu',init));
+    return;
+  }
+  const down=press;press=null;
+  if(!el||!down||down.button!==e.button)return;
+  pointer(el,'pointerup',init);
+  if(!shown||e.button!==0||!down.target.contains(el)||down.capture)return;
+  const now=performance.now(),twice=last?.target===down.target&&now-last.at<400;
+  last={target:down.target,at:now};
+  down.target.dispatchEvent(new MouseEvent('click',{...init,detail:twice?2:1}));
+}
+for(const type of ['mousemove','mousedown','mouseup','wheel'])
+  addEventListener(type,route,{capture:true,passive:false});
+UI.BattleDisplay={enter,end,suspend,resume,toggle,fullscreen,restore,locked};
+})();
+
+</script>
+<script>
 (() => {
 'use strict';
 const {$,set,esc,S,show,modal,hide,guide,book,closeLan,listen,pic,renderPics,cost,stats}=UI;
@@ -25698,6 +25918,7 @@ function tick(commands){
 }
 function finish(reason){
   if(g.ended)return;
+  UI.BattleDisplay.end();
   g.ended=true;g.council=null;g.refreshAppointments=null;
   resetInput();
   const match=g,story=g.mission?Chronicles.finish(g,leave):null;
@@ -25708,7 +25929,7 @@ function finish(reason){
     restart:()=>start(match.cfg,0)
   });
 }
-function leave(){BattleReview.clear();hide();closeLan();Mentor.clear();Chronicles.clear();g=null;show('home');Sound.scene('menu',S.race)}
+function leave(){UI.BattleDisplay.end();UI.BattleDisplay.restore();BattleReview.clear();hide();closeLan();Mentor.clear();Chronicles.clear();g=null;show('home');Sound.scene('menu',S.race)}
 function resetInput(){
   Inspection.close();
   if(!g)return;
@@ -25719,7 +25940,8 @@ function resume(){g.refreshAppointments=null;hide();g.paused=false;g.scene.keys.
 function pause(){
   if(!g||g.ended)return;
   g.paused=!g.net;resetInput();
-  modal(g.net?'联机对战中':'战局暂停','<p class="center">'+esc(g.sim.map.name)+'　'+races[g.race].name+' 对阵 '+races[g.cfg.races[1-g.team]].name+'<br>每方人口上限 '+g.sim.popLimit+(g.net?'<br>联机期间战斗仍在继续':'')+'</p><div class="pausemenu"><button class="primary" id="resume">继续对战</button><button class="minor" id="how">操作指引</button><button class="minor" id="dex">四族图鉴</button>'+(!g.net?'<button class="minor" id="replay">重新开局</button>':'')+'<button id="quit" class="minor warn">'+(g.mission?'返回列传':'认输')+'</button></div>',resume);
+  modal(g.net?'联机对战中':'战局暂停','<p class="center">'+esc(g.sim.map.name)+'　'+races[g.race].name+' 对阵 '+races[g.cfg.races[1-g.team]].name+'<br>每方人口上限 '+g.sim.popLimit+(g.net?'<br>联机期间战斗仍在继续':'')+'</p><div class="pausemenu"><button class="primary" id="resume">继续对战</button>'+(!document.fullscreenElement&&document.documentElement?.requestFullscreen?'<button class="minor" id="resumeFull">全屏继续</button>':'')+'<small class="center">F8 锁定或释放鼠标 · Esc 退出锁定</small><button class="minor" id="how">操作指引</button><button class="minor" id="dex">四族图鉴</button>'+(!g.net?'<button class="minor" id="replay">重新开局</button>':'')+'<button id="quit" class="minor warn">'+(g.mission?'返回列传':'认输')+'</button></div>',resume);
+  if($('resumeFull'))listen('resumeFull',()=>{resume();UI.BattleDisplay.fullscreen()});
   listen('resume',resume);listen('how',()=>guide(pause));listen('dex',()=>book(pause));
   listen('quit',()=>{if(g.mission){const {r,i}=g.mission;leave();Chronicles.show('volume',r,i);return}resume();send('surrender');if(!g.net)finish()});
   if(!g.net)listen('replay',()=>start(g.cfg,0))
@@ -25763,6 +25985,7 @@ function start(cfg,team,net=null){
   }else if(!g.mission)notify('摧毁'+races[cfg.races[1-team]].name+'主城　·　小地图上的'+(team?'青':'红')+'色菱形');
   if(!sim.war&&sim.map.w>46)notify('Tab 查看战场全图　·　工人按 Y 建'+g.defs.depot.name+'，可就近交货');
   g.ledger=new BattleLedger(sim);
+  UI.BattleDisplay.enter(g);
   g.last=performance.now();const match=g;requestAnimationFrame(t=>frame(t,match))
 }
 function chart(){
@@ -25846,7 +26069,7 @@ arena.onpointerdown=arena.onpointerleave=arena.onpointercancel=()=>{
 };
 cv.onpointerdown=e=>{
   if(!g?.active())return;
-  e.preventDefault();const s=g.scene,p=point(e);s.mouse=p;s.over=true;cv.setPointerCapture(e.pointerId);
+  e.preventDefault();const s=g.scene,p=point(e);s.mouse=p;s.over=true;if(!UI.BattleDisplay.locked())cv.setPointerCapture(e.pointerId);
   if(e.button===0&&!g.action&&s.focusBeacon(p))return;
   if(e.button===2){if(g.action)setAction();else target(s.world(p),s.at(p),e.shiftKey);return}
   if(e.button===1){s.drag={...p,pan:true,cx:s.cx,cy:s.cy};return}
@@ -25888,7 +26111,7 @@ cv.onwheel=e=>{e.preventDefault();if(g?.active())g.scene.zoom(e.deltaY<0?1.115:1
 mm.onpointerdown=e=>{
   e.preventDefault();const s=g.scene,p=s.miniPoint(e);
   if(e.button===2||g.action){if(e.button===2&&g.action)setAction();else target(p,null,e.shiftKey);return}
-  mm.setPointerCapture(e.pointerId);s.center(p);s.mapDrag=true
+  if(!UI.BattleDisplay.locked())mm.setPointerCapture(e.pointerId);s.center(p);s.mapDrag=true
 };
 mm.onpointermove=e=>{if(g?.scene.mapDrag)g.scene.center(g.scene.miniPoint(e))};
 mm.onpointerup=mm.onpointercancel=()=>{if(g)g.scene.mapDrag=false};
@@ -25899,6 +26122,7 @@ function key(e){
   if(k.startsWith('Arrow'))g.scene.keys.add(k);
   if(k==='Alt')g.scene.alt=true;
   if(e.repeat)return;
+  if(k==='F8'){e.preventDefault();UI.BattleDisplay.toggle();return}
   if(k==='Escape'){if(!$('productionList').hidden)Inspection.close();else if(g.action)setAction();else pause();return}
   if(k==='F4'){strategy();return}
   if(k==='F6'){

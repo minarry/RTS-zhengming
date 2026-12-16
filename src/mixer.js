@@ -64,8 +64,10 @@ function close(restore=true){
   trigger.setAttribute('aria-expanded','false');
   if(restore&&trigger.isConnected)trigger.focus({preventScroll:true});
   trigger=null;
+  if(restore)UI.BattleDisplay?.resume();
 }
 function open(anchor,race){
+  UI.BattleDisplay?.suspend();
   close(false);
   trigger=anchor;
   trigger.setAttribute('aria-expanded','true');

@@ -373,6 +373,7 @@ function tick(commands){
 }
 function finish(reason){
   if(g.ended)return;
+  UI.BattleDisplay.end();
   g.ended=true;g.council=null;g.refreshAppointments=null;
   resetInput();
   const match=g,story=g.mission?Chronicles.finish(g,leave):null;
@@ -383,7 +384,7 @@ function finish(reason){
     restart:()=>start(match.cfg,0)
   });
 }
-function leave(){BattleReview.clear();hide();closeLan();Mentor.clear();Chronicles.clear();g=null;show('home');Sound.scene('menu',S.race)}
+function leave(){UI.BattleDisplay.end();UI.BattleDisplay.restore();BattleReview.clear();hide();closeLan();Mentor.clear();Chronicles.clear();g=null;show('home');Sound.scene('menu',S.race)}
 function resetInput(){
   Inspection.close();
   if(!g)return;
@@ -394,7 +395,8 @@ function resume(){g.refreshAppointments=null;hide();g.paused=false;g.scene.keys.
 function pause(){
   if(!g||g.ended)return;
   g.paused=!g.net;resetInput();
-  modal(g.net?'联机对战中':'战局暂停','<p class="center">'+esc(g.sim.map.name)+'　'+races[g.race].name+' 对阵 '+races[g.cfg.races[1-g.team]].name+'<br>每方人口上限 '+g.sim.popLimit+(g.net?'<br>联机期间战斗仍在继续':'')+'</p><div class="pausemenu"><button class="primary" id="resume">继续对战</button><button class="minor" id="how">操作指引</button><button class="minor" id="dex">四族图鉴</button>'+(!g.net?'<button class="minor" id="replay">重新开局</button>':'')+'<button id="quit" class="minor warn">'+(g.mission?'返回列传':'认输')+'</button></div>',resume);
+  modal(g.net?'联机对战中':'战局暂停','<p class="center">'+esc(g.sim.map.name)+'　'+races[g.race].name+' 对阵 '+races[g.cfg.races[1-g.team]].name+'<br>每方人口上限 '+g.sim.popLimit+(g.net?'<br>联机期间战斗仍在继续':'')+'</p><div class="pausemenu"><button class="primary" id="resume">继续对战</button>'+(!document.fullscreenElement&&document.documentElement?.requestFullscreen?'<button class="minor" id="resumeFull">全屏继续</button>':'')+'<small class="center">F8 锁定或释放鼠标 · Esc 退出锁定</small><button class="minor" id="how">操作指引</button><button class="minor" id="dex">四族图鉴</button>'+(!g.net?'<button class="minor" id="replay">重新开局</button>':'')+'<button id="quit" class="minor warn">'+(g.mission?'返回列传':'认输')+'</button></div>',resume);
+  if($('resumeFull'))listen('resumeFull',()=>{resume();UI.BattleDisplay.fullscreen()});
   listen('resume',resume);listen('how',()=>guide(pause));listen('dex',()=>book(pause));
   listen('quit',()=>{if(g.mission){const {r,i}=g.mission;leave();Chronicles.show('volume',r,i);return}resume();send('surrender');if(!g.net)finish()});
   if(!g.net)listen('replay',()=>start(g.cfg,0))
@@ -438,6 +440,7 @@ function start(cfg,team,net=null){
   }else if(!g.mission)notify('摧毁'+races[cfg.races[1-team]].name+'主城　·　小地图上的'+(team?'青':'红')+'色菱形');
   if(!sim.war&&sim.map.w>46)notify('Tab 查看战场全图　·　工人按 Y 建'+g.defs.depot.name+'，可就近交货');
   g.ledger=new BattleLedger(sim);
+  UI.BattleDisplay.enter(g);
   g.last=performance.now();const match=g;requestAnimationFrame(t=>frame(t,match))
 }
 function chart(){
@@ -521,7 +524,7 @@ arena.onpointerdown=arena.onpointerleave=arena.onpointercancel=()=>{
 };
 cv.onpointerdown=e=>{
   if(!g?.active())return;
-  e.preventDefault();const s=g.scene,p=point(e);s.mouse=p;s.over=true;cv.setPointerCapture(e.pointerId);
+  e.preventDefault();const s=g.scene,p=point(e);s.mouse=p;s.over=true;if(!UI.BattleDisplay.locked())cv.setPointerCapture(e.pointerId);
   if(e.button===0&&!g.action&&s.focusBeacon(p))return;
   if(e.button===2){if(g.action)setAction();else target(s.world(p),s.at(p),e.shiftKey);return}
   if(e.button===1){s.drag={...p,pan:true,cx:s.cx,cy:s.cy};return}
@@ -563,7 +566,7 @@ cv.onwheel=e=>{e.preventDefault();if(g?.active())g.scene.zoom(e.deltaY<0?1.115:1
 mm.onpointerdown=e=>{
   e.preventDefault();const s=g.scene,p=s.miniPoint(e);
   if(e.button===2||g.action){if(e.button===2&&g.action)setAction();else target(p,null,e.shiftKey);return}
-  mm.setPointerCapture(e.pointerId);s.center(p);s.mapDrag=true
+  if(!UI.BattleDisplay.locked())mm.setPointerCapture(e.pointerId);s.center(p);s.mapDrag=true
 };
 mm.onpointermove=e=>{if(g?.scene.mapDrag)g.scene.center(g.scene.miniPoint(e))};
 mm.onpointerup=mm.onpointercancel=()=>{if(g)g.scene.mapDrag=false};
@@ -574,6 +577,7 @@ function key(e){
   if(k.startsWith('Arrow'))g.scene.keys.add(k);
   if(k==='Alt')g.scene.alt=true;
   if(e.repeat)return;
+  if(k==='F8'){e.preventDefault();UI.BattleDisplay.toggle();return}
   if(k==='Escape'){if(!$('productionList').hidden)Inspection.close();else if(g.action)setAction();else pause();return}
   if(k==='F4'){strategy();return}
   if(k==='F6'){
