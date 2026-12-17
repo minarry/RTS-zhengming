@@ -30,7 +30,7 @@
 
   // All strokes and deposits are rotated by half a turn, including odd
   // brush footprints, so the two players have identical terrain costs.
-  function field(name,w,hx,hy){
+  function field(name,w,hx,hy,split=false){
     const n=w-1,tiles=Array(w*w).fill(GRASS),nodes=[];
     const spawns=[{x:hx,y:hy},{x:n-hx,y:n-hy}];
     const map={name,w,h:w,tiles,spawns,nodes};
@@ -91,16 +91,28 @@
       for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
         if(i*i+j*j<=19&&tiles[x+i+(y+j)*w]!==WATER)put(x+i,y+j,GRASS);
       }
-      if(metal)deposit(x-2,y-1,0,metal);
-      if(timber)deposit(x-2,y+2,1,timber);
-      if(essence)deposit(x+1,y-2,2,essence);
+      // Split along the edge, leaving the centre open. Round one pile
+      // to full loads so only the last pile can lose a fractional bonus.
+      function seam(kind,total,dx,dy,sx,sy){
+        if(!total)return;
+        const load=kind===2?6:14;
+        const extra=split?Math.floor(total/(2*load))*load:0;
+        deposit(x+dx,y+dy,kind,total-extra);
+        if(extra)deposit(x+sx,y+sy,kind,extra);
+      }
+      seam(0,metal,-2,-1,0,-2);
+      seam(1,timber,-2,2,1,2);
+      seam(2,essence,1,-2,2,0);
     }
     function finish(){
       // Preserve build space for the capital, its initial camp, and both
       // late-game schools. The east and north approaches stay unobstructed.
       fill(hx,hy,8.95,8.95,GRASS);
       fill(hx,hy,2.25,2.25,ROAD);
-      for(const [dx,dy,k,amount] of [[-3,3,0,1700],[-5,4,0,1400],[0,5,1,1400],[-2,6,1,1100],[4,4,2,700]])
+      const home=split?
+        [[-3,3,0,1100],[-5,4,0,1050],[-6,2,0,950],[0,5,1,900],[-2,6,1,850],[1,7,1,750],[4,4,2,352],[6,3,2,348]]:
+        [[-3,3,0,1700],[-5,4,0,1400],[0,5,1,1400],[-2,6,1,1100],[4,4,2,700]];
+      for(const [dx,dy,k,amount] of home)
         deposit(hx+dx,hy+dy,k,amount);
       camp(hx,hy-16,1800,1400,0);
       camp(hx+16,hy,1500,0,700);

@@ -4,7 +4,7 @@
   'use strict';
   const {at,mirror,oval,path,line,ink,sprite}=Art.brush;
   const {sin,cos,PI}=Math;
-  const tiers={house:1,depot:2,barracks:2,tower:2,temple:3,roost:3,forge:4,shrine:4,relic:5,base:5};
+  const tiers={house:1,station:2,depot:2,barracks:2,tower:2,temple:3,roost:3,forge:4,shrine:4,relic:5,base:5};
   const duration=type=>.98+.25*tiers[type];
   const clamp=x=>Math.max(0,Math.min(1,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x)};

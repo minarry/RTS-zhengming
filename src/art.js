@@ -360,7 +360,7 @@
   const bounds={base:[105,150,40],house:[54,82,20],barracks:[82,103,32],temple:[76,124,29],
     roost:[76,124,29],relic:[78,142,29],tower:[55,127,20],worker:[22,46,5],melee:[29,58,7],
     ranged:[29,58,7],mage:[29,58,7],heavy:[39,68,8],vanguard:[39,68,8],sage:[41,75,8],
-    depot:[72,101,32],forge:[80,144,36],shrine:[84,138,36],warden:[40,76,12],titan:[56,109,12],
+    station:[50,108,23],depot:[72,101,32],forge:[80,144,36],shrine:[84,138,36],warden:[40,76,12],titan:[56,109,12],
     seeker:[40,76,12],avatar:[62,99,12],flyer:[54,97,-18],node:[41,74,15]};
   function extent(type,air=false,hero=false){
     if(hero&&Art.heroes)return Art.heroes.extent(type,air);
@@ -369,13 +369,121 @@
     return bounds[type];
   }
   function register(id,artists){entries[id]=artists}
+  // All four landmarks share the one-cell stone plinth and a team ribbon.
+  // Keep the silhouette readable even at the small construction-button scale.
+  function station(e,rig,team,race){
+    const metal=['#d9a758','#cb834a','#75c9c1','#a58bc3'][race];
+    const dark=['#394453','#4d2e32','#225568','#453659'][race];
+    const bright=['#ffe49c','#ff9951','#99fff2','#edb3ff'][race];
+    rig.part(0,'bed',()=>{
+      path('M-39 -5L0 -23L39 -5V3L0 21L-39 3Z',dark,ink,2.6);
+      path('M-39 -5L0 -23L39 -5L0 13Z',fade(-32,-9,32,6,metal,dark),ink,2);
+      path('M-27 -4L0 -16L27 -4L0 8Z',dark,bright,1.4);
+      line(team.col,3,-33,1,0,16,33,1);
+      line(ink,1.8,0,13,0,20);
+    });
+    rig.wings(.16,()=>{
+      path('M15 0L21 -25L28 -24L32 0L22 5Z',dark,ink,2);
+      path('M18 -19L23 -31L31 -20L26 -15Z',metal,ink,2);
+      line(team.col,3,22,-13,24,-3);
+    });
+    if(race===0){
+      rig.part(.28,'raise',()=>{
+        path('M-21 -1L-17 -44H16L21 -1L0 7Z',fade(-17,-9,16,-12,'#943e2b','#622936'),ink,2);
+        mirror(()=>{
+          line(gold,3,12,1,11,-37);
+          line(ink,5,0,-7,29,-54);line(metal,2,0,-7,29,-54);
+          path('M25 -48L27 -60L36 -67L34 -54Z',light,ink,1.8);
+        });
+        path('M-34 -49Q-20 -43 0 -60Q22 -43 34 -49L22 -35L0 -31L-22 -35Z',dark,ink,2.4);
+        line(light,2,-29,-45,-20,-40,0,-37,20,-40,29,-45);
+        line(ink,6,-7,-41,-7,-97);line(gold,2.6,-7,-41,-7,-97);
+        path('M-12 -94L-7 -104L-2 -94L-7 -91Z',light);
+        path('M0 -29L10 -19L0 -9L-10 -19Z',team.mid,light,2);
+        line(light,2,0,-24,0,-14,-4,-18,4,-18);
+      });
+      rig.live(.63,'fold',()=>{
+        path('M-6 -91Q8 -98 18 -89L36 -86L24 -77L34 -65Q20 -65 14 -70Q5 -75 -6 -68Z',team.mid,ink,2);
+        line(light,2,-5,-89,9,-91,20,-85,30,-84);
+        path('M0 -83L7 -88L16 -81L8 -74Z',team.hi,light);
+        line(dark,2,2,-82,13,-81);
+      },{cx:-6,cy:-89,a:rig.wave*.085,sy:1+rig.wave*.06});
+    }else if(race===1){
+      rig.part(.26,'raise',()=>{
+        mirror(()=>{
+          path('M7 -9C27 -17 40 -36 38 -67Q49 -49 39 -24L29 -5Z',fade(35,-61,17,-10,'#fff6ce','#bc7343'),ink,2.6);
+          line(ink,7,15,1,8,-47);line('#b74729',3,15,1,8,-47);
+        });
+        oval(0,-44,29,31,'#a82c21',ink,3);
+        oval(0,-48,29,28,'#eac070',ink,2.4);
+        oval(0,-48,24,23,fade(-15,-66,9,-29,'#fff4bc','#da7739'),dark,2);
+        for(let i=0;i<12;i++)oval(26*Math.cos(i*.524),-48+25*Math.sin(i*.524),1.8,1.8,dark);
+        path('M-16 -61L-6 -56L0 -61L6 -56L16 -61L12 -46L0 -33L-12 -46Z','#a43522',dark,1.8);
+        mirror(()=>line(light,3,5,-47,10,-51));
+        path('M-10 -13L0 -18L10 -13L7 4L0 -1L-7 4Z',team.col,ink,1.7);
+      });
+      for(const f of [-1,1])rig.live(.66,'swing',()=>{
+        line(ink,6,27*f,-5,22*f,-42);line(gold,2.3,27*f,-5,22*f,-42);
+        oval(22*f,-42,6,6,team.mid,ink,2);
+        oval(21*f,-44,3,2,team.hi);
+      },{cx:27*f,cy:-5,a:f*.2+.34*rig.wave});
+    }else if(race===2){
+      rig.part(.29,'grow',()=>{
+        mirror(()=>{
+          path('M2 0Q43 -28 27 -66Q28 -42 7 -35L-1 -7Z',fade(-3,-24,31,-42,'#297080','#c5fff0'),ink,2.1);
+          line('#fffccb',2,7,-10,20,-26,26,-39);
+        });
+        oval(0,-14,16,6,dark,metal,2);
+        path('M0 -6L-10 -14L0 -37L10 -14Z',team.col,ink,2);
+        line(team.hi,2,0,-30,0,-11);
+      });
+      rig.live(.56,'lock',()=>{
+        glow(0,-58,33,'#66ffebaa');
+        oval(0,-58,23,26,null,'#7ef5ef',1.8);
+        path('M0 -91L5 -80L0 -73L-5 -80ZM0 -25L-5 -36L0 -43L5 -36Z',light,ink,1.8);
+        for(const side of [-1,1]){
+          oval(23*side,-58,6,6,side>0?'#fff8b8':team.col,ink,1.8);
+          glint(22*side,-59,4);
+        }
+      },{cy:-58,a:rig.t*.84});
+      rig.live(.75,'grow',()=>{
+        path('M0 -79L12 -58L0 -38L-12 -58Z',fade(-9,-76,6,-39,'#ffffdb','#42fbee','#4371e1'),ink,2);
+        line('#e7ffff',1.8,0,-77,-3,-58,0,-41);glint(-2,-62,6);
+      },{cy:-58,y:rig.wave*3});
+    }else{
+      rig.part(.29,'raise',()=>{
+        path('M-16 -4L-12 -60L0 -75L12 -60L16 -4L0 3Z',fade(-15,-15,18,-22,'#827093','#352740'),ink,2);
+        path('M-31 -56Q-16 -56 0 -86Q15 -56 31 -56L18 -44L0 -48L-18 -44Z',dark,ink,2.5);
+        line(metal,2,-27,-54,-16,-50,0,-54,16,-50,27,-54);
+        path('M0 -48L11 -37L7 -12L0 -7L-7 -12L-11 -37Z',team.dark,metal,1.8);
+        line(team.hi,2,-5,-32,5,-32,0,-36,0,-15,-5,-20,5,-20);
+        glint(0,-66,6,bright);
+      });
+      for(const f of [-1,1])rig.live(.58,'swing',()=>{
+        line(metal,2,f*24,-51,f*24,-37);
+        oval(f*24,-29,9,12,'#411937',ink,2.4);
+        oval(f*24,-30,7,10,fade(0,-38,0,-21,'#ffebaf','#ff7596','#b12554'),gold,1);
+        line(ink,3,f*30,-39,f*18,-39);line(ink,3,f*29,-20,f*19,-20);
+        line(gold,2,f*24,-19,f*24,-10);glow(f*24,-29,14,'#ff98686b');
+      },{cx:f*24,cy:-51,a:rig.wave*.18});
+      rig.live(.75,'grow',()=>{
+        glow(0,-82,22,'#ed86ffb9');
+        path('M0 -71Q-16 -76 -3 -91L-2 -86Q5 -90 4 -101Q18 -76 0 -71Z','#ffbcff',ink,1.6);
+        glint(0,-80,7,'#fffcd6');
+      },{cy:-71,sy:1+.13*rig.wave});
+    }
+  }
+
   function drawBuilding(e,t,team,race) {
     const [w,,d]=bounds[e.type];
     shade(w*.84,d*.8);
     const rig=new Art.architecture.Rig(e,t);
-    rig.live(.67,'grow',()=>Art.details.landmark(e,rig.t,team,rig),{cy:-38});
-    entries[race].building(e,rig.t,team,rig);
-    rig.live(.85,'fold',()=>Art.details.facade(e,rig.t,team));
+    if(e.type==='station')station(e,rig,team,race);
+    else {
+      rig.live(.67,'grow',()=>Art.details.landmark(e,rig.t,team,rig),{cy:-38});
+      entries[race].building(e,rig.t,team,rig);
+      rig.live(.85,'fold',()=>Art.details.facade(e,rig.t,team));
+    }
     if(rig.p<1)rig.scaffold();
     else rig.settle();
     if(e.progress===1&&e.hp<e.maxHp*.42&&race<2){
@@ -451,7 +559,7 @@
       const race=e.race??0, team=teams[e.team]||teams[0];
       const now=t+(e.id||0)*.813;
       if(e.type==='node') drawNode(e,now);
-      else if(e.building || ['base','house','barracks','tower','temple','roost','relic','forge','shrine','depot'].includes(e.type)) drawBuilding(e,t,team,race);
+      else if(e.building || ['base','house','barracks','tower','temple','roost','relic','forge','shrine','depot','station'].includes(e.type)) drawBuilding(e,t,team,race);
       else {
         if(e.hero) {
           glow(0,e.air?-42:-14,34,'#ffc14977');

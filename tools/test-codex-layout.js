@@ -36,7 +36,7 @@ const path=require('node:path');
           for(const id of ['panel','codexBody','roster','catalog'])validate(id,r);
           if($('roster').getBoundingClientRect().bottom>$('catalog').getBoundingClientRect().bottom+1)
             errors.push(r+' roster overlaps details');
-          if($('roster').children.length!==22)errors.push(r+' wrong roster size');
+          if($('roster').children.length!==23)errors.push(r+' wrong roster size');
           for(const btn of $('roster').children){
             btn.click();
             const type=btn.dataset.unitType,d=race.defs[type],name=race.name+d.name;
@@ -64,17 +64,82 @@ const path=require('node:path');
           }
           $('atlasPaths').click();
           validate('panel',r);validate('techAtlas',r);
+          const root=$('techAtlas');
+          root.querySelector('[data-mode=map]').click();
+          const tiles=[...root.querySelectorAll('[data-tech]')];
+          if(tiles.length!==34||new Set(tiles.map(v=>v.dataset.tech)).size!==34)errors.push('incomplete technology map');
+          const board=root.querySelector('.ttMap');
+          if(board.scrollWidth>board.clientWidth+1)errors.push(r+' tree too wide');
+          for(const el of tiles){
+            // The line to the next row extends outside the tile by design.
+            const a=el.getBoundingClientRect();
+            for(const child of el.querySelectorAll('canvas,strong,small,.ttSeal')){
+              const b=child.getBoundingClientRect();
+              if(b.width&&(b.top<a.top-1||b.bottom>a.bottom+1||b.left<a.left-1||b.right>a.right+1))
+                errors.push(r+' clipped '+el.dataset.tech+' '+child.tagName);
+            }
+            if(tiles.some(t=>{
+              const b=t.getBoundingClientRect();
+              return el!==t&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
+            }))errors.push('overlap '+el.dataset.tech);
+          }
+          root.querySelector('[data-mode=compare]').click();
           if(!narrow){
             for(const css of ['.schoolUnits','.buildingPrice','.study:first-child','.study:last-child']){
-              const [a,b]=$('techAtlas').querySelectorAll(css);
+              const [a,b]=root.querySelectorAll(css);
               if(Math.abs(a.getBoundingClientRect().y-b.getBoundingClientRect().y)>1)errors.push(r+' mismatched rows '+css);
             }
           }
+          root.querySelector('[data-mode=map]').click();
         }
         return errors;
       });
       assert.deepEqual(issues,[],width+'×'+height+': '+issues.slice(0,5).join(', '));
       await snap('paths-'+width);
+      if(width===1366||width===390){
+        const root=p.locator('#techAtlas');
+        const click=selector=>root.locator(selector).first().click();
+        const search=root.locator('input[type=search]');
+        await search.fill('判官');await search.press('Enter');
+        assert.equal(await root.locator('.ttProfile h3').innerText(),'判官');
+        await click('[data-mode=table]');
+        assert.equal(await root.locator('tbody tr').count(),12);
+        await click('[data-sort="7"]');
+        const ranges=await root.locator('tbody tr').evaluateAll(rows=>rows.map(row=>Number(row.cells[7].innerText)));
+        assert.deepEqual(ranges,ranges.slice().sort((a,b)=>a-b));
+        await click('[data-list=cost]');
+        await click('[data-row=avatar] [data-go=shrine1]');
+        assert.equal(await root.locator('.ttProfile h3').innerText(),'饮魂');
+        await click('[data-mode=table]');await click('[data-list=spells]');
+        await click('[data-row=avatar] [data-play="2"]');
+        assert.match(await p.locator('#exhibit .active').innerText(),/英雄技/);
+        await p.click('#atlasPaths');
+        await click('[data-mode=map]');
+        await click('[data-tech=res2]');
+        assert.match(await root.locator('.ttInfo').innerText(),/魂火支出/);
+        await click('[data-mode=map]');
+        if(width===1366){
+          const found=await root.evaluate(el=>{
+            const issues=[];
+            for(let race=0;race<4;race++){
+              document.getElementById('factions').children[race].click();
+              for(const b of el.querySelectorAll('[data-tech]')){
+                b.click();
+                const n=b.dataset.tech,d=DATA.races[race].defs[n],info=el.querySelector('.ttInfo');
+                if(!info.innerText||/undefined|NaN/.test(info.innerText)||info.scrollWidth>info.clientWidth+1)issues.push([race,n]);
+                if(d){
+                  el.querySelector('[data-page=stats]').click();
+                  if(!info.innerText.includes(d.name)||/undefined|NaN/.test(info.innerText)||
+                     d.skill&&![d.skill.name,d.advanced.name,d.advanced.signature.name].every(v=>info.innerText.includes(v)))issues.push([race,n,'stats']);
+                }
+              }
+            }
+            return issues;
+          });
+          assert.deepEqual(found,[]);
+        }
+      }
+      await p.click('#techAtlas [data-tech="avatar"]');
       await p.click('#techAtlas [data-route="avatar"]');
       await p.click('#entry [data-demo="1"]');
       await snap('skill-'+width);
@@ -85,12 +150,12 @@ const path=require('node:path');
       await p.click('#atlasUnits');
       assert.equal(await p.locator('#codexBody').evaluate(el=>el.scrollTop),0);
       if(width<=740){
-        await p.click('#roster [data-unit-type="depot"]');
+        await p.click('#roster [data-unit-type="station"]');
         await p.click('#toRoster');
-        assert.ok(await p.locator('#roster [data-unit-type="depot"]').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+        assert.ok(await p.locator('#roster [data-unit-type="station"]').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
       }
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS in-game guide: 88 entries × 3 demos, 8 paths, 6 screen sizes, route and hero links.');
+    console.log('PASS in-game guide: 92 entries × 3 demos, 136 nodes, 8 paths, 6 screen sizes, search, sorting, route and hero links.');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

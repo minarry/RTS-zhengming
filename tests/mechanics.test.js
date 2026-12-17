@@ -61,7 +61,8 @@ test('distinct production trees unlock every troop, including relic elites', () 
     const troops = Object.keys(defs).filter(k => !defs[k].building);
     const unlocked = new Set();
     assert.equal(troops.length, 12);
-    assert.equal(Object.keys(defs).length, 22);
+    assert.equal(Object.keys(defs).length, 23);
+    assert.equal(defs.station.building,true);
     for (const [type, list] of Object.entries(factories[race])) {
       for (const troop of list.split(' ')) assert.ok(defs[type].trains.includes(troop));
     }

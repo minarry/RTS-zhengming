@@ -96,6 +96,11 @@ const {pathToFileURL}=require('node:url');
   await click('#learnTalent');await shot('v5skills');
   await click('[data-talent="banner"]');
   assert.equal(await page.evaluate(()=>match.sim.get(match.ids[0]).talent),'banner');
+  assert(await page.evaluate(()=>{
+    const u=match.sim.get(match.ids[0]),full=u.hp===u.maxHp;
+    u.hp=u.maxHp*.4;
+    return full;
+  }));
   await key('r');
   assert.equal(await page.evaluate(()=>match.sim.get(match.ids[0]).order.type),'move');
   await page.evaluate(()=>{

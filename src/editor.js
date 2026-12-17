@@ -19,7 +19,7 @@ function open(){
   $('editor').innerHTML='<header><button class="minor" id="back">'+icon('back')+'返回</button><h2>地图工坊</h2><div class="row"><button class="small" id="import">'+icon('upload')+'导入</button><input type="file" accept=".json,application/json" id="pick" hidden><button class="small" id="export">'+icon('download')+'导出</button><button class="minor" id="save">'+icon('save')+'保存</button><button class="primary" id="try">试玩地图</button></div></header>'+
   '<aside><b>地图模板</b><select id="template" aria-label="地图模板"></select><input type="text" aria-label="地图名称" id="maptitle" placeholder="地图名称" maxlength="30">'+
   '<div class="blankProject"><select id="blankSize" aria-label="空白地图尺寸">'+sizes.map(n=>'<option value="'+n+'">'+measure(n)+'</option>').join('')+'</select><button class="small" id="newMap">新建空白</button></div>'+
-  '<b>地形</b>'+tools([0,1,2,3,4,5])+'<b>资源</b>'+tools([6,7,8])+'<label>伴生资源<input id="oreBonus" type="checkbox"></label><b>特殊地形 · 半径 4 格</b>'+tools([12,13,14])+
+  '<b>地形</b>'+tools([0,1,2,3,4,5])+'<b>资源</b>'+tools([6,7,8])+'<label>伴生资源<input id="oreBonus" type="checkbox"></label><b>特殊地形 · 半径 4 格</b>'+tools(Lands.herbs.map((_,i)=>i+12))+
   '<label>单点储量 <input type="number" id="amount" min="1" max="100000" value="1800"></label><b>主城与擦除</b>'+tools([9,10,11])+
   '<label>地形笔刷 <output id="brushSize">1 × 1</output><input type="range" id="brush" min="0" max="2" value="0"></label>'+
   '<label>中心对称绘制<input type="checkbox" id="mirror" checked></label><label>显示网格<input type="checkbox" id="grid" checked></label>'+

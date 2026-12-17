@@ -24,7 +24,7 @@ test('LAN room creation, synchronized actions, isolation and disconnect', {timeo
   const origin = 'http://127.0.0.1:' + server.address().port;
   const states = [0,1].map(() => ({ticks:[],commands:[],errors:[],results:[]}));
   const players = states.map(s => new Lan({
-    onStart(config,team) { s.config = config; s.team = team; s.sim = new Sim(config); },
+    onStart(config,team) { s.config = config; s.team = team; s.sim = new Sim({...config,humanTeams:[0,1]}); },
     onStep(commands) {
       s.ticks.push(commands);
       s.commands.push(...commands);
@@ -151,6 +151,27 @@ test('LAN room creation, synchronized actions, isolation and disconnect', {timeo
   for(const [i,s] of states.entries()){
     assert.deepEqual(s.results.slice(13),['','']);
     assert.deepEqual(schools[i].queue.map(q=>q.type),['titan']);
+  }
+  const flag=siteNearHome(0,'station');
+  const engineer=f.entities.find(e=>e.team===0&&e.type==='worker');
+  await host.send({type:'build',ids:[engineer.id],what:'station',...flag});
+  await waitFor(()=>states.every(s=>s.commands.length===16),'build tactical post');
+  for(const state of states){
+    assert.equal(state.results[15],'');
+    state.sim.stations[0][0].progress=1;
+  }
+  await host.send({type:'pack',ids:[f.stations[0][0].id]});
+  await waitFor(()=>states.every(s=>s.commands.length===17),'pack tactical post');
+  for(const state of states){
+    assert.equal(state.results[16],'');
+    assert(state.sim.stations[0][0].packAt>state.sim.tick);
+  }
+  await host.send({type:'autocast',ids:melee,what:'aidOff'});
+  await waitFor(()=>states.every(s=>s.commands.length===18),'toggle idle assistance');
+  for(const s of states){
+    assert.equal(s.results[17],'');
+    assert.equal(s.sim.get(melee[0]).autoAid,false);
+    assert.equal(s.sim.get(melee[0]).order.type,'move');
   }
   await guest.send({type:'surrender'});
   await waitFor(() => states.every(s => s.sim.winner === 0), 'matching victory screen');

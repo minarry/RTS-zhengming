@@ -16,7 +16,7 @@ const el=(k='',tag='')=>{
   const o=tag.includes('<canvas')?createCanvas(540,350):{};
   const attr=n=>tag.match(new RegExp(n+'="([^"]*)"'))?.[1]||'';
   const canvases=[],children=[],fields=[];
-  Object.assign(o,{id:k,style:{setProperty(){}},focus(){},children,dataset:dataset(tag),hidden:tag.includes('hidden'),checked:tag.includes('checked'),value:attr('value'),classList:{toggle(){},add(){}},
+  Object.assign(o,{id:k,style:{setProperty(){}},focus(){},children,dataset:dataset(tag),hidden:tag.includes('hidden'),checked:tag.includes('checked'),value:attr('value'),classList:{toggle(){},add(){},contains(c){return o.className?.split(/\s+/).includes(c)||false}},
     addEventListener(){},replaceChildren(...items){children.splice(0,children.length,...items)},setAttribute(){},setPointerCapture(){},removeAttribute(){},offsetHeight:k==='bar'?57:160,querySelector(s){return s==='[data-field]'?fields[0]||null:el('time')},
     append(n){children.push(n)},remove(){},insertAdjacentHTML(){},click(){this.onclick?.({target:this})},getBoundingClientRect(){return {left:0,top:0,width:k==='drawing'?1024:870,height:660}},
     querySelectorAll(s){return s==='[data-field]'?fields:s==='canvas[data-pic]'?canvases:children.filter(n=>n.dataset.tool!=null)}});
@@ -106,7 +106,7 @@ function checkStructure(race,type){
 $('codex').click();
 for(let i=0;i<4;i++){
   $('factions').children[i].click();
-  assert.equal($('roster').children.length,22);
+  assert.equal($('roster').children.length,23);
   for(const b of $('roster').children){
     b.click();for(const button of $('exhibit').children)button.click();
   }
@@ -134,6 +134,7 @@ UI.dismiss();
 $('maps').value='0';$('workshop').click();
 assert.equal(UI.S.screen,'editor');
 const map=$('editmap');
+assert.ok($('editor').querySelectorAll('[data-tool]').some(b=>b.dataset.tool==='15'));
 $('editor').querySelectorAll('[data-tool]').find(b=>b.dataset.tool==='6').click();
 $('amount').value=4321;
 map.onpointerdown(mouse(428,326));map.onpointerup();
@@ -164,5 +165,5 @@ for(let i=1;i<4;i++){
   key('Escape');$('quit').click();$('leave').click();
 }
 assert.equal(UI.S.screen,'home');
-console.log('PASS: '+scripts+' inline scripts, 88 codex entries, map painting/undo/save/play, all factions, training, movement, skill, pause, surrender.');
+console.log('PASS: '+scripts+' inline scripts, 92 codex entries, map painting/undo/save/play, all factions, training, movement, skill, pause, surrender.');
 

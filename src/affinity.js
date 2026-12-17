@@ -110,7 +110,12 @@
     if(!b.element)return elementalRes[b.armor||b.category];
     return element===b.element?stack.resist:0;
   }
-  function amount(p,b,victim=null){
+  const heroReduction=30;
+  const heroDamage=(raw,hero)=>hero?raw*(100-heroReduction)/100:raw;
+  // The simulation applies the hero factor at the shared damage entry point
+  // (including periodic and direct damage). Forecasts include it here.
+  const amount=(p,b,victim)=>heroDamage(afterArmor(p,b,victim),victim?.hero);
+  function afterArmor(p,b,victim=null){
     let raw=0;
     if(p.physical)raw+=p.physical*(100-resist(b,'physical'))*(victim?.breakTime>0?1.2:1);
     if(p.elemental)raw+=p.elemental*(100-resist(b,'elemental',p.element));
@@ -129,7 +134,7 @@
     if(a.attack==='b_titan' && (hero||b.role==='mage'||b.role==='sage'))return 45;
     return 0;
   }
-  const primary=(a,b,hero=false)=>Math.round(amount(a.basic,b)*(100+specialty(a,b,hero)))-100;
+  const primary=(a,b,hero=false)=>Math.round(heroDamage(amount(a.basic,b)*(100+specialty(a,b,hero)),hero))-100;
   function hint(d){
     if(d.immune)return d.building?'免疫精神，元素减伤 15%':'免疫精神，物理减伤 10%，元素易伤 15%';
     if(d.armor)return d.armor==='轻甲'?'物理减伤 15%，元素和精神无减免':'元素减伤 15%，物理和精神无减免';
@@ -166,5 +171,5 @@
     if(e.silenceTime>0)labels.push('禁法');
     return labels.filter(Boolean).join(' · ');
   }
-  globalThis.Affinity={unit,defense,label,describe,profile,basic,signed,elements,marks,stack,canStack,active,resist,amount,scale,immune,specialty,primary,hint,offense,status,trigger};
+  globalThis.Affinity={unit,defense,label,describe,profile,basic,signed,elements,marks,stack,canStack,active,resist,afterArmor,heroReduction,heroDamage,amount,scale,immune,specialty,primary,hint,offense,status,trigger};
 })();

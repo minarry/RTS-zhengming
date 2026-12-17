@@ -111,19 +111,29 @@ test('a fixed mirror saves one ally from lethal damage without a false death or 
   const t=add('melee',25),foe=enemy('melee',26);
   t.hp=10;const f=cast();t.hp=15;
   const hp=h.hp;
-  assert.equal(s._damage(foe,t,200),15);
-  assert.equal(t.hp,15);assert.equal(h.hp,hp-15);assert.equal(f.used,1);
+  assert.equal(s._damage(foe,t,200),11);
+  assert.equal(t.hp,15);assert.equal(h.hp,hp-11);assert.equal(f.used,1);
   assert.equal(t.guard,.8);assert.equal(s.players[1].kills,0);
   s._damage(foe,t,500);assert.equal(s.players[1].kills,1);
   assert.equal(s.get(t.id),undefined);
+});
+test('mirror between two heroes applies permanent protection only once',()=>{
+  const {s,h,add,enemy,cast}=field(2,'vanguard');
+  const ally=add('melee',25),foe=enemy('melee',26);
+  s.players[0].tier=2;
+  s._xp(ally,280);assert.equal(s._promote(ally),'');
+  ally.hp=10;const f=cast();ally.hp=15;
+  const hp=h.hp;
+  assert.equal(s._damage(foe,ally,200),15);
+  assert.equal(h.hp,hp-15);assert.equal(ally.hp,15);assert.equal(f.used,1);
 });
 test('mirror cannot redirect if hero left the field or cannot survive',()=>{
   const {s,h,add,enemy,cast}=field(2,'vanguard');
   const a=add('melee',25),b=add('melee',26),foe=enemy('melee',27);
   a.hp=1;cast();h.x=30;
   s._damage(foe,a,999);assert.equal(a.hp,0);
-  h.x=24;h.hp=b.hp=30;
-  s._damage(foe,b,999);assert.equal(b.hp,0);assert.equal(h.hp,30);
+  h.x=24;h.hp=21;b.hp=30;
+  s._damage(foe,b,999);assert.equal(b.hp,0);assert.equal(h.hp,21);
 });
 
 test('dream snapshots after initial healing, checks the instant of return and never revives casualties',()=>{

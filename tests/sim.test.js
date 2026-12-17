@@ -41,7 +41,10 @@ test('an edge-of-cell worker delivers cargo and resumes mining even when A* need
   // Same rounding gap when standing next to a blocked resource tile.
   w.x=35;w.y=5.48;
   assert.equal(issue(s,'gather',w,{target:node.id}),'');
-  advance(s,2);
+  advance(s,3.55);
+  assert.equal(node.amount,200);
+  assert.equal(w.carry,0);
+  advance(s,.25); // includes the last small movement into reach
   assert.equal(node.amount,186);
   assert.equal(w.carry,14);
 });

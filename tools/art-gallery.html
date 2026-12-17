@@ -8,7 +8,7 @@ button,select{background:#11292f;border:1px solid #365058;border-radius:5px;colo
 main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-column:1/-1;--tone:#ecc779}
 @media(max-width:720px){main.scenery{grid-template-columns:1fr}.landscape canvas{aspect-ratio:1.6;object-fit:cover}.scenery small{font-size:12px}}
 </style>
-<header><h1>九州·争鸣 · 美术与特效</h1><small>6 战场　3 资源　/　48 单位　40 建筑　3 守卫</small></header>
+<header><h1>九州·争鸣 · 美术与特效</h1><small>6 战场　3 资源　/　48 单位　44 建筑　3 守卫</small></header>
 <nav><button id="prev" aria-label="上一组">‹</button><select id="role" aria-label="选择兵种、建筑或战场"></select><button id="next" aria-label="下一组">›</button><div id="tabs"></div></nav>
 <section><button id="play">暂停</button><select id="rate" aria-label="速度"><option value=".25">¼ 倍速</option><option value=".5">½ 倍速</option><option value="1" selected>原速</option></select><input type="range" aria-label="动画进度" id="time" min="0" max="2649" value="0"><button id="hit">定格出手</button></section>
 <main></main>
@@ -16,8 +16,8 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
 <!-- game art -->
 <script>
 const el=id=>document.getElementById(id),role=el('role'),bar=el('time'),grid=document.querySelector('main')
-const keys='worker melee ranged vanguard heavy mage flyer sage warden titan seeker avatar base tower house barracks temple roost relic forge shrine depot wild'.split(' ')
-const labels='工人 近战 远程 先锋 重型 术士 飞行 精锐 分支一·初始 分支一·进阶 分支二·初始 分支二·进阶 主城 防御塔 人口 兵营 法术 飞行建筑 特殊建筑 分支一建筑 分支二建筑 分矿前哨 中立守卫'.split(' ')
+const keys='worker melee ranged vanguard heavy mage flyer sage warden titan seeker avatar base tower house barracks temple roost relic forge shrine depot station wild'.split(' ')
+const labels='工人 近战 远程 先锋 重型 术士 飞行 精锐 分支一·初始 分支一·进阶 分支二·初始 分支二·进阶 主城 防御塔 人口 兵营 法术 飞行建筑 特殊建筑 分支一建筑 分支二建筑 分矿前哨 战术建筑 中立守卫'.split(' ')
 const palette=['#ffcf82','#ff9964','#7ce6db','#d9abff']
 const sig=['八枚菱纹','十二枚尖牙','九瓣莲纹','六张朱符']
 const architecture=['青瓦、朱柱与鎏金构件','黑岩、骨牙与火星','白玉、青金与云气','黑瓦、纸灯与幽火']
@@ -36,10 +36,14 @@ const finales=[
 ].map(s=>s.split('|'))
 const states={guardTime:'青玉双盾浮动',furyTime:'橙色余烬上升',slowTime:'冰蓝晶片绕行',burnTime:'橙红火焰',venom:'绿色气泡与毒环',silenceTime:'金色禁印',hexTime:'朱丝悬符'}
 const beasts=['镇山犀','赤羽鸾','玄渊蛟'],wildnotes=['八向地裂与碎石，实际为单体攻击','橙红火球拖出弧形尾焰','蓝白折线雷光，命中点亮星芒']
-keys.forEach((k,i)=>role.add(new Option(labels[i]+(i===22?'':' · '+DATA.races.map(r=>r.defs[k].name).join(' / ')),k)))
+keys.forEach((k,i)=>role.add(new Option(labels[i]+(k==='wild'?'':' · '+DATA.races.map(r=>r.defs[k].name).join(' / ')),k)))
 role.add(new Option('山河与资源 · 六张战场','scenery'))
 role.style.maxWidth='min(100%, 380px)'
 const motions={
+  "连营旗台": "旗杆竖起，军旗迎风起伏",
+  "逐猎鼓": "两侧鼓槌随鼓点摆动",
+  "双星枢": "星环旋转，枢心上下浮动",
+  "归魂灯冢": "两盏悬灯摇曳，魂火明灭",
   "九鼎皇城": "门扇启闭，配重随门升降，双层旌旗升起",
   "连弩关": "弩台左右巡转，发射时向后回弹",
   "井田庄": "水轮安入轴心后转动",
@@ -111,8 +115,8 @@ function landscapes(){
 function update(){
  grid.className=role.selectedIndex===scenes?'scenery':''
  if(role.selectedIndex===scenes){mode=0;landscapes();return}
- if(typeof mode==='number')mode=role.selectedIndex>=12&&role.selectedIndex<22?'build':''
- const i=role.selectedIndex,key=keys[i],wild=i===22,building=i>=12
+ if(typeof mode==='number')mode=role.selectedIndex>=12&&role.value!=='wild'?'build':''
+ const i=role.selectedIndex,key=keys[i],wild=key==='wild',building=i>=12
  const modes=wild?{'':'攻击演示'}:building?{build:'建造全程',finish:'落成启动',run:'结构运行',...(i===12||i===13?{'':'防御演示'}:{}),hurt:'受损',death:'摧毁',red:'红方外观',...(i===12?{fort:'主城固守'}:{}),...([12,18,19,20].includes(i)?{queue:'生产'}:{})}:{'':'普攻',skill:'Q 战技',advanced:'E 英雄技',guardTime:'护盾',furyTime:'攻速提升',slowTime:'减速',burnTime:'灼烧',venom:'中毒',silenceTime:'禁法',hexTime:'攻速降低',death:'阵亡',red:'红方外观'}
  if(!Object.hasOwn(modes,mode))mode=Object.keys(modes)[0]
  period=timeline()?Art.architecture.preview(key,0,mode).period:mode==='run'?12:2.65

@@ -88,12 +88,16 @@ const out=process.env.RTS_SCREEN_DIR;
     const s=match.sim,base=s.entities.find(e=>e.team===0&&e.type==='base');
     const spot=s._site({x:base.x+5,y:base.y+5},'titan');
     const unit=s._spawn(0,'titan',spot,true);
-    s._xp(unit,280);match.ids=[unit.id];match.scene.center(unit);
+    s._xp(unit,140);
+    if(s.events.some(e=>e.id===unit.id&&e.cue==='promotable'))throw Error('Early promotion alert');
+    s._xp(unit,140);unit.hp=5;match.ids=[unit.id];match.scene.center(unit);
     window.testHero=unit;
   });
+  await page.waitForFunction(()=>document.getElementById('alerts').textContent.includes('按 I 晋升英雄并回满生命'));
   await page.keyboard.press('i');
   await page.locator('#appoint').click();
   await page.waitForFunction(()=>testHero.hero);
+  assert(await page.evaluate(()=>testHero.hp===testHero.maxHp&&testHero.maxHp===796));
   await page.evaluate(()=>{
     const s=match.sim;
     window.victim=s._spawn(1,'melee',s._site({x:testHero.x+1,y:testHero.y},'melee'),true);

@@ -6,7 +6,8 @@ const WATER=1, GRASS=0, ROAD=5;
 const herbs=[
   {name:'驿道',tip:'地面部队移速 +25%',color:'#53f5df',sign:'速'},
   {name:'泥沼',tip:'地面部队移速 −25%',color:'#d39354',sign:'缓'},
-  {name:'望台',tip:'地面部队视野 +3 格',color:'#bda0ff',sign:'望'}
+  {name:'望台',tip:'地面部队视野 +3 格',color:'#bda0ff',sign:'望'},
+  {name:'营坪',tip:'战术建筑与分矿前哨施工速度 +50%，完工后视野 +2 格',color:'#ffd477',sign:'营'}
 ];
 const veins=[
   {name:'琥珀金矿',tip:'每 14 金伴生 5 木',kind:1,amount:5},
@@ -16,28 +17,28 @@ const veins=[
 // Coordinates use the same axes as the tile grid. Spring, independent
 // hunting ground, boss and optional star are separate from the ore guards.
 const guides=[
-  {name:'长风渡',w:80,season:3,theme:'三桥宽渡',intro:'中桥容得下两排并进。北线驿道快，南北两条浅滩退潮时能从桥头背后切入。',
+  {name:'长风渡',w:80,season:3,theme:'三桥宽渡',intro:'中桥可两排并进，岸边营坪可接防。退潮后穿过浅滩，截击守桥部队的侧后。',
    names:['长风坛','白芦泉','碧汀泉'],plan:[24,15,20,27,39,34],event:'tide',
    sites:[[39,39,'连营桥','中桥宽 12 格。让盾兵先过桥，弩手在两岸轮换。'],[12,51,'柳湾','主城上方的小犀适合起手练级，清场后放前哨。'],[28,67,'落梅坡','另一处近矿有地脉，先带上远程兵。'],[15,14,'白芦滩','琥珀金矿能补木，渡口外侧可走驿道。'],[28,40,'望江台','在西岸看清桥上的布阵再选择进攻方向。']]},
-  {name:'赤霞岭',w:80,season:1,theme:'双谷夹击',intro:'外谷适合骑兵穿插。中门内留有横向转线空间，山门开放后可直接截断谷道。',
+  {name:'赤霞岭',w:80,season:1,theme:'双谷夹击',intro:'内谷泥沼拖慢冲锋。外谷营坪靠近富矿，站上山门外的望台可看见换线的援军。',
    names:['赤霞坛','丹桂泉','红叶泉'],plan:[25,13,15,26,36,36],event:'gate',
    sites:[[39,39,'红霞坪','中门两侧可展开长阵，泥沼会拖慢正面突击。'],[16,16,'枫谷','侧谷富木能同时提供地脉。'],[33,50,'照山台','台上可提前发现绕向主城的队伍。'],[12,51,'山脚营','先打幼犀，金木就在附近。'],[28,67,'赤土坡','地脉分矿可与外谷互相支援。']]},
-  {name:'莲华洲',w:96,season:2,theme:'环湖夺星',intro:'湖心陆桥通向四面，沿湖岸绕行能避开中央交战。星陨在对角的两座莲岛轮换。',
+  {name:'莲华洲',w:96,season:2,theme:'环湖夺星',intro:'岛心营坪支援四座陆桥。沿外环驿道绕到侧泉，留一队赶往星陨的莲岛。',
    names:['莲华坛','青莲泉','白莲泉'],plan:[47,21,32,16,51,51,19,12],event:'meteor',
    sites:[[47,47,'莲心洲','四桥相交，远射部队要防侧后。'],[13,13,'青莲岛','夺星后就近开采伴生金矿。'],[47,68,'南瓣堤','从南边绕入湖心，或在堤外截击增援。'],[18,46,'西岸滩','湖岸望台可以为桥上的破城机提供视野。'],[12,67,'垂柳湾','从近矿起手，再沿湖向外扩张。']]},
-  {name:'卧龙原',w:96,season:0,theme:'草原机动',intro:'两条驿道绕开中央泥沼，短路未必更快。占住外侧望台，观察骑兵和矿车动向。',
+  {name:'卧龙原',w:96,season:0,theme:'草原机动',intro:'中路营坪夹着泥沼。走驿道抢侧泉，或从外围望台观察对方的第二支部队。',
    names:['卧龙坛','听松泉','落英泉'],plan:[30,18,22,27,44,44],event:'pulse',
    sites:[[47,47,'点将原','中央有足够空间拉开远程火力。'],[29,58,'奔马道','快速集结后可向两个方向出击。'],[37,48,'伏龙泽','减速地带适合远程边打边撤。'],[13,16,'西北仓','深处古木出产额外地脉。'],[28,83,'龙尾营','先清此处可提早攒出三级主城费用。']]},
-  {name:'双龙汊',w:112,season:3,theme:'双河争滩',intro:'两道江汊夹着狭长沙洲。先夺一座桥头建立前哨，等退潮再从两翼换岸。',
+  {name:'双龙汊',w:112,season:3,theme:'双河争滩',intro:'先在沙洲营坪站住脚，再沿洲上驿道转向。退潮后提防守河兵背后的渡口。',
    names:['双龙坛','云汊泉','烟浦泉'],plan:[28,20,19,34,55,50],event:'tide',
    sites:[[55,55,'沙洲腹地','守住中央可以阻截过河的援军。'],[39,55,'西江桥','双河之间不能直达敌方腹地，留意背后。'],[55,21,'上游矿场','窄洲上的伴生资源值得专门护送。'],[28,61,'江湾营','从这里能同时照看渡口和金矿。'],[13,16,'断帆滩','经北桥迂回远矿，避开中线消耗。']]},
-  {name:'玄铁关',w:112,season:4,theme:'层关矿道',intro:'外关和内关之间横贯矿脉。中路重兵吸引火力，两侧门开时分兵偷袭后方。',
+  {name:'玄铁关',w:112,season:4,theme:'层关矿道',intro:'内关营坪可接应前排。守住外谷望台，山门一开就能察觉侧翼的援军。',
    names:['玄铁坛','鸣铁泉','熔金泉'],plan:[30,15,16,32,52,52],event:'gate',
    sites:[[55,55,'百炼坪','中路适合布置器械，两翼都有山口。'],[16,15,'远山坞','开采鎏金地脉能省下运金人手。'],[30,64,'南麓营','守住前哨可在换线时就近交货。'],[22,44,'铁壁台','高处向北侦察，掩护小队穿过外关。'],[43,82,'藏锋岭','外关富矿适合做第二道防线。']]},
-  {name:'天镜群岛',w:128,season:5,theme:'六桥穿海',intro:'六道宽桥进出内海，外圈港口之间也有陆路。空军可以横渡海峡突袭运输线。',
+  {name:'天镜群岛',w:128,season:5,theme:'六桥穿海',intro:'内岛营坪靠近富矿，外港营坪守星路。沿斜桥驿道换防，留心跨海突袭。',
    names:['天镜坛','天枢泉','摇光泉'],plan:[63,23,41,17,67,67,21,14],event:'meteor',
    sites:[[63,63,'天镜心','从岛心转线，注意来自斜桥的包抄。'],[14,14,'星港','从岸边登陆，争夺轮换星陨。'],[27,63,'西栈桥','桥头有望台，可提前发现敌方增援。'],[56,69,'望月滩','内岛高产矿靠近南部通道。'],[22,84,'潮生港','外围前哨可保护沿海增援。']]},
-  {name:'万松泽',w:128,season:0,theme:'林海伏击',intro:'林带把战场分成开阔盆地和两条外环。驿道适合机动队，绕过湿地截击分矿。',
+  {name:'万松泽',w:128,season:0,theme:'林海伏击',intro:'中路营坪连着林间湿地。外环营坪掩护侧泉，在林口望台侦察绕行的队伍。',
    names:['万松坛','鸣鹤泉','听涛泉'],plan:[39,22,21,36,60,60],event:'pulse',
    sites:[[63,63,'会师坪','中央视野开阔，分出一队看守侧路。'],[18,18,'古木谷','边角有伴生古木，离主战场很远。'],[37,82,'鹤鸣道','驿道直达后方，适合来回救援。'],[48,64,'黑水洼','经过泥沼的重兵容易被远射追击。'],[28,115,'新松岗','开局从南路近矿训练第一批老兵。']]}
 ];
@@ -45,7 +46,7 @@ for(const g of guides)g.sites=g.sites.map(([x,y,label,tip])=>({x,y,label,tip}));
 
 function build(g,k){
   const w=g.w,n=w-1,c=w/2,h=n-12;
-  const {map,put,fill,frame,grove,ridge,stroke,lane,bridge,camp,finish}=Frontiers.field(g.name,w,12,h);
+  const {map,put,fill,frame,grove,ridge,stroke,lane,bridge,camp,finish}=Frontiers.field(g.name,w,12,h,true);
   map.zones=[];
   const flip=p=>({...p,x:n-p.x,y:n-p.y});
   function zone(x,y,kind,r=4){
@@ -175,9 +176,25 @@ function build(g,k){
       mine(13,16,1);mine(22,45,2);mine(34,66,0);
     }
   }
+  // Each pair offers a choice between protecting a main approach and
+  // holding a different lane. Keep all camps off event tiles and mine guards.
+  const [line,wing,detour]=[
+    [[33,48],[30,17],[27,53,0]], // ferry approach and north crossing
+    [[41,50],[18,21],[25,35,2]], // inner pass or outer gold
+    [[39,41],[38,74],[26,30,0]], // island bridge and south spring
+    [[43,55],[27,24],[51,68,2]], // bypass the bog or escort a spring
+    [[49,57],[29,27],[54,73,0]], // middle shoal and upper ford
+    [[52,61],[27,21],[47,37,2]], // central gate and remote pass
+    [[54,62],[55,23],[32,84,0]], // island mine and star route
+    [[55,70],[32,26],[35,56,2]]  // forest basin and outside ring
+  ][k];
+  zone(...line,3,3);
+  zone(...wing,3,3);
+  zone(...detour);
   for(const {x,y,rich} of ores){
+    const start=map.nodes.length;
     camp(x,y,2350,1650,850);
-    for(const o of map.nodes.slice(-6))if(o.kind===rich)o.rich=true;
+    for(const o of map.nodes.slice(start))if(o.kind===rich)o.rich=true;
   }
   finish();
   // The centre and side objectives are on permanent land. Leave enough

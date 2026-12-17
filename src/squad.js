@@ -286,7 +286,7 @@ function open(host,{race=0,route='forge',done=[],onExit,onPractice,onRead}={}){
     else body+='<p class="sqAnswer"><b>对手会怎么打</b>'+p.counter+'</p>';
     body+='<div class="sqRow sqNav">'+btn(stage===0?'build':'phase'+(stage-1),stage===0?'查看开局建造':'‹　'+titles[stage-1],false,'sqLink')+
      btn(stage===3?'switch':'phase'+(stage+1),stage===3?'去看'+routeName(next())+'　→':'下一步 · '+titles[stage+1]+'　→',false,'sqLink')+'</div>';
-   }else body+='<p class="sqHint">击杀、助战攒经验。4 级按 I 晋升，普攻攻速提高 10%，按 E 施放绝技与号令。每级主城给 1 个名额，每兵种限一次。阵亡 30 秒后可用其他兵种补位。逐鹿中按 L 选天赋。</p>';
+   }else body+='<p class="sqHint">击杀、助战攒经验。4 级按 I 晋升，常驻减伤 30%，普攻攻速提高 10%，按 E 施放绝技与号令。每级主城给 1 个名额，每兵种限一次。阵亡 30 秒后可用其他兵种补位。逐鹿中按 L 选天赋。</p>';
   }
   left().innerHTML=stageNav+'<div class="sqInner">'+body+'</div>';renderPics(left());
  }
@@ -306,7 +306,7 @@ function open(host,{race=0,route='forge',done=[],onExit,onPractice,onRead}={}){
    const {radius,cap}=DATA.orderRange(s,rank),range=s.centerLabel+' '+radius+' 格内最多 '+cap+' 人';
    order='<details class="sqOrder"><summary>'+cmd.name+'号令 · '+path.name+['基础','初阶','专精'][rank]+' · '+range+'</summary>'+
      '<p>'+s.callDesc+'</p>'+(s.lamp?'<p>'+s.lamp.advice+'。<br>应对　'+s.lamp.counter+'。</p>':'')+(s.flood?'<p>'+s.timing+'<br>'+s.flood.advice+'。<br>应对　'+s.flood.counter+'。</p>':'')+(s.rivet?'<p>'+s.timing+'<br>'+s.rivet.advice+'。<br>应对　'+s.rivet.counter+'。</p>':'')+(s.watchfire?'<p>'+s.timing+'<br>'+s.watchfire.advice+'。<br>应对　'+s.watchfire.counter+'。</p>':'')+(s.zenith?'<p>'+s.zenith.advice+'。<br>应对　'+s.zenith.counter+'。</p>':'')+(s.recoil?'<p>'+s.recoil.advice+'。<br>应对　'+s.recoil.counter+'。</p>':'')+(s.wingcut?'<p>'+s.wingcut.advice+'。<br>应对　'+s.wingcut.counter+'。</p>':'')+(s.paper?'<p>'+s.paper.advice+'。<br>应对　'+s.paper.counter+'。</p>':'')+(s.lotus?'<p>'+s.lotus.advice+'。<br>应对　'+s.lotus.counter+'。</p>':'')+(s.lava?'<p>'+s.lava.advice+'。<br>应对　'+s.lava.counter+'。</p>':'')+(s.ram?'<p>'+s.ram.advice+'。<br>应对　'+s.ram.counter+'。</p>':'')+(s.edict?'<p>'+s.edict.advice+'。<br>应对　'+s.edict.counter+'。</p>':'')+(s.blade?'<p>'+s.blade.advice+'。<br>应对　'+s.blade.counter+'。</p>':'')+(s.eclipse?'<p>'+s.eclipse.advice+'。<br>应对　'+s.eclipse.counter+'。</p>':'')+(s.sidereal?'<p>'+s.sidereal.advice+'。<br>应对　'+s.sidereal.counter+'。</p>':'')+(s.finale?'<p>'+s.finale.advice+'。<br>应对　'+s.finale.counter+'。</p>':'')+(s.bulwark?'<p>'+s.bulwark.advice+'。<br>应对　'+s.bulwark.counter+'。</p>':'')+(s.swoop?'<p>'+s.swoop.advice+'。<br>应对　'+s.swoop.counter+'。</p>':'')+(s.breach?'<p>'+s.breach.advice+'。<br>应对　'+s.breach.counter+'。</p>':'')+(s.pursuit?'<p>'+s.pursuit.advice+'。<br>应对　'+s.pursuit.counter+'。</p>':'')+(s.wake?'<p>'+s.wake.advice+'。<br>应对　'+s.wake.counter+'。</p>':'')+(s.thunder?'<p>'+s.thunder.advice+'。<br>应对　'+s.thunder.counter+'。</p>':'')+(s.skyway?'<p>'+s.skyway.advice+'。<br>应对　'+s.skyway.counter+'。</p>':'')+(s.convoy?'<p>'+s.convoy.advice+'。<br>应对　'+s.convoy.counter+'。</p>':'')+(s.tactic?'<p>布阵时机　'+s.tactic.advice+'。<br>应对　'+s.tactic.counter+'。</p>':'')+
-     '<p>按 I 选人晋升，每兵种限一次。主城每级提供一个名额。阵亡 30 秒后可由其他兵种补位。晋升后攻速提高 10%，逐鹿中按 L 选天赋。</p></details>';
+     '<p>按 I 选人晋升，每兵种限一次。主城每级提供一个名额。阵亡 30 秒后可由其他兵种补位。晋升后常驻减伤 30%，攻速提高 10%，逐鹿中按 L 选天赋。</p></details>';
   }
   card.innerHTML='<div class="sqDetail"><div class="sqMovie"><canvas width="800" height="428" aria-label="'+d.name+'技能演示"></canvas></div><div class="sqDetails">'+
     '<div class="sqRow"><h3>'+d.name+'</h3>'+coin(d)+'</div>'+

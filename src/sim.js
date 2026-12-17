@@ -153,9 +153,10 @@
 
   const HZ = 20, DT = 1 / HZ, XP = [0, 50, 90, 140, 180, 0];
   const HERO_COOLDOWN = 30;
+  const RESPONSE = {radius:6, distance:4.5, maxHelpers:2, recent:2, low:.30, fit:.40, recovered:.45};
   // Compare whole simulation steps: 4.1 - 1.6 is slightly below 2.5 in JS.
   const elapsed = (now, since, seconds) => Math.round((now - since) * HZ) >= seconds * HZ;
-  const size = type => type === 'house' || type === 'tower' || type === 'node' ? 0 : 1;
+  const size = type => type === 'house' || type === 'tower' || type === 'station' || type === 'node' ? 0 : 1;
   const point = ({x, y}) => ({x, y});
   const idle = () => ({ type: 'idle' });
   const passable = tile => tile === 0 || tile === 4 || tile === 5;
@@ -192,7 +193,8 @@
   ];
 
   class Sim {
-    constructor({ map, races = [0, 1], fog = true, conquest = false, popLimit }) {
+    constructor({ map, races = [0, 1], fog = true, conquest = false, popLimit, humanTeams = [] }) {
+      this.humanTeams=new Set(humanTeams);
       this.popLimit = DATA.population.normalize(popLimit);
       this.map = JSON.parse(JSON.stringify(map));
       if(conquest){
@@ -241,6 +243,7 @@
       this.flights = [null,null];
       this.moons = [null,null];
       this.fallen = [];
+      this.stations = [[],[]];
       const { w, h, spawns, tiles, nodes } = this.map;
       // Preserve the original small-map economy until a player expands.
       this.outposts = [w > 46 || h > 46, w > 46 || h > 46];
@@ -344,6 +347,7 @@
         if (e.type === 'seeker') r = 13;
         if (this.players[e.team].tech.shrine && !this._front(e)) r += 2;
       }
+      if (e.progress===1&&this.onCamp(e)) r+=2;
       if (!e.air && !e.building && Lands.zoneAt(this.map,e)?.kind === 2) r += 3;
       return r;
     }
@@ -454,12 +458,17 @@
           radius: building ? size(type) + .5 : d.bodyRadius,
           hp: progress ? d.hp : Math.ceil(d.hp * .1), maxHp: d.hp, damage: d.damage || 0,
           level: 1, xp: 0, nextXp: XP[1], hero: false, cd: 0, advancedCd: 0,
-          autoQ:false, autoE:false, ...combatState(),
+          autoQ:this.humanTeams.has(team)&&!!d.skill?.autoDefault, autoE:false, ...combatState(),
+          autoAid:!building&&type!=='worker'&&this.humanTeams.has(team),
           attackCd: 0, attackPeriod: d.period || 1, moving: false, face: team ? -1 : 1, order: idle(),
           progress, queue: [], rally: null, focus: 0,
           guardTime: 0, guard: 0, furyTime: 0, fury: 0, carry: 0, work: 0,
           burnTime: 0, slowTime: 0, silenceTime: 0, hexTime: 0, lastHurt: -999, lastStrike: -999
         };
+        if(type==='station'){
+          Object.assign(e,{souls:[],activations:0,readyAt:0,flagStart:this.tick});
+          this.stations[team].push(e);
+        }
         if (done && type === 'base') e.completedAt = this.time;
         if (progress && d.supply) p.cap = Math.min(this.popLimit, p.cap + d.supply);
         if (progress && type === 'depot') this.outposts[team] = true;
@@ -557,6 +566,10 @@
         this._fury(e,.25,3);
         this._effect('combo',e,e,.88,1,{label:'反击',side:e.team});
       }
+      // After reaching a waypoint or finishing a focus target, leave a
+      // short window for the next player order before volunteering to help.
+      if(e.autoAid&&order.type==='idle'&&['attack','attackMove','move'].includes(e.order.type))
+        order.assistAfter=this.tick+HZ;
       e.order = order;
       e.route = null;
       e.focus = 0;
@@ -577,13 +590,14 @@
       this._order(e, { type: 'gather', target: n.id, kind: n.kind });
     }
 
-    _funds(team, cost, fraction = -1, use = 'other') {
+    _funds(team, cost, fraction = -1, use = 'other', site) {
       const p = this.players[team];
       for (let i = 0; i < 3; i++) p.res[i] += Math.floor(cost[i] * fraction);
-      this.ledger?.funds(team,cost,fraction,use);
+      this.ledger?.funds(team,cost,fraction,use,site);
     }
 
     tierError(team,d) {
+      if(d.limit&&this.stations[team].length>=d.limit)return d.name+'最多同时建两座，含在建';
       return d.tier>this.players[team].tier?'需要'+DATA.upgrades[d.tier-2].name:'';
     }
 
@@ -620,12 +634,20 @@
       return '';
     }
 
+    _promotionNotice(team,unit) {
+      const e=unit||this.entities.find(t=>t.team===team&&t.level>=4&&!this.promoteError(t));
+      if(!e||this.promoteError(e))return;
+      const name=this._defs(team)[e.type].name;
+      this._notice(team,name+'已达 '+e.level+' 级 · 按 I 晋升英雄并回满生命',{cue:'promotable'},e);
+    }
+
     _promote(u) {
       const error=this.promoteError(u);
       if(error)return error;
       const p=this.players[u.team],d=this._defs(u.team)[u.type];
       if(u.suture)this._endSuture(u,'promote');
       u.hero=true;
+      u.hp=u.maxHp=DATA.unitHealth(d,u.level,true);
       if(u.plume)this._endPlume(u.plume,'broken');
       if(u.convoy)this._convoyStep(u.convoy,u);
       for(const f of this.wakes)if(f.ally===u.id)this._endWake(f,'promote');
@@ -633,7 +655,7 @@
       p.promoted.push(u.type);
       p.heroes++;
       this._effect('hero',u,u,1.2,1.5);
-      this._notice(u.team,d.name+'晋升「'+d.heroTitle+'」，领悟「'+d.advanced.name+'」'+(this.war?' · L 选天赋':''),{cue:'promote'},u);
+      this._notice(u.team,d.name+'晋升「'+d.heroTitle+'」，生命已回满 · 领悟「'+d.advanced.name+'」'+(this.war?' · L 选天赋':''),{cue:'promote'},u);
       return '';
     }
 
@@ -657,6 +679,7 @@
       if ((team !== 0 && team !== 1) || !Number.isInteger(x) || !Number.isInteger(y)) return false;
       const defs = this._defs(team);
       if (!OWN(defs, type) || !defs[type].building || type === 'base') return false;
+      if (defs[type].limit&&this.stations[team].length>=defs[type].limit)return false;
       if (this.war?.blocked(x,y,size(type))) return false;
       if (!this._footprint(type, x, y) || !this.visible(team, x, y)) return false;
       const edge = size(type) + .6;
@@ -666,6 +689,7 @@
 
     _build(team, workers, type, x, y) {
       if (!workers.length) return '请选择工人';
+      if (type==='station'&&this.tierError(team,this._defs(team).station))return this.tierError(team,this._defs(team).station);
       if (!this.canBuild(team, type, x, y)) return '请选择视野内的平坦空地';
       const d = this._defs(team)[type], error = this._requirements(team, d);
       if (error) return error;
@@ -682,7 +706,7 @@
         return '工人无法到达此处';
       }
       const b = this._spawn(team, type, { x, y });
-      this._funds(team, d.cost, -1, 'build');
+      this._funds(team, d.cost, -1, 'build', b);
       this._order(builder, { type: 'build', target: b.id, resume: builder.order.type === 'gather' ? builder.order : null });
       if (type === 'depot') builder.order.newDepot = true;
       return '';
@@ -773,12 +797,14 @@
       if (b.progress < 1) {
         if (jobId !== undefined && jobId !== 0) return '任务已变更';
         this._funds(team, this._defs(team)[b.type].cost, .75);
+        this.ledger?.closeProject(b.id,'cancelled');
         this._remove(b);
         this.entities = this.entities.filter(e => e.hp > 0);
       } else {
         const index = jobId === undefined ? b.queue.length - 1 : b.queue.findIndex(q => q.id === jobId);
         if (index < 0) return '任务已完成或已取消';
-        const d = this._job(b, b.queue.splice(index, 1)[0]);
+        const [job]=b.queue.splice(index,1),d=this._job(b,job);
+        if(job.type==='upgrade')this.ledger?.closeProject(b.id,'cancelled');
         this._funds(team, d.cost, 1);
         this.players[team].pop -= d.pop || 0;
       }
@@ -864,7 +890,7 @@
           const b=buildings[0],error=this.upgradeError(b);
           if(error)return error;
           const tier=this.players[team].tier;
-          this._funds(team,DATA.upgrades[tier-1].cost,-1,'upgrade');
+          this._funds(team,DATA.upgrades[tier-1].cost,-1,'upgrade',b);
           b.queue.push({id:++this.jobSerial,type:'upgrade',level:tier+1,progress:0});
           return '';
         }
@@ -872,8 +898,18 @@
           return this._research(team, buildings[0]);
         case 'cancel':
           return this._cancel(team, buildings, cmd.jobId);
+        case 'pack': {
+          const b=buildings[0];
+          if(selected.length!==1||b?.type!=='station'||b.progress!==1)return '请单选完工的战术建筑';
+          if(b.packAt){b.packAt=0;return ''}
+          if(!elapsed(this.time,b.lastHurt,5))return '脱战 5 秒后可拔营';
+          b.flagStart=this.tick;
+          b.packAt=this.tick+5*HZ;
+          return '';
+        }
         case 'rally':
           if (!buildings.length || !validPoint) return '请选择集结点';
+          if (buildings.some(e => e.type === 'station')) return '战术建筑没有生产队列';
           if (buildings.some(e => e.type === 'depot')) return '分矿前哨没有生产队列';
           for (const e of buildings) e.rally = { x, y };
           return '';
@@ -906,9 +942,19 @@
         }
         case 'stop':
         case 'hold':
-          for (const e of selected) this._order(e, type === 'hold' ? { type } : idle());
+          for (const e of selected) this._order(e, type === 'hold' ? { type } :
+            e.autoAid ? {type:'idle',pauseUntil:this.tick+1.5*HZ} : idle());
           return '';
         case 'autocast': {
+          if(what==='aidOn'||what==='aidOff'){
+            const troops=units.filter(fighter);
+            if(!troops.length||!this.humanTeams.has(team))return '请选择己方战兵';
+            for(const u of troops){
+              u.autoAid=what==='aidOn';
+              if(!u.autoAid&&u.order.response)this._order(u);
+            }
+            return '';
+          }
           if (!units.length || !['qOn','qOff','eOn','eOff'].includes(what)) return '无效的自动施法设置';
           const flag = what[0]==='q' ? 'autoQ' : 'autoE';
           for (const u of units) u[flag]=what.endsWith('On');
@@ -2240,12 +2286,12 @@
       this._effect('combo',t,t,.8,1,{side:t.team,brunt:n*c.xp,label:'承锋 +'+n*c.xp+'经验'});
     }
 
-    _judgeDamage(e,t,raw){
+    _judgeDamage(observer,t,raw){
       const d=affinity.unit(t);
       if(t.guardTime>0)raw*=1-t.guard;
       if(d.attack==='shell')raw*=.75;
       if(d.attack==='wall'&&this.entities.some(a=>a!==t&&a.team===t.team&&a.type===t.type&&
-         a.hp>0&&near(a,t,2.4)&&this.visible(e.team,a.x,a.y)))raw*=.8;
+         a.hp>0&&near(a,t,2.4)&&this.visible(observer.team,a.x,a.y)))raw*=.8;
       return Math.round(raw);
     }
 
@@ -4008,6 +4054,7 @@
           const plan=this.lampPlan(e,s);
           if(!plan||plan.target&&e.order.type!=='hold')return wait;
         }
+        if(!defensive&&e.order.response?.mode==='evade')return wait;
         if (!defensive && !s.convoy && !s.recoil && ['move','gather','build'].includes(e.order.type)) return wait;
         if(s.reap&&this.holdLamp(e))return wait;
         if(s.cinders&&this.holdStarfire(e))return wait;
@@ -4503,6 +4550,7 @@
       // A Q kill occurs before the cast writes its cooldown. Only a fighter qualifies.
       const reap=s.reap&&!(e.lampDebt>this.time)&&center.hp<=0&&fighter(center)&&center.team===1-e.team;
       e[timer] = reap ? s.reap.delay : this.skillCooldown(e, key)+debt;
+      if(key==='skill'&&e.race===2)this._relaySkill(e);
       if(key==='skill'&&e.race===3)this.ledger?.useReturn?.(e);
       if(key==='skill'&&e.race===0&&e.type==='vanguard')this.ledger?.rideCast?.(e);
       if(key==='skill'&&e.returnTime>0){
@@ -4577,17 +4625,18 @@
       }
     }
 
-    // Redirect exactly the victim's final damage. No second round of
-    // resistances, kill rewards or last acts for the rescued unit.
+    // Redirect the capped lethal hit. A hero protecting another hero must
+    // not apply the same permanent reduction twice.
     _intercept(t,hit) {
       const f=this._field(t.team,'mirror',t);
       if(!f||f.source===t.id)return;
       const hero=this.get(f.source);
-      if(hero.hp<=hit||!near(hero,f,f.radius))return;
+      const cost=t.hero?hit:Math.max(1,Math.round(affinity.heroDamage(hit,hero.hero)));
+      if(hero.hp<=cost||!near(hero,f,f.radius))return;
       f.used++;
       this._guard(t,{power:.8,duration:2});
-      this._tacticProc(f,t,'代劫',hit);
-      return hero;
+      this._tacticProc(f,t,'代劫',cost);
+      return {hero,cost};
     }
 
     _queueEcho(f,v) {
@@ -4837,13 +4886,13 @@
         e.xp -= e.nextXp;
         e.nextXp = XP[++e.level];
         if (!e.nextXp) e.xp = 0;
-        const hp = Math.round(d.hp * (1 + .16 * (e.level - 1)));
+        const hp = DATA.unitHealth(d,e.level,e.hero);
         e.hp += hp - e.maxHp;
         e.maxHp = hp;
         e.damage = Math.round(d.damage * (1 + .15 * (e.level - 1)));
         this._effect('level', e, e, .7);
         this.ledger?.level(e);
-        if(e.level===4&&!this.promoteError(e))this._notice(e.team,d.name+'达到 4 级 · 按 I 选择英雄',{cue:'promotable'},e);
+        if(e.level===4)this._promotionNotice(e.team,e);
       }
     }
 
@@ -4909,7 +4958,7 @@
     _hit(e,t,parts,multiplier=1,penetration=0) {
       if (t.hp<=0) return 0;
       const def=affinity.unit(t);
-      const raw=affinity.amount(parts,def,t)*multiplier;
+      const raw=affinity.afterArmor(parts,def,t)*multiplier;
       if (raw<=0) return 0;
       if (parts.elemental && affinity.canStack(parts.element,def)) this._mark(e,t,parts.element);
       if (parts.mental && !def.immune && !t.mindLock) {
@@ -4928,6 +4977,7 @@
     _damage(e, t, raw, penetration = 0) {
       if (t.hp <= 0) return 0;
       if (this.war) raw = this.war.damage(e,t,raw);
+      raw=affinity.heroDamage(raw,t.hero);
       let incoming = t.guardTime > 0 ? 1 - t.guard * (1 - penetration) : 1;
       const passive = t.wild ? null : this._defs(t.team)[t.type].attack;
       if (passive === 'shell') incoming *= .75;
@@ -4942,9 +4992,11 @@
         }
         if (t.race === 2 && this._front(t) && elapsed(this.time,t.lastHurt,4)) incoming *= .35;
       }
-      const hit = Math.min(t.hp, Math.max(1, Math.round(raw * incoming)));
-      if(hit===t.hp&&this.tactics.length&&fighter(t))t=this._intercept(t,hit)||t;
-      else if(t.lotus&&hit<t.hp&&t.guardTime>0&&t.guard===t.lotus.power&&penetration<1&&
+      let hit = Math.min(t.hp, Math.max(1, Math.round(raw * incoming)));
+      if(hit===t.hp&&this.tactics.length&&fighter(t)){
+        const save=this._intercept(t,hit);
+        if(save){t=save.hero;hit=save.cost}
+      }else if(t.lotus&&hit<t.hp&&t.guardTime>0&&t.guard===t.lotus.power&&penetration<1&&
               e.team===1-t.team&&e.type&&e.type!=='worker'&&t.lotus.extra<t.lotus.cap){
         // Strip only this guard factor. Armour, map, heart-sword and rounding
         // still apply. Cap hypothetical damage at life remaining before impact.
@@ -4956,6 +5008,14 @@
         }
       }
       t.lastHurt = this.time;
+      if(t.team>=0&&t.progress===1&&this.humanTeams.has(t.team)){
+        t.attacker=e.hp>0&&hostile(t.team,e)&&this.visible(t.team,e.x,e.y)?e.id:0;
+        if(t.attacker)this.reactUntil=this.tick+RESPONSE.recent*HZ;
+      }
+      if(t.packAt){
+        t.packAt=0;
+        this._notice(t.team,this._defs(t.team).station.name+'遇袭，已中止拔营',{},t);
+      }
       if(t.order?.type==='hold' && fighter(t))t.order.hit=this.tick;
       if (t.wild && e.hp > 0) t.provokedBy = e.id;
       t.hp -= hit;
@@ -5004,6 +5064,7 @@
           if (helper !== e && helper.team === e.team && !helper.building && helper.focus && near(helper, t, 6.5))
             this._xp(helper, 6);
         }
+        if(t.race===3&&fighter(t)&&e.team===1-t.team)this._storeSoul(t);
         if(t.scraps)for(const mark of t.scraps)this._payScrap(t,e,mark);
         if(t.feast)this._dropFeast(t.feast,t);
         this._effect('death', t, t, .65, t.building ? 1.8 : .9);
@@ -5067,6 +5128,7 @@
         for(const a of this.entities)if(a.suture?.source===t.id)this._endSuture(a,'interrupt');
       }
       if(!this.byId.delete(t.id))return;
+      if(t.team>=0)this.ledger?.removed(t);
       if(t.hero&&t.race===3&&t.type==='vanguard'){
         for(const a of this.entities)if(a.feast?.source===t.id)a.feast=null;
         this.feasts=this.feasts.filter(f=>f.source!==t.id);
@@ -5076,6 +5138,11 @@
       }
       if(t.hero&&t.race===2&&t.type==='melee'){
         for(const a of this.entities)if(a.rainbow?.source===t.id)a.rainbow=null;
+      }
+      if(t.type==='station'){
+        this.stations[t.team]=this.stations[t.team].filter(b=>b!==t);
+        if(t.race===1&&!this.stations[t.team].length)
+          for(const u of this.entities)if(u.team===t.team)u.inDrums=false;
       }
       if(t.hero&&this.tactics.length)this.tactics=this.tactics.filter(f=>f.source!==t.id);
       if(t.hero&&this.moons[t.team]?.source===t.id)this.moons[t.team]=null;
@@ -5409,7 +5476,7 @@
         return;
       }
       this._face(e, n);
-      if (++e.work < 36) return;
+      if (++e.work < DATA.harvestTicks) return;
       e.work = 0;
       e.kind = n.kind;
       // The cargo bonus travels with the worker. A lost carrier delivers
@@ -5425,6 +5492,131 @@
       if (n.amount <= 0) this._remove(n);
     }
 
+    // Only completed posts participate. A single event may never pay twice
+    // in overlapping areas. Pick the nearest eligible building, with stable ties.
+    _stationAt(e, available=false, center=e) {
+      return closest(this.stations[e.team],center,b=>b.progress===1 && b.hp>0 && !b.packAt &&
+        (!available || !(b.readyAt>this.time)),this._defs(e.team).station.radius);
+    }
+
+    _stationPulse(b,u,label,delay) {
+      b.readyAt=this.time+delay;
+      b.activations++;
+      b.signal=label;
+      b.signalAt=this.time;
+      this._effect('combo',u,u,.85,1,{label,side:b.team,station:b.id});
+    }
+
+    // Actual strikes only, never secondary shots or credited damage from
+    // tower fire. Measure the angle at the victim using the two firing lines.
+    _stationHit(e,t) {
+      if(e.air||!fighter(e)||!fighter(t)||e.team===t.team||e.hp<=0)return;
+      if(e.race===1&&e.huntUntil>this.time&&e.huntReady){
+        e.huntReady=false;
+        if(t.hp>0){
+          t.slowTime=Math.max(t.slowTime,1.5);
+          this._effect('combo',t,t,.75,1,{label:'截猎',side:e.team});
+        }
+        return;
+      }
+      if(e.race!==0||!this.stations[e.team].length)return;
+      const front=this._front(e),dx=e.x-t.x,dy=e.y-t.y;
+      // Keep each bearing for two seconds. A third archer directly behind
+      // the first must not erase a genuine flank from the other side.
+      const shots=(t.flagShots||[]).filter(a=>a.id!==e.id&&this.tick-a.tick<=2*HZ);
+      for(const last of shots){
+        const other=this.get(last.id);
+        if(!other||other.team!==e.team||other.hp<=0)continue;
+        const pair=this._front(other)!==front;
+        if(!pair&&front)continue;
+        const length=Math.hypot(dx,dy)*Math.hypot(last.dx,last.dy);
+        const cross=length>1e-6&&dx*last.dx+dy*last.dy<=.5*length+1e-9;
+        if(!pair&&!cross)continue;
+        const b=this._stationAt(e,true,t)||this._stationAt(e,true)||this._stationAt(other,true);
+        if(!b||last.tick<(b.flagStart||0))continue;
+        const shield=front?e:other,ranged=front?other:e;
+        if(pair)this._buff(shield,'guard',.25,3);
+        if(cross)ranged.attackCd=Math.max(0,ranged.attackCd-.65);
+        this._stationPulse(b,pair?shield:ranged,cross?'交射 · 抢攻':'合阵 · 护体',6);
+        t.flagShots=null;
+        return;
+      }
+      shots.push({id:e.id,tick:this.tick,dx,dy});
+      t.flagShots=shots;
+    }
+
+    _relaySkill(e){
+      if(!fighter(e)||e.hp<=0||!this.stations[e.team].length)return;
+      const b=this._stationAt(e,true);
+      if(!b)return;
+      const range=this._defs(e.team).station.radius;
+      const remote=this.stations[e.team].find(p=>p!==b&&!p.packAt&&p.progress===1&&p.hp>0);
+      let target=null,away=false;
+      for(const u of this.entities){
+        if(u.team!==e.team||u.type===e.type||!fighter(u)||u.hero||u.hp<=0||u.cd<=0||
+          u.relayLock>this.time)continue;
+        const distant=!!remote&&near(u,remote,range)&&!near(u,b,range);
+        if(!distant&&(away||!near(u,b,range)))continue;
+        if(!target||distant&&!away||u.cd>target.cd){
+          target=u;away=distant;
+        }
+      }
+      if(!target)return;
+      const saved=Math.min(target.cd,4);
+      target.cd-=saved;
+      target.relayLock=this.time+8;
+      this._stationPulse(b,target,(away?'双星':'接力')+' · Q −'+Number(saved.toFixed(1))+'秒',8);
+    }
+
+    _storeSoul(t){
+      if(t.hero||!this.stations[t.team].length)return;
+      const b=this._stationAt(t);
+      if(!b)return;
+      b.souls=b.souls.filter(until=>until>this.time);
+      if(b.souls.length>=2)return;
+      b.souls.push(this.time+18);
+      this._effect('combo',b,b,.8,1,{label:'收魂 '+b.souls.length+'/2',side:b.team});
+    }
+
+    _stationStep(team){
+      const race=this.players[team].race;
+      if(race===1){
+        for(const u of this.entities){
+          if(u.team!==team||u.air||!fighter(u)||u.hp<=0)continue;
+          const b=this._stationAt(u);
+          // The overlapping parts of two drum rings count as one field.
+          const entered=b&&!u.inDrums;
+          u.inDrums=!!b;
+          if(!entered||u.huntAgain>this.time)continue;
+          u.huntUntil=this.time+4;
+          u.huntAgain=this.time+16;
+          u.huntReady=true;
+          this._stationPulse(b,u,'逐猎 · 疾行',0);
+        }
+      }else if(race===3)for(const b of this.stations[team]){
+        if(b.hp<=0||b.progress!==1||!b.souls.length)continue;
+        while(b.souls[0]<=this.time)b.souls.shift();
+        if(b.packAt||!b.souls.length||b.readyAt>this.time)continue;
+        let target;
+        for(const u of this.entities){
+          if(u.team!==team||!fighter(u)||u.hero||u.hp<=0||health(u)>=.7||
+              u.soulLock>this.time||!near(b,u,4))continue;
+          if(!target||u.level>target.level||u.level===target.level&&health(u)<health(target))target=u;
+        }
+        if(!target)continue;
+        b.souls.shift();
+        const start=target.hp;
+        this._heal(target,36,b);
+        target.attackCd=Math.max(0,target.attackCd-.6);
+        target.soulLock=this.time+4;
+        this._stationPulse(b,target,'归魂 +'+Math.round(target.hp-start),4);
+      }
+    }
+
+    onCamp(b) {
+      return (b.type==='station'||b.type==='depot')&&Lands.zoneAt(this.map,b)?.kind===3;
+    }
+
     moveSpeed(e,next) {
       if(e.rootTime>0)return 0;
       const rush = e.race === 1 && fighter(e) && health(e) < .5 ? 1.2 : 1;
@@ -5432,11 +5624,11 @@
       const terrainSpeed=zone?.kind===0 ? 1.25 : zone?.kind===1 ? .75 : 1;
       const passage=e.passage&&this.inPassage(e)?e.passage.speed:1;
       const draft=e.draftUntil>this.time&&e.order.type==='move'?this._defs(e.team).avatar.skill.draft.speed:1;
-      return this._defs(e.team)[e.type].speed * terrainSpeed * Math.max(rush,draft,e.surgeTime>0?1.25:1,passage,e.liftTime>0?e.liftSpeed:1,e.convoy?this._closingSpeed(e,next):1) * (e.slowTime > 0 ? .7 : 1);
+      return this._defs(e.team)[e.type].speed * terrainSpeed * Math.max(rush,draft,e.huntUntil>this.time?1.35:1,e.surgeTime>0?1.25:1,passage,e.liftTime>0?e.liftSpeed:1,e.convoy?this._closingSpeed(e,next):1) * (e.slowTime > 0 ? .7 : 1);
     }
 
     buildRate(b) {
-      return (b.race === 0 ? 1.25 : 1) / this._defs(b.team)[b.type].time;
+      return (b.race === 0 ? 1.25 : 1) * (this.onCamp(b)?1.5:1) / this._defs(b.team)[b.type].time;
     }
 
     atSite(worker, b) { return near(worker, b, b.radius + .97); }
@@ -5571,6 +5763,7 @@
         b.hp = Math.min(b.maxHp, b.hp + (b.progress - old) * b.maxHp * .9);
         if (b.progress === 1) {
           b.completedAt = this.time;
+          if(b.type==='station')b.flagStart=this.tick;
           if(e.race===0&&e.level<4)this._xp(e,this._defs(e.team).worker.skill.craft.build);
           if(e.race===1&&e.level<4)this._xp(e,this._defs(e.team).worker.skill.school);
           b.hp = Math.min(b.maxHp, Math.ceil(b.hp));
@@ -5612,6 +5805,7 @@
         e.queue.shift();
         this.players[e.team].tier=q.level;
         this._notice(e.team,d.name+'升级完成 · '+d.desc,{type:'upgrade',cue:'upgrade',level:q.level},e);
+        this._promotionNotice(e.team);
         this._effect('build',e,e,1.2,e.radius);
         return;
       }
@@ -5866,10 +6060,186 @@
       return false;
     }
 
+    // These reactions belong to the idle order. Replacing that order with a
+    // player command also drops the destination, cooldown and return point.
+    _idleResponses(){
+      const hurt=[],free=[],assigned=new Map();
+      for(const u of this.entities){
+        if(u.team<0||u.hp<=0||!this.humanTeams.has(u.team))continue;
+        const idle=u.autoAid&&u.order.type==='idle'&&!(u.order.pauseUntil>this.tick)&&
+          !u.ram&&!u.guiding&&u.rootTime<=0&&u.dragTick!==this.tick;
+        if(u.attacker&&this.time-u.lastHurt<=RESPONSE.recent){
+          const enemy=this.get(u.attacker);
+          if(enemy?.hp>0&&this.visible(u.team,enemy.x,enemy.y)){
+            if(idle&&health(u)<=RESPONSE.low&&!['evade','recover'].includes(u.order.response?.mode))
+              this._evade(u,enemy);
+            if(!enemy.wild&&!enemy.building)hurt.push({u,enemy});
+          }
+        }
+        const r=u.order.response;
+        if(r?.mode==='assist')assigned.set(r.target,(assigned.get(r.target)||0)+1);
+        if(idle&&!r&&health(u)>=RESPONSE.fit&&!u.focus&&!u.home&&!(u.order.assistAfter>this.tick))free.push(u);
+      }
+      if(!free.length||!hurt.length)return;
+      // One splash or repeated hits must not call the entire line forward.
+      hurt.sort((a,b)=>health(a.u)-health(b.u)||a.u.id-b.u.id);
+      for(const {u,enemy} of hurt){
+        let count=assigned.get(enemy.id)||0;
+        if(count>=RESPONSE.maxHelpers)continue;
+        const candidates=[];
+        for(const e of free){
+          if(e.team!==u.team||e===u||e.order.response||!near(e,u,RESPONSE.radius)||
+             e.avoid===enemy.id&&this.tick<e.retry||!this._canHit(e,enemy))continue;
+          const range=this.attackRange(e)+enemy.radius;
+          const gap=Math.sqrt(d2(e,enemy))-range;
+          if(gap<=0||gap>RESPONSE.distance)continue; // already in range uses ordinary targeting
+          const dest=this._supportStep(e,enemy,range,e);
+          if(!dest)continue;
+          candidates.push({e,eta:gap/this.moveSpeed(e,dest)});
+        }
+        candidates.sort((a,b)=>a.eta-b.eta||a.e.id-b.e.id);
+        for(const {e} of candidates){
+          e.order.response={mode:'assist',origin:point(e),ally:u.id,target:enemy.id,until:this.tick+4*HZ};
+          e.route=null;
+          if(++count>=RESPONSE.maxHelpers)break;
+        }
+        assigned.set(enemy.id,count);
+      }
+    }
+
+    _supportStep(e,t,range,origin){
+      // Walk only far enough to fire. No long detours around a river, no
+      // abandoning a capture circle or entering a new tower / guardian zone.
+      const k=(range-.04)/Math.sqrt(d2(e,t));
+      const p={x:t.x+(e.x-t.x)*k,y:t.y+(e.y-t.y)*k};
+      if(!near(origin,p,RESPONSE.distance)||!e.air&&!this._line(e,p))return null;
+      if(!e.air&&this.war?.sites.some(s=>near(origin,s,s.radius)&&!near(p,s,s.radius)))return null;
+      // A ranged volunteer should not step into additional enemy fire to
+      // shoot the current attacker. Melee helpers can engage the front rank.
+      const ranged=range>2+t.radius;
+      for(const a of this.entities){
+        if(a===t||!hostile(e.team,a)||!a.damage||a.hp<=0||a.progress<1||
+           !ranged&&!a.building&&!a.wild||!this.visible(e.team,a.x,a.y))continue;
+        const zone=this.attackRange(a)+e.radius;
+        if(!near(origin,a,zone)&&this._onMoonLine(e,p,a,zone)&&(a.wild||this._canHit(a,e)))return null;
+      }
+      return p;
+    }
+
+    // Estimate a short, local exchange from visible basic attacks. Account
+    // for armour, immunity, guard and current health without reading enemy
+    // research, future orders or unseen reinforcements.
+    _evade(e,source){
+      const danger=[],zones=[],friends=[];
+      for(const u of this.entities){
+        if(u.hp<=0||!u.damage||u.progress!==1)continue;
+        if(u.team===e.team){
+          if(u!==e&&u.type!=='worker'&&near(u,e,8)&&u.order.type!=='move'&&
+             u.order.response?.mode!=='evade')friends.push(u);
+          continue;
+        }
+        if(!hostile(e.team,u)||!this.visible(e.team,u.x,u.y)||!u.wild&&!this._canHit(u,e))continue;
+        const range=this.attackRange(u)+e.radius;
+        if(!near(e,u,range+RESPONSE.distance))continue;
+        zones.push({u,range});
+        if(near(e,u,range+(u.wild||u.building?0:1.25)))danger.push(u);
+      }
+      if(!danger.includes(source))return;
+      const hit=(a,b)=>{
+        const d=affinity.unit(a);
+        // Even when estimating a guardian's attack, use our own vision.
+        return this._judgeDamage(e,b,a.damage*(a.weakTime>0?.8:1)*affinity.scale(d,b)*
+          (1+affinity.specialty(d,affinity.unit(b),b.hero)/100));
+      };
+      const power=(a,b)=>Math.sqrt(a.hp*hit(a,b)/a.attackPeriod);
+      const canFight=this._canHit(e,source);
+      if(canFight&&danger.length===1&&e.attackCd<=.2&&!(e.sealUntil>this.time)&&
+         near(e,source,this.attackRange(e)+source.radius)&&hit(e,source)>=source.hp){
+        e.focus=source.id;
+        return;
+      }
+      const pressure=danger.reduce((sum,a)=>sum+power(a,e),0);
+      let cover=canFight?power(e,source):0;
+      for(const a of friends){
+        const t=danger.find(b=>this._canHit(a,b)&&near(a,b,this.attackRange(a)+b.radius+
+          (a.building||a.order.type==='hold'||a.rootTime>0?0:1)));
+        if(t)cover+=power(a,t);
+      }
+      if(pressure<=cover*1.5)return;
+
+      // Prefer opening a gap to the nearest threat. Friendly cover breaks
+      // ties, but never justifies crossing a fresh firing arc or a wall.
+      const clearance=p=>Math.min(...danger.map(a=>Math.sqrt(d2(a,p))-this.attackRange(a)));
+      const start=clearance(e);
+      const shelter=friends.filter(a=>health(a)>=RESPONSE.fit);
+      for(const s of this.war?.sites||[])
+        if(s.kind==='spring'&&s.owner===e.team&&s.claim<0&&!s.contested&&near(e,s,9))shelter.push(s);
+      let goal,score=0;
+      for(const length of [RESPONSE.distance,RESPONSE.distance/2]){
+        for(let i=0;i<16;i++){
+          const angle=i*Math.PI/8;
+          const p={x:e.x+length*Math.cos(angle),y:e.y+length*Math.sin(angle)};
+          if(p.x<0||p.y<0||p.x>this.map.w-1||p.y>this.map.h-1||!e.air&&!this._line(e,p))continue;
+          const gain=clearance(p)-start;
+          if(gain<.75||zones.some(({u,range})=>!near(e,u,range)&&this._onMoonLine(e,p,u,range)))continue;
+          if(danger.some(a=>d2(p,a)<d2(e,a)))continue;
+          let value=gain;
+          for(const a of shelter){
+            const dist=Math.sqrt(d2(p,a));
+            if(dist<(a.radius||0)+e.radius&&!a.kind)continue;
+            value=Math.max(value,gain+Math.max(0,1.5-dist*.25));
+          }
+          if(value>score){score=value;goal=p}
+        }
+      }
+      if(!goal)return;
+      e.order.response={mode:'evade',goal,until:this.tick+3*HZ};
+      e.route=e.home=null;
+      e.focus=0;
+    }
+
+    _responseStep(e){
+      const o=e.order,r=o.response;
+      if(r.mode==='assist'){
+        const t=this.get(r.target),ally=this.get(r.ally);
+        if(ally?.hp>0&&this.time-ally.lastHurt<=RESPONSE.recent&&this._canHit(e,t)&&this.visible(e.team,t.x,t.y)){
+          const range=this.attackRange(e)+t.radius;
+          if(near(e,t,range)){
+            e.focus=t.id;
+            return false;
+          }
+          const p=this.tick<r.until&&health(e)>RESPONSE.low&&this._supportStep(e,t,range,r.origin);
+          if(p&&this._walk(e,p,.02))return true;
+        }
+        e.focus=0;
+        e.route=null;
+        r.mode='return';
+        r.until=this.tick+3*HZ;
+      }
+      if(r.mode==='return'){
+        if(this.tick<r.until&&!near(e,r.origin,.25)&&(e.air||this._line(e,r.origin))&&
+           this._walk(e,r.origin,.25))return true;
+        o.pauseUntil=this.tick+HZ;
+      }else if(health(e)<=RESPONSE.recovered){
+        if(r.mode==='evade'){
+          if(this.tick<r.until&&!near(e,r.goal,.15)&&(e.air||this._line(e,r.goal))&&
+             this._walk(e,r.goal))return true;
+          r.mode='recover';
+          r.until=this.tick+4*HZ;
+        }
+        if(this.tick<r.until)return false;
+      }
+      delete o.response;
+      e.route=null;
+      return false;
+    }
+
     _combat(e, d) {
+      if(e.order.response&&this._responseStep(e))return;
       if(e.air&&this.flights[e.team]&&this._leadVolley(e,d))return;
       const o = e.order;
-      const hold = e.building || o.type === 'hold';
+      const hold = e.building || o.type === 'hold' || o.type==='idle'&&e.autoAid&&
+        (o.pauseUntil>this.tick||health(e)<=RESPONSE.low||o.response?.mode==='recover');
       const reach = this.attackRange(e,d)+(d.attack==='comet'||d.attack==='b_titan'||d.attack==='swords'||d.attack==='verdict'||d.attack==='h_titan'?1e-9:0);
       let t;
       if (o.type === 'attack') {
@@ -5907,8 +6277,9 @@
             }
             return;
           }
-          if (o.type === 'idle' && !e.home && !hold) e.home = point(e);
         }
+        // A target acquired while paused can still be in focus on release.
+        if(o.type==='idle'&&!e.home&&!hold&&!o.response)e.home=point(e);
       }
       e.focus = t.id;
       const range = reach + t.radius;
@@ -5998,6 +6369,7 @@
       const seal=e.suture&&e.guardTime>0&&fighter(t)&&e.team!==t.team&&this.time<e.suture.until;
       const before=t.hp;
       const dealt = blocked?0:this._hit(e, t, d.basic, damage * scale, penetration);
+      if(dealt&&t.hp<before&&(e.race===0||e.race===1))this._stationHit(e,t);
       if(t.scale&&dealt&&t.hp>0&&t.hp<before&&penetration<1)this._catchScale(e,t);
       if(this.breaches.length&&dealt&&t.hp<before)this._stopRepair(e,t);
       if(this.rivets.length&&dealt&&t.hp<before)this._rivetStrike(e,t);
@@ -6143,7 +6515,7 @@
           const burn = e.burns.find(b => b.power === e.burnPower);
           const source = this.get(burn.source) || { id:burn.source, team: burn.team, hp: 0 };
           // Periodic damage uses the original element, but cannot add stacks.
-          this._damage(source, e, burn.power*affinity.amount(periodic[burn.element],affinity.unit(e)));
+          this._damage(source, e, burn.power*affinity.afterArmor(periodic[burn.element],affinity.unit(e)));
           e.burnNext += HZ;
         }
         e.burnTime = e.burnPower = 0;
@@ -6227,6 +6599,7 @@
         if(timers.length && timers[0]<=this.tick){
           do {timers.shift()} while(timers.length && timers[0]<=this.tick);
           this._notice(team,'英雄席位已恢复 · 可用 '+this.openHeroSlots(team)+' 席，按 I 选择其他兵种',{cue:'heroSlot'});
+          this._promotionNotice(team);
         }
       }
       this.effects = this.effects.filter(fx => (fx.age += DT) < fx.duration);
@@ -6239,6 +6612,15 @@
       // curse has the same duration on either side of the map.
       for (const e of this.entities) {
         if ((e.team >= 0 || e.wild) && e.hp > 0 && (e.progress === 1 || e.guardTime > 0)) this._status(e);
+      }
+      for(let team=0;team<2;team++)if(this.stations[team].length){
+        for(const b of this.stations[team])if(b.packAt&&this.tick>=b.packAt){
+          const d=this._defs(team).station;
+          this._remove(b);
+          this._funds(team,d.cost,.5);
+          this._notice(team,d.name+'已拔营，返还一半造价',{},b);
+        }
+        if(this.tick%4===0)this._stationStep(team);
       }
       this._resolveTactics();
       if(this.feasts.length)this._resolveFeasts();
@@ -6274,6 +6656,7 @@
         const f=this.flights[team];
         if(f&&(this.time>=f.until||!(this.get(f.source)?.hp>0)||!f.targets.some(id=>this.get(id)?.hp>0)))this.flights[team]=null;
       }
+      if(this.tick%4===0&&this.reactUntil>=this.tick)this._idleResponses();
       for (let i = 0; i < count && this.winner === null; i++) {
         const e = this.entities[i];
         if (e.wild && e.hp > 0) { this._guardCamp(e); continue; }
@@ -6307,5 +6690,6 @@
   }
 
   Sim.beasts = beasts;
+  Sim.footprintRadius = size;
   globalThis.Sim = Sim;
 })();

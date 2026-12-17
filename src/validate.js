@@ -90,7 +90,7 @@
       if(!Array.isArray(raw.zones)||raw.zones.length>64)return fail('特殊地形最多 64 处。');
       map.zones=[];
       for(const z of raw.zones){
-        if(!inside(z)||!validInt(z.kind,0,2)||!validInt(z.r,2,6))return fail('特殊地形坐标、种类或半径无效。');
+        if(!inside(z)||!validInt(z.kind,0,3)||!validInt(z.r,2,6))return fail('特殊地形坐标、种类或半径无效。');
         map.zones.push({x:z.x,y:z.y,kind:z.kind,r:z.r});
       }
     }

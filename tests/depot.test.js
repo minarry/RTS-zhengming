@@ -50,7 +50,7 @@ test('all clans build a nonmilitary 3×3 drop-off, gain sight and gather nearby 
     s._vision();
     assert.equal(s.visible(0,16,24),true);
     assert.equal(s.visible(0,15,24),false);
-    run(s,8);
+    run(s,10);
     assert.ok(p.gathered[0]>=14);
     s._remove(depot);
     assert.equal(s.winner,null);
@@ -141,7 +141,7 @@ test('a mine blocking a pass can be depleted to release idle workers without und
   s.step();
   assert.equal(a.order.type,'idle');
   assert.equal(order(s,b,'stop'),'');
-  run(s,3);
+  run(s,5);
   assert.equal(s.get(blocker.id),undefined);
   assert.equal(a.order.target,gold.id);
   assert.equal(b.order.type,'idle');

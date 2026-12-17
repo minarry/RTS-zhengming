@@ -8,7 +8,7 @@ button,select{background:#11292f;border:1px solid #365058;border-radius:5px;colo
 main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-column:1/-1;--tone:#ecc779}
 @media(max-width:720px){main.scenery{grid-template-columns:1fr}.landscape canvas{aspect-ratio:1.6;object-fit:cover}.scenery small{font-size:12px}}
 </style>
-<header><h1>九州·争鸣 · 美术与特效</h1><small>6 战场　3 资源　/　48 单位　40 建筑　3 守卫</small></header>
+<header><h1>九州·争鸣 · 美术与特效</h1><small>6 战场　3 资源　/　48 单位　44 建筑　3 守卫</small></header>
 <nav><button id="prev" aria-label="上一组">‹</button><select id="role" aria-label="选择兵种、建筑或战场"></select><button id="next" aria-label="下一组">›</button><div id="tabs"></div></nav>
 <section><button id="play">暂停</button><select id="rate" aria-label="速度"><option value=".25">¼ 倍速</option><option value=".5">½ 倍速</option><option value="1" selected>原速</option></select><input type="range" aria-label="动画进度" id="time" min="0" max="2649" value="0"><button id="hit">定格出手</button></section>
 <main></main>
@@ -57,7 +57,7 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
           skill('补阙','mend',26,3,55),skill('重筑山河','mend',48,6,160)),
         melee:u('玄盾校尉','并盾成墙','wall','与另一名校尉相距 2.4 格以内时，自身减伤 20%。',[70,0,0],[10,155,14,1.4,1.12,2.35,1,0,0.29],
           skill('抱盾','guard',21,0,.5,4),skill('八门金锁','aegis',37,3.4,.36,5)),
-        ranged:u('神机连弩手','双矢齐发','volley','两道弩光合计一次伤害，可对空。依托盾阵集中火力。',[65,25,0],[10,97,15,6.8,1.49,2.02,1,1,0.26],
+        ranged:u('神机连弩手','双矢齐发','volley','两道弩光合计一次伤害，可对空。依托盾阵集中火力。',[65,25,0],[10,97,15,6.8,1.49,2.16,1,1,0.26],
           skill('点星','shot',17,7.6,26),skill('千机齐鸣','chain',32,8.1,52)),
         heavy:u('破城机','抛石破垒','siege','对建筑增伤 80%，对落点周围 2.1 格内其他可见地面敌兵造成 32% 溅射。普攻无法对空。',[145,70,22],[22,225,38,8.85,3.2,1.1,3,0,0.46],
           skill('叩关','shatter',25,9.45,102),skill('陨铁天降','blast',39,10,70,0,2.65)),
@@ -71,11 +71,11 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
           skill('星陨','blast',25,6.95,36,0,2.25),skill('改天换斗','fury',41,4.4,.44,6)),
         base:b('九鼎皇城','鼎镇九州','训练墨工，提供 12 人口，连弩守城。失守即败。',[0,0,0],0,3450,[],['worker'],12,['volley',24,6.7,1.1]),
         house:b('井田庄','屯田聚粮','开田安民，增加 8 人口。',[40,60,0],10,530,[],[],8),
-        barracks:b('玄甲营','军阵教场','训练盾兵和连弩手。建成杏林苑后可招募白马义从。',[125,90,0],18,1150,[],['melee','ranged','vanguard']),
-        temple:b('杏林苑','医马济军','招募丹青医官，解锁白马义从与天工船坞。',[128,90,0],17,910,['barracks'],['mage']),
-        roost:b('天工船坞','机关营造','组装破城机与云楼舟，解锁钦天监。',[155,98,27],20,1180,['temple'],['heavy','flyer']),
+        barracks:b('玄甲营','军阵教场','训练盾兵和连弩手。建成杏林苑后可招募白马义从。',[132,95,0],18,1150,[],['melee','ranged','vanguard']),
+        temple:b('杏林苑','医马济军','招募丹青医官，解锁白马义从与天工船坞。',[150,104,0],17,910,['barracks'],['mage']),
+        roost:b('天工船坞','机关营造','组装破城机与云楼舟，解锁钦天监。',[180,114,31],20,1180,['temple'],['heavy','flyer']),
         tower:b('连弩关','守隘双弩','对空对地，射程 7.8 格。适合封锁桥头。',[100,90,0],14,860,['barracks'],[],0,['volley',27,7.8,1.15]),
-        relic:b('钦天监','推演星历','全境训练速度提高 18%，同类不叠加。可招募司天令。',[155,80,35],24,1100,['roost'],['sage'])
+        relic:b('钦天监','推演星历','全境训练速度提高 18%，同类不叠加。可招募司天令。',[186,96,42],24,1100,['roost'],['sage'])
       }
     },
     {
@@ -97,17 +97,17 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
           skill('妖风','fury',21,4.45,.34,5),skill('九尾惑心','drain',39,4.35,40)),
         flyer:u('毕方','掠火焚林','flame','独足火鸟越岭而过，命中敌军后持续灼烧 3 秒，每秒 3 点。',[138,46,36],[19,173,18,4.55,1.45,3.58,2,1,0.34],
           skill('焚羽','blast',23,5.1,23,0,1.45),skill('赤天流焰','chain',35,6.4,46)),
-        vanguard:u('毒沼巴蛇','蛇毒侵蚀','venom','贴地游走，以毒液腐蚀地面敌军 3 秒，每秒 5 点，重复命中刷新。',[90,26,13],[13,149,11,3.7,1.18,3.04,1,0,0.27],
+        vanguard:u('毒沼巴蛇','蛇毒侵蚀','venom','贴地游走，以毒液腐蚀地面敌军 3 秒，每秒 5 点，重复命中刷新。',[90,26,13],[13,149,11,3.7,1.18,3.31,1,0,0.27],
           skill('绞缠','snare',19,3.65,17,4),skill('吞象','execute',34,4.1,63)),
         sage:u('熔山猿','熔岩掷山','boulder','掷出熔岩巨岩，对建筑增伤 60%，对 2.15 格内其他可见敌方地面部队造成 30% 溅射。',[177,50,52],[25,345,38,6.3,2.26,1.39,3,0,0.45],
           skill('赤岩击','shatter',23,7.3,90),skill('焚天煮海','storm',39,4.85,67)),
         base:b('万兽窟','巨兽遗骨','孵育穿山甲，提供 12 人口。地震波可击落来敌。',[0,0,0],0,3180,[],['worker'],12,['quake',21,6.15,1.18]),
         house:b('菌苔巢','孢床繁生','菌床孵化迅速，每座增加 8 人口。',[35,52,0],8,455,[],[],8),
-        barracks:b('裂牙谷','争食猎场','唤来赤尾驳、棘背豪彘。通往祭火与赤羽两条路线。',[110,82,0],14,1020,[],['melee','ranged']),
-        temple:b('祀火台','血祭先祖','引来九尾巫狐与撼地夔牛，解锁夔鼓阵。',[137,90,8],19,935,['barracks'],['mage','heavy']),
-        roost:b('赤羽崖','岩栖两脉','从峭壁唤来毕方，从岩隙引出毒沼巴蛇。可以先于祀火台建造。',[151,95,24],19,920,['barracks'],['flyer','vanguard']),
+        barracks:b('裂牙谷','争食猎场','唤来赤尾驳、棘背豪彘。通往祭火与赤羽两条路线。',[116,86,0],14,1020,[],['melee','ranged']),
+        temple:b('祀火台','血祭先祖','引来九尾巫狐与撼地夔牛，解锁夔鼓阵。',[151,99,9],19,935,['barracks'],['mage','heavy']),
+        roost:b('赤羽崖','岩栖两脉','从峭壁唤来毕方，从岩隙引出毒沼巴蛇。可以先于祀火台建造。',[166,105,26],19,920,['barracks'],['flyer','vanguard']),
         tower:b('棘骨林','逆刺猎场','主棘射程 7.1 格。侧棘分击目标 2.2 格内至多两个可见敌人。',[107,86,0],13,735,['barracks'],[],0,['spine',20,7.1,1.18]),
-        relic:b('夔鼓阵','兽王战鼓','6 格内友军攻速提高 20%，同类不叠加。可唤醒熔山猿。',[150,86,31],21,1030,['temple'],['sage'])
+        relic:b('夔鼓阵','兽王战鼓','6 格内友军攻速提高 20%，同类不叠加。可唤醒熔山猿。',[171,98,35],21,1030,['temple'],['sage'])
       }
     },
 
@@ -127,7 +127,7 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
         heavy:u('负岳玄龟','山岳甲胄','shell','背负仙山，常驻 25% 减伤。缓慢推进，为脆弱的同伴挡住冲锋。',[135,42,18],[18,284,22,1.7,1.56,1.83,2,0,0.44],
           skill('不动如山','aegis',23,3.35,.23,4),skill('地脉回响','storm',34,3.8,61)),
         mage:u('雷音鹿','鹿角连雷','lightning','角间雷光跃向目标周围 2.95 格内的两名敌人，分别造成 35% 伤害。',[110,35,27],[16,112,16,4.95,1.64,2.32,2,1,0.34],
-          skill('春雷','chain',22,5.6,26),skill('惊蛰','snare',38,4.8,38,4)),
+          skill('春雷','chain',22,6.05,26),skill('惊蛰','snare',38,4.8,38,4)),
         flyer:u('云海鲸','云潮漫卷','tide','云潮对目标周围 2.3 格内其他可见敌方部队造成 35% 溅射。',[170,58,45],[23,253,25,5.35,1.98,2.08,3,1,0.45],
           skill('鲸歌','heal',24,4.2,23),skill('天海倒悬','blast',41,5.8,61,0,2.4)),
         vanguard:u('镜花灵','镜中迟影','prism','镜光牵制空地单位，使其移速下降 30%，持续 2 秒。普攻主击对机械和建筑增伤 35%。',[90,28,20],[12,98,14,5.85,1.29,2.68,1,1,0.25],
@@ -136,11 +136,11 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
           skill('剑雨','blast',24,7.75,31,0,1.65),skill('万剑归一','shatter',35,8.05,145),['roost']),
         base:b('悬圃仙山','昆仑行宫','孕育莲灯灵，提供 12 人口。月芒在敌群间折返。',[0,0,0],0,3040,[],['worker'],12,['moon',22,6.8,1.22]),
         house:b('露华莲池','凝露成灵','莲池为仙灵提供 8 人口，灵蕴取代部分木材。',[36,37,7],11,460,[],[],8),
-        barracks:b('洗剑岩','剑池映月','引渡御剑客、月轮天女。可分路建造鸣雷古树或周天仪。',[126,80,8],17,1060,[],['melee','ranged']),
-        temple:b('鸣雷古树','鹿鸣通灵','召来雷音鹿、镜花灵，解锁星海天门。',[136,90,14],18,945,['barracks'],['mage','vanguard']),
-        roost:b('星海天门','银河渡口','引渡云海鲸，使周天仪能够凝聚太虚剑阵。',[135,83,35],21,1050,['temple'],['flyer']),
+        barracks:b('洗剑岩','剑池映月','引渡御剑客、月轮天女。可分路建造鸣雷古树或周天仪。',[130,84,10],17,1060,[],['melee','ranged']),
+        temple:b('鸣雷古树','鹿鸣通灵','召来雷音鹿、镜花灵，解锁星海天门。',[144,96,20],18,945,['barracks'],['mage','vanguard']),
+        roost:b('星海天门','银河渡口','引渡云海鲸，使周天仪能够凝聚太虚剑阵。',[144,89,42],21,1050,['temple'],['flyer']),
         tower:b('照月镜','寒光定身','镜光照射 7.55 格内的空地目标，使其移速降低 30%。',[107,74,10],15,675,['barracks'],[],0,['prism',20,7.55,1.1]),
-        relic:b('周天仪','灵气回环','6 格内友军每秒恢复 4 点生命。凝聚负岳玄龟与太虚剑阵。',[148,100,18],21,1070,['barracks'],['heavy','sage'])
+        relic:b('周天仪','灵气回环','6 格内友军每秒恢复 4 点生命。凝聚负岳玄龟与太虚剑阵。',[160,110,26],21,1070,['barracks'],['heavy','sage'])
       }
     },
     {
@@ -168,11 +168,11 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
           skill('点卯','execute',21,8.35,42),skill('生死簿','execute',38,8.8,90)),
         base:b('鬼门关','阴阳分界','扎制纸扎小厮，提供 12 人口。幽火汲取来敌生命。',[0,0,0],0,3110,[],['worker'],12,['lantern',21,6.65,1.18]),
         house:b('纸人坊','折纸为兵','一夜扎就满街纸人，每座增加 8 人口。',[35,48,0],9,405,[],[],8),
-        barracks:b('阴兵冢','开冢点兵','引出锁魂差、挑灯女、饿鬼群。无需其他建筑即可围猎。',[110,76,0],16,990,[],['melee','ranged','vanguard']),
-        temple:b('奈何桥','孟婆熬汤','迎接忘川婆，连通轮回井。',[116,89,6],17,845,['barracks'],['mage']),
-        roost:b('招魂幡','借风引魂','放飞百目纸鸢，跳过奈何桥即可抢先对空。',[133,94,23],18,875,['barracks'],['flyer']),
+        barracks:b('阴兵冢','开冢点兵','引出锁魂差、挑灯女、饿鬼群。无需其他建筑即可围猎。',[116,80,0],16,990,[],['melee','ranged','vanguard']),
+        temple:b('奈何桥','孟婆熬汤','迎接忘川婆，连通轮回井。',[128,98,7],17,845,['barracks'],['mage']),
+        roost:b('招魂幡','借风引魂','放飞百目纸鸢，跳过奈何桥即可抢先对空。',[146,103,25],18,875,['barracks'],['flyer']),
         tower:b('孽镜台','镜中锁链','锁链牵制 7.45 格内的空地敌军，使其减速 30%。',[94,79,0],14,683,['barracks'],[],0,['chain',22,7.45,1.22]),
-        relic:b('轮回井','魂归故里','每有己方单位阵亡，额外获得 6 魂火。迎来黄泉轿与判官。',[139,91,26],19,978,['temple'],['heavy','sage'])
+        relic:b('轮回井','魂归故里','每有己方单位阵亡，额外获得 6 魂火。迎来黄泉轿与判官。',[158,104,30],19,978,['temple'],['heavy','sage'])
       }
     }
   ];
@@ -191,7 +191,7 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
     for(const type of air)defs[type].air=true;
   }
   school(0,'forge','铁壁','双盾护弩，接陌刀卫挡突进。受伤后先抱盾再甘霖，趁反击窗口推机关人。遇空袭补风筝斥候。',
-    b('神枢工坊','列阵攻城','训练陌刀卫和镇岳机关人，研习铁壁。',[128,77,14],16,1070,['temple']),[
+    b('神枢工坊','列阵攻城','训练陌刀卫和镇岳机关人，研习铁壁。',[154,92,17],16,1070,['temple']),[
       study('明光甲','地面近战兵受到的所有伤害降低 15%。',[96,45,20],14),
       study('连营拔寨','距其他地面近战兵 2.8 格内的作战单位减伤 12%。地面部队普攻主击对建筑增伤 35%。',[165,72,42],21)
     ],
@@ -200,7 +200,7 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
     u('镇岳机关人','铁臂撼城','h_titan','对建筑增伤 90%，对落点 2.1 格内其他可见地面部队造成 40% 溅射。承锋　未满四级时，5 格内有普通地面远程战兵，每承受敌军战兵或建筑 120 点实际伤害，获 40 经验，最多两次。',[205,76,40],[23,442,36,1.82,1.87,1.38,4,0,0.49],
       skill('凿山','shatter',19,3.2,120),skill('千钧坠','storm',32,4.3,68)));
   school(0,'shrine','天巡','弩手护矿，云楼舟侧击。先用破云点名，再让空军集火。遇密集对空，留斥候改推地面。',
-    b('御风台','乘风远探','训练风筝斥候和应龙飞舰，研习天巡。',[125,74,18],16,890,['roost']),[
+    b('御风台','乘风远探','训练风筝斥候和应龙飞舰，研习天巡。',[150,89,22],16,890,['roost']),[
       study('鹰目','远程兵与空军视野增加 2 格。作战单位普攻主击对空增伤 28%。',[90,46,22],13),
       study('云中城','空军攻速提高 25%，普攻主击对建筑增伤 45%。',[155,71,45],20)
     ],
@@ -209,7 +209,7 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
     u('应龙飞舰','龙口倾火','h_avatar','普攻只能对地。对建筑增伤 55%，对落点 2.5 格内其他地面部队造成 55% 溅射。',[215,80,52],[24,310,39,7.2,2.5,1.52,4,0,0.49],
       skill('落火','blast',20,8.1,40,0,2.35),skill('龙息焚城','shatter',35,8.35,175)),['seeker','avatar']);
   school(1,'forge','血猎','豪彘打散血线，赤尾驳扑击。啮足追残兵赢护体，天狗压制治疗。敌人抱团可转蛮荒。',
-    b('月嚎穴','月下群猎','唤来双首猎狼和吞日天狗，研习血猎。',[115,70,19],15,920,['temple']),[
+    b('月嚎穴','月下群猎','唤来双首猎狼和吞日天狗，研习血猎。',[131,80,22],15,920,['temple']),[
       study('嗅血','作战单位普攻主击对生命不足一半的敌军单位增伤 24%。',[85,43,21],13),
       study('群猎宴','作战单位击杀敌军单位时，自身及周围 4 格内的作战单位各回复 23 点生命。',[150,60,47],20)
     ],
@@ -218,7 +218,7 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
     u('吞日天狗','啖灵灭术','b_titan','普攻伤到敌方部队时禁法 2 秒。同一目标每 3 秒至多触发一次。对术士、精锐法师和英雄增伤 45%。',[196,48,49],[22,432,42,1.95,1.42,2.88,4,0,0.46],
       skill('吞日','drain',22,3.6,32),skill('天狗啸','fury',33,4.7,.49,6)));
   school(1,'shrine','蛮荒','巴蛇封路，鸣砂蝎穿心留人，相柳接蛇瘴。敌军分散就转猎狼，追击中毒的残兵。',
-    b('祖骨山','骨海生瘴','唤来鸣砂蝎和九首相柳，研习蛮荒。',[128,68,20],16,1020,['roost']),[
+    b('祖骨山','骨海生瘴','唤来鸣砂蝎和九首相柳，研习蛮荒。',[146,78,23],16,1020,['roost']),[
       study('蚀骨','作战单位普攻主击对已中毒、灼烧或减速的敌人增伤 23%。',[94,39,24],14),
       study('瘴潮','巴蛇、巫狐、毕方和相柳普攻部队时，毒火传给目标 2.5 格内至多两名额外敌军，持续 3 秒。毕方和相柳只传给可见敌军。',[162,65,44],21)
     ],
@@ -227,7 +227,7 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
     u('九首相柳','九吻流毒','b_avatar','向目标 3.1 格内另两敌各追加 30% 伤害。所有命中部队中毒 3 秒，每秒损失 5 点生命。',[206,60,50],[23,350,31,5.85,1.88,1.62,4,1,0.48],
       skill('蛇瘴','blast',22,6.4,35,0,2.15),skill('洪荒毒雨','snare',37,6.1,47,5)));
   school(2,'forge','剑宗','玄龟接敌，镜花灵减速，剑魄接流星斩穿护。剑灵寄剑给普通兵，退回法相身边重整。',
-    b('铸剑天池','剑心初铸','凝聚剑魄和金身法相，研习剑宗。',[120,70,18],16,993,['temple']),[
+    b('铸剑天池','剑心初铸','凝聚剑魄和金身法相，研习剑宗。',[130,77,24],16,993,['temple']),[
       study('护心剑气','地面近战兵连续 4 秒未受伤后，下一次受击减伤 65%。',[88,43,24],13),
       study('剑意长生','地面近战兵每次普攻命中使自身战技冷却减少 2 秒、英雄技冷却减少 1 秒。',[161,60,48],20)
     ],
@@ -236,7 +236,7 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
     u('金身法相','莲台护众','s_titan','普攻使自己和 2.8 格内一名友军减伤 25%，持续 2 秒。跳过更强护体，普通战兵优先，同类先保低血比。四级前，护住普通战兵受敌方战兵或建筑攻击后存活，每次护体得 45 经验，最多三次。',[208,58,51],[23,441,32,1.95,1.52,1.86,4,0,0.47],
       skill('慈航','heal',21,4.25,26),skill('不坏金身','aegis',37,5.15,.46,5)));
   school(2,'shrine','星宗','月轮和雷鹿交替弹射。受伤后用安魂曲护阵回转战技，再由鲲鹏压阵。对机械补剑魄。',
-    b('观星阙','星河织梦','引渡织梦蝶和烛夜鲲鹏，研习星宗。',[115,70,22],16,879,['roost']),[
+    b('观星阙','星河织梦','引渡织梦蝶和烛夜鲲鹏，研习星宗。',[125,77,28],16,879,['roost']),[
       study('斗转','远程兵与空军战技冷却缩短 22%。',[88,41,27],14),
       study('群星共振','作战单位普攻产生的弹射、分击和溅射伤害提高 65%。',[157,64,52],22)
     ],
@@ -245,7 +245,7 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
     u('烛夜鲲鹏','星雷横空','s_avatar','雷光从目标跃向其 3.75 格内至多三敌，各造成 42% 伤害。',[212,61,58],[25,292,32,6.1,1.86,2.28,4,1,0.46],
       skill('星火','chain',22,6.85,39),skill('烛照九天','blast',37,7.55,69,0,2.15)),['seeker','avatar']);
   school(3,'forge','冥契','锁魂差留人，饿鬼群卡路。傀儡伶在前排身后接牵魂，巨傀断后。敌方不接战就转灯渡。',
-    b('白骨戏台','白骨登台','扎制傀儡伶和无面巨傀，研习冥契。',[114,72,17],15,935,['temple']),[
+    b('白骨戏台','白骨登台','扎制傀儡伶和无面巨傀，研习冥契。',[130,82,19],15,935,['temple']),[
       study('丧钟','作战单位阵亡时，对 2.4 格内最近的至多 4 名敌方部队各造成 17 点伤害。',[90,40,23],13),
       study('薪尽火传','作战单位阵亡时，4 格内最近的至多 4 名友方战兵获得 5 秒攻速加成。地面近战提高 38%，其余提高 18%，同类不叠加。',[151,66,45],19)
     ],
@@ -254,12 +254,12 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
     u('无面巨傀','碎骨谢幕','g_titan','阵亡时骨片飞散，对 3 格内所有敌军单位造成 81 点伤害，能与丧钟叠加。',[181,48,39],[21,410,36,1.85,1.56,1.72,4,0,0.49],
       skill('开锣','storm',21,3.35,36),skill('末场','shatter',33,4.05,155)));
   school(3,'shrine','灯渡','挑灯女消耗，忘川婆掩护撤退。摆渡人救下残兵，夜游神用拘魄连斩。遇爆发补冥契前排。',
-    b('引魂渡','灯引夜航','迎来冥河摆渡人和夜游神，研习灯渡。',[116,67,21],16,850,['roost']),[
+    b('引魂渡','灯引夜航','迎来冥河摆渡人和夜游神，研习灯渡。',[132,76,24],16,850,['roost']),[
       study('饮魂','作战单位普攻部队时回复主击实际伤害的 14%，可与兵种自身吸取叠加。对建筑无效。',[91,41,23],14),
       study('催命灯','作战单位普攻主击对不足四成生命的敌军单位增伤 42%，对建筑无效。',[159,69,43],20)
     ],
     u('冥河摆渡人','借命渡人','g_seeker','将对部队主击实际伤害的 70% 转为治疗，给予 4 格内生命比例最低的受伤友军单位，可选自身。对建筑无效。',[116,29,22],[15,139,18,4.45,1.46,2.47,2,1,0.35],
-      skill('渡魂','heal',20,4.55,17),skill('忘川夜渡','aegis',34,5.2,.32,4)),
+      skill('渡魂','heal',20,4.95,17),skill('忘川夜渡','aegis',34,5.2,.32,4)),
     u('夜游神','夜巡勾魂','g_avatar','攻击生命不足一半的敌军单位增伤 60%。击杀单位后立即重置战技冷却。',[195,64,52],[23,256,30,5.6,1.47,3.52,4,1,0.42],
       skill('拘魄','execute',19,6.35,39),skill('鬼市巡更','chain',34,6.9,59)),['avatar']);
   // Follow-ups are part of the skill, so manual orders, autocast and bots
@@ -289,12 +289,25 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
     boulder:[2.15,.3],tide:[2.3,.35],h_titan:[2.1,.4],h_avatar:[2.5,.55],procession:[1.6,.28]};
   const volleys={rain:[2.55,.35,2],spine:[2.45,.28,2],moon:[2.7,.45,1],
     lightning:[2.95,.35,2],swords:[2.85,.25,3],b_avatar:[3.1,.3,2],s_avatar:[3.75,.42,3]};
+  // One construction hotkey for four different ways of exploiting a foothold.
+  const stations=[
+    ['连营旗台','前后交射','两名地兵在 2 秒内普攻同一敌战兵，三者有一人在圈内即可。近远配合给近战 25% 护体 3 秒。夹角至少 60° 时远射者下次普攻提前 0.65 秒，双远射只加速后出手者。每台间隔 6 秒。',[76,65,12],610],
+    ['逐猎鼓','越阵追猎','地面战兵入圈加速 35% 持续 4 秒，期间首次普攻命中敌方战兵使其减速 30% 持续 1.5 秒。每人间隔 16 秒，离圈再入才可重触发。',[68,55,14],510],
+    ['双星枢','异地接力','战兵在圈内施放 Q，优先使另一座枢旁不同兵种的普通战兵 Q 剩余最长者缩短 4 秒，无人可接则就近传递。每枢间隔 8 秒。',[72,60,15],535],
+    ['归魂灯冢','收魂换防','普通战兵被敌军击杀留魂 18 秒，最多存 2 魂。4 格内血量低于七成的普通战兵消耗 1 魂，回复 36 生命并提前 0.6 秒普攻，优先高等级。每冢间隔 4 秒。',[68,64,12],580]
+  ];
   const depots=['驿仓','藏粮洞','纳宝台','寄魂栈'];
   for(const [i,race] of races.entries()){
     const defs=race.defs;
+    const [name,style,rule,cost,hp]=stations[i];
+    defs.station={...b(name,style,'7 格内生效。'+rule+'同时最多两座。脱战后按 R 拔营，返还一半造价。',cost,12,hp,['barracks']),tier:2,limit:2,radius:7};
     defs.depot=b(depots[i],'分矿前哨','提供 9 格视野。工人自动向就近可达的前哨或主城交付金矿、灵木和地脉。',[80,60,0],14,760,['barracks']);
     for(const [type,d] of Object.entries(defs)){
       if(!d.building){
+        // Routine protection, repairs and healing use the skill's own
+        // threat / injury checks. Leave initiations and ultimates to the player.
+        d.skill.autoDefault=['guard','heal','mend'].includes(d.skill.kind)||
+          (d.skill.kind==='execute'&&['melee','vanguard'].includes(type));
         d.air=!!d.air||type==='flyer';
         d.reachClass=d.range<=2?'近战':d.range<6?'中程':d.range<8?'远程':'超远程';
         d.bodyClass=d.bodyRadius<=.3?'小型':d.bodyRadius<.42?'中型':'大型';
@@ -309,8 +322,8 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
   }
   // A capital project occupies its production line. Population is independent.
   const upgrades=[
-    {name:'二级主城',cost:[210,105,30],time:28,desc:'开放两座流派建筑、初阶研究和特殊建筑。英雄名额增至 2。'},
-    {name:'三级主城',cost:[285,230,60],time:44,desc:'开放两路高阶兵、精锐法师和二阶专精。英雄名额增至 3。'}
+    {name:'二级主城',cost:[240,120,35],time:28,desc:'开放流派、初阶、特殊建筑及工人 W 战术建筑。英雄名额增至 2。'},
+    {name:'三级主城',cost:[345,280,75],time:44,desc:'开放两路高阶兵、精锐法师和二阶专精。英雄名额增至 3。'}
   ];
   // One shared description of the geometry for simulation, HUD and codex.
   const reach={
@@ -1073,7 +1086,9 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
     valid(n){return Number.isInteger(n)&&n>=this.min&&n<=this.max},
     normalize(n){return Number.isFinite(n)?Math.max(this.min,Math.min(this.max,Math.round(n))):this.defaultLimit}
   });
-  globalThis.DATA={races,upgrades,population,orderRange};
+  const harvestTicks=72;
+  const unitHealth=(d,level,hero=false)=>Math.round(d.hp*(1+.2*(level-1+Number(hero))));
+  globalThis.DATA={races,upgrades,population,orderRange,harvestTicks,unitHealth};
 })();
 
 
@@ -1111,7 +1126,7 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
 
   // All strokes and deposits are rotated by half a turn, including odd
   // brush footprints, so the two players have identical terrain costs.
-  function field(name,w,hx,hy){
+  function field(name,w,hx,hy,split=false){
     const n=w-1,tiles=Array(w*w).fill(GRASS),nodes=[];
     const spawns=[{x:hx,y:hy},{x:n-hx,y:n-hy}];
     const map={name,w,h:w,tiles,spawns,nodes};
@@ -1172,16 +1187,28 @@ main.scenery{grid-template-columns:repeat(3,minmax(0,1fr))}.landscape{grid-colum
       for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
         if(i*i+j*j<=19&&tiles[x+i+(y+j)*w]!==WATER)put(x+i,y+j,GRASS);
       }
-      if(metal)deposit(x-2,y-1,0,metal);
-      if(timber)deposit(x-2,y+2,1,timber);
-      if(essence)deposit(x+1,y-2,2,essence);
+      // Split along the edge, leaving the centre open. Round one pile
+      // to full loads so only the last pile can lose a fractional bonus.
+      function seam(kind,total,dx,dy,sx,sy){
+        if(!total)return;
+        const load=kind===2?6:14;
+        const extra=split?Math.floor(total/(2*load))*load:0;
+        deposit(x+dx,y+dy,kind,total-extra);
+        if(extra)deposit(x+sx,y+sy,kind,extra);
+      }
+      seam(0,metal,-2,-1,0,-2);
+      seam(1,timber,-2,2,1,2);
+      seam(2,essence,1,-2,2,0);
     }
     function finish(){
       // Preserve build space for the capital, its initial camp, and both
       // late-game schools. The east and north approaches stay unobstructed.
       fill(hx,hy,8.95,8.95,GRASS);
       fill(hx,hy,2.25,2.25,ROAD);
-      for(const [dx,dy,k,amount] of [[-3,3,0,1700],[-5,4,0,1400],[0,5,1,1400],[-2,6,1,1100],[4,4,2,700]])
+      const home=split?
+        [[-3,3,0,1100],[-5,4,0,1050],[-6,2,0,950],[0,5,1,900],[-2,6,1,850],[1,7,1,750],[4,4,2,352],[6,3,2,348]]:
+        [[-3,3,0,1700],[-5,4,0,1400],[0,5,1,1400],[-2,6,1,1100],[4,4,2,700]];
+      for(const [dx,dy,k,amount] of home)
         deposit(hx+dx,hy+dy,k,amount);
       camp(hx,hy-16,1800,1400,0);
       camp(hx+16,hy,1500,0,700);
@@ -1304,7 +1331,8 @@ const WATER=1, GRASS=0, ROAD=5;
 const herbs=[
   {name:'驿道',tip:'地面部队移速 +25%',color:'#53f5df',sign:'速'},
   {name:'泥沼',tip:'地面部队移速 −25%',color:'#d39354',sign:'缓'},
-  {name:'望台',tip:'地面部队视野 +3 格',color:'#bda0ff',sign:'望'}
+  {name:'望台',tip:'地面部队视野 +3 格',color:'#bda0ff',sign:'望'},
+  {name:'营坪',tip:'战术建筑与分矿前哨施工速度 +50%，完工后视野 +2 格',color:'#ffd477',sign:'营'}
 ];
 const veins=[
   {name:'琥珀金矿',tip:'每 14 金伴生 5 木',kind:1,amount:5},
@@ -1314,28 +1342,28 @@ const veins=[
 // Coordinates use the same axes as the tile grid. Spring, independent
 // hunting ground, boss and optional star are separate from the ore guards.
 const guides=[
-  {name:'长风渡',w:80,season:3,theme:'三桥宽渡',intro:'中桥容得下两排并进。北线驿道快，南北两条浅滩退潮时能从桥头背后切入。',
+  {name:'长风渡',w:80,season:3,theme:'三桥宽渡',intro:'中桥可两排并进，岸边营坪可接防。退潮后穿过浅滩，截击守桥部队的侧后。',
    names:['长风坛','白芦泉','碧汀泉'],plan:[24,15,20,27,39,34],event:'tide',
    sites:[[39,39,'连营桥','中桥宽 12 格。让盾兵先过桥，弩手在两岸轮换。'],[12,51,'柳湾','主城上方的小犀适合起手练级，清场后放前哨。'],[28,67,'落梅坡','另一处近矿有地脉，先带上远程兵。'],[15,14,'白芦滩','琥珀金矿能补木，渡口外侧可走驿道。'],[28,40,'望江台','在西岸看清桥上的布阵再选择进攻方向。']]},
-  {name:'赤霞岭',w:80,season:1,theme:'双谷夹击',intro:'外谷适合骑兵穿插。中门内留有横向转线空间，山门开放后可直接截断谷道。',
+  {name:'赤霞岭',w:80,season:1,theme:'双谷夹击',intro:'内谷泥沼拖慢冲锋。外谷营坪靠近富矿，站上山门外的望台可看见换线的援军。',
    names:['赤霞坛','丹桂泉','红叶泉'],plan:[25,13,15,26,36,36],event:'gate',
    sites:[[39,39,'红霞坪','中门两侧可展开长阵，泥沼会拖慢正面突击。'],[16,16,'枫谷','侧谷富木能同时提供地脉。'],[33,50,'照山台','台上可提前发现绕向主城的队伍。'],[12,51,'山脚营','先打幼犀，金木就在附近。'],[28,67,'赤土坡','地脉分矿可与外谷互相支援。']]},
-  {name:'莲华洲',w:96,season:2,theme:'环湖夺星',intro:'湖心陆桥通向四面，沿湖岸绕行能避开中央交战。星陨在对角的两座莲岛轮换。',
+  {name:'莲华洲',w:96,season:2,theme:'环湖夺星',intro:'岛心营坪支援四座陆桥。沿外环驿道绕到侧泉，留一队赶往星陨的莲岛。',
    names:['莲华坛','青莲泉','白莲泉'],plan:[47,21,32,16,51,51,19,12],event:'meteor',
    sites:[[47,47,'莲心洲','四桥相交，远射部队要防侧后。'],[13,13,'青莲岛','夺星后就近开采伴生金矿。'],[47,68,'南瓣堤','从南边绕入湖心，或在堤外截击增援。'],[18,46,'西岸滩','湖岸望台可以为桥上的破城机提供视野。'],[12,67,'垂柳湾','从近矿起手，再沿湖向外扩张。']]},
-  {name:'卧龙原',w:96,season:0,theme:'草原机动',intro:'两条驿道绕开中央泥沼，短路未必更快。占住外侧望台，观察骑兵和矿车动向。',
+  {name:'卧龙原',w:96,season:0,theme:'草原机动',intro:'中路营坪夹着泥沼。走驿道抢侧泉，或从外围望台观察对方的第二支部队。',
    names:['卧龙坛','听松泉','落英泉'],plan:[30,18,22,27,44,44],event:'pulse',
    sites:[[47,47,'点将原','中央有足够空间拉开远程火力。'],[29,58,'奔马道','快速集结后可向两个方向出击。'],[37,48,'伏龙泽','减速地带适合远程边打边撤。'],[13,16,'西北仓','深处古木出产额外地脉。'],[28,83,'龙尾营','先清此处可提早攒出三级主城费用。']]},
-  {name:'双龙汊',w:112,season:3,theme:'双河争滩',intro:'两道江汊夹着狭长沙洲。先夺一座桥头建立前哨，等退潮再从两翼换岸。',
+  {name:'双龙汊',w:112,season:3,theme:'双河争滩',intro:'先在沙洲营坪站住脚，再沿洲上驿道转向。退潮后提防守河兵背后的渡口。',
    names:['双龙坛','云汊泉','烟浦泉'],plan:[28,20,19,34,55,50],event:'tide',
    sites:[[55,55,'沙洲腹地','守住中央可以阻截过河的援军。'],[39,55,'西江桥','双河之间不能直达敌方腹地，留意背后。'],[55,21,'上游矿场','窄洲上的伴生资源值得专门护送。'],[28,61,'江湾营','从这里能同时照看渡口和金矿。'],[13,16,'断帆滩','经北桥迂回远矿，避开中线消耗。']]},
-  {name:'玄铁关',w:112,season:4,theme:'层关矿道',intro:'外关和内关之间横贯矿脉。中路重兵吸引火力，两侧门开时分兵偷袭后方。',
+  {name:'玄铁关',w:112,season:4,theme:'层关矿道',intro:'内关营坪可接应前排。守住外谷望台，山门一开就能察觉侧翼的援军。',
    names:['玄铁坛','鸣铁泉','熔金泉'],plan:[30,15,16,32,52,52],event:'gate',
    sites:[[55,55,'百炼坪','中路适合布置器械，两翼都有山口。'],[16,15,'远山坞','开采鎏金地脉能省下运金人手。'],[30,64,'南麓营','守住前哨可在换线时就近交货。'],[22,44,'铁壁台','高处向北侦察，掩护小队穿过外关。'],[43,82,'藏锋岭','外关富矿适合做第二道防线。']]},
-  {name:'天镜群岛',w:128,season:5,theme:'六桥穿海',intro:'六道宽桥进出内海，外圈港口之间也有陆路。空军可以横渡海峡突袭运输线。',
+  {name:'天镜群岛',w:128,season:5,theme:'六桥穿海',intro:'内岛营坪靠近富矿，外港营坪守星路。沿斜桥驿道换防，留心跨海突袭。',
    names:['天镜坛','天枢泉','摇光泉'],plan:[63,23,41,17,67,67,21,14],event:'meteor',
    sites:[[63,63,'天镜心','从岛心转线，注意来自斜桥的包抄。'],[14,14,'星港','从岸边登陆，争夺轮换星陨。'],[27,63,'西栈桥','桥头有望台，可提前发现敌方增援。'],[56,69,'望月滩','内岛高产矿靠近南部通道。'],[22,84,'潮生港','外围前哨可保护沿海增援。']]},
-  {name:'万松泽',w:128,season:0,theme:'林海伏击',intro:'林带把战场分成开阔盆地和两条外环。驿道适合机动队，绕过湿地截击分矿。',
+  {name:'万松泽',w:128,season:0,theme:'林海伏击',intro:'中路营坪连着林间湿地。外环营坪掩护侧泉，在林口望台侦察绕行的队伍。',
    names:['万松坛','鸣鹤泉','听涛泉'],plan:[39,22,21,36,60,60],event:'pulse',
    sites:[[63,63,'会师坪','中央视野开阔，分出一队看守侧路。'],[18,18,'古木谷','边角有伴生古木，离主战场很远。'],[37,82,'鹤鸣道','驿道直达后方，适合来回救援。'],[48,64,'黑水洼','经过泥沼的重兵容易被远射追击。'],[28,115,'新松岗','开局从南路近矿训练第一批老兵。']]}
 ];
@@ -1343,7 +1371,7 @@ for(const g of guides)g.sites=g.sites.map(([x,y,label,tip])=>({x,y,label,tip}));
 
 function build(g,k){
   const w=g.w,n=w-1,c=w/2,h=n-12;
-  const {map,put,fill,frame,grove,ridge,stroke,lane,bridge,camp,finish}=Frontiers.field(g.name,w,12,h);
+  const {map,put,fill,frame,grove,ridge,stroke,lane,bridge,camp,finish}=Frontiers.field(g.name,w,12,h,true);
   map.zones=[];
   const flip=p=>({...p,x:n-p.x,y:n-p.y});
   function zone(x,y,kind,r=4){
@@ -1473,9 +1501,25 @@ function build(g,k){
       mine(13,16,1);mine(22,45,2);mine(34,66,0);
     }
   }
+  // Each pair offers a choice between protecting a main approach and
+  // holding a different lane. Keep all camps off event tiles and mine guards.
+  const [line,wing,detour]=[
+    [[33,48],[30,17],[27,53,0]], // ferry approach and north crossing
+    [[41,50],[18,21],[25,35,2]], // inner pass or outer gold
+    [[39,41],[38,74],[26,30,0]], // island bridge and south spring
+    [[43,55],[27,24],[51,68,2]], // bypass the bog or escort a spring
+    [[49,57],[29,27],[54,73,0]], // middle shoal and upper ford
+    [[52,61],[27,21],[47,37,2]], // central gate and remote pass
+    [[54,62],[55,23],[32,84,0]], // island mine and star route
+    [[55,70],[32,26],[35,56,2]]  // forest basin and outside ring
+  ][k];
+  zone(...line,3,3);
+  zone(...wing,3,3);
+  zone(...detour);
   for(const {x,y,rich} of ores){
+    const start=map.nodes.length;
     camp(x,y,2350,1650,850);
-    for(const o of map.nodes.slice(-6))if(o.kind===rich)o.rich=true;
+    for(const o of map.nodes.slice(start))if(o.kind===rich)o.rich=true;
   }
   finish();
   // The centre and side objectives are on permanent land. Leave enough
@@ -3080,7 +3124,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
   const bounds={base:[105,150,40],house:[54,82,20],barracks:[82,103,32],temple:[76,124,29],
     roost:[76,124,29],relic:[78,142,29],tower:[55,127,20],worker:[22,46,5],melee:[29,58,7],
     ranged:[29,58,7],mage:[29,58,7],heavy:[39,68,8],vanguard:[39,68,8],sage:[41,75,8],
-    depot:[72,101,32],forge:[80,144,36],shrine:[84,138,36],warden:[40,76,12],titan:[56,109,12],
+    station:[50,108,23],depot:[72,101,32],forge:[80,144,36],shrine:[84,138,36],warden:[40,76,12],titan:[56,109,12],
     seeker:[40,76,12],avatar:[62,99,12],flyer:[54,97,-18],node:[41,74,15]};
   function extent(type,air=false,hero=false){
     if(hero&&Art.heroes)return Art.heroes.extent(type,air);
@@ -3089,13 +3133,121 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
     return bounds[type];
   }
   function register(id,artists){entries[id]=artists}
+  // All four landmarks share the one-cell stone plinth and a team ribbon.
+  // Keep the silhouette readable even at the small construction-button scale.
+  function station(e,rig,team,race){
+    const metal=['#d9a758','#cb834a','#75c9c1','#a58bc3'][race];
+    const dark=['#394453','#4d2e32','#225568','#453659'][race];
+    const bright=['#ffe49c','#ff9951','#99fff2','#edb3ff'][race];
+    rig.part(0,'bed',()=>{
+      path('M-39 -5L0 -23L39 -5V3L0 21L-39 3Z',dark,ink,2.6);
+      path('M-39 -5L0 -23L39 -5L0 13Z',fade(-32,-9,32,6,metal,dark),ink,2);
+      path('M-27 -4L0 -16L27 -4L0 8Z',dark,bright,1.4);
+      line(team.col,3,-33,1,0,16,33,1);
+      line(ink,1.8,0,13,0,20);
+    });
+    rig.wings(.16,()=>{
+      path('M15 0L21 -25L28 -24L32 0L22 5Z',dark,ink,2);
+      path('M18 -19L23 -31L31 -20L26 -15Z',metal,ink,2);
+      line(team.col,3,22,-13,24,-3);
+    });
+    if(race===0){
+      rig.part(.28,'raise',()=>{
+        path('M-21 -1L-17 -44H16L21 -1L0 7Z',fade(-17,-9,16,-12,'#943e2b','#622936'),ink,2);
+        mirror(()=>{
+          line(gold,3,12,1,11,-37);
+          line(ink,5,0,-7,29,-54);line(metal,2,0,-7,29,-54);
+          path('M25 -48L27 -60L36 -67L34 -54Z',light,ink,1.8);
+        });
+        path('M-34 -49Q-20 -43 0 -60Q22 -43 34 -49L22 -35L0 -31L-22 -35Z',dark,ink,2.4);
+        line(light,2,-29,-45,-20,-40,0,-37,20,-40,29,-45);
+        line(ink,6,-7,-41,-7,-97);line(gold,2.6,-7,-41,-7,-97);
+        path('M-12 -94L-7 -104L-2 -94L-7 -91Z',light);
+        path('M0 -29L10 -19L0 -9L-10 -19Z',team.mid,light,2);
+        line(light,2,0,-24,0,-14,-4,-18,4,-18);
+      });
+      rig.live(.63,'fold',()=>{
+        path('M-6 -91Q8 -98 18 -89L36 -86L24 -77L34 -65Q20 -65 14 -70Q5 -75 -6 -68Z',team.mid,ink,2);
+        line(light,2,-5,-89,9,-91,20,-85,30,-84);
+        path('M0 -83L7 -88L16 -81L8 -74Z',team.hi,light);
+        line(dark,2,2,-82,13,-81);
+      },{cx:-6,cy:-89,a:rig.wave*.085,sy:1+rig.wave*.06});
+    }else if(race===1){
+      rig.part(.26,'raise',()=>{
+        mirror(()=>{
+          path('M7 -9C27 -17 40 -36 38 -67Q49 -49 39 -24L29 -5Z',fade(35,-61,17,-10,'#fff6ce','#bc7343'),ink,2.6);
+          line(ink,7,15,1,8,-47);line('#b74729',3,15,1,8,-47);
+        });
+        oval(0,-44,29,31,'#a82c21',ink,3);
+        oval(0,-48,29,28,'#eac070',ink,2.4);
+        oval(0,-48,24,23,fade(-15,-66,9,-29,'#fff4bc','#da7739'),dark,2);
+        for(let i=0;i<12;i++)oval(26*Math.cos(i*.524),-48+25*Math.sin(i*.524),1.8,1.8,dark);
+        path('M-16 -61L-6 -56L0 -61L6 -56L16 -61L12 -46L0 -33L-12 -46Z','#a43522',dark,1.8);
+        mirror(()=>line(light,3,5,-47,10,-51));
+        path('M-10 -13L0 -18L10 -13L7 4L0 -1L-7 4Z',team.col,ink,1.7);
+      });
+      for(const f of [-1,1])rig.live(.66,'swing',()=>{
+        line(ink,6,27*f,-5,22*f,-42);line(gold,2.3,27*f,-5,22*f,-42);
+        oval(22*f,-42,6,6,team.mid,ink,2);
+        oval(21*f,-44,3,2,team.hi);
+      },{cx:27*f,cy:-5,a:f*.2+.34*rig.wave});
+    }else if(race===2){
+      rig.part(.29,'grow',()=>{
+        mirror(()=>{
+          path('M2 0Q43 -28 27 -66Q28 -42 7 -35L-1 -7Z',fade(-3,-24,31,-42,'#297080','#c5fff0'),ink,2.1);
+          line('#fffccb',2,7,-10,20,-26,26,-39);
+        });
+        oval(0,-14,16,6,dark,metal,2);
+        path('M0 -6L-10 -14L0 -37L10 -14Z',team.col,ink,2);
+        line(team.hi,2,0,-30,0,-11);
+      });
+      rig.live(.56,'lock',()=>{
+        glow(0,-58,33,'#66ffebaa');
+        oval(0,-58,23,26,null,'#7ef5ef',1.8);
+        path('M0 -91L5 -80L0 -73L-5 -80ZM0 -25L-5 -36L0 -43L5 -36Z',light,ink,1.8);
+        for(const side of [-1,1]){
+          oval(23*side,-58,6,6,side>0?'#fff8b8':team.col,ink,1.8);
+          glint(22*side,-59,4);
+        }
+      },{cy:-58,a:rig.t*.84});
+      rig.live(.75,'grow',()=>{
+        path('M0 -79L12 -58L0 -38L-12 -58Z',fade(-9,-76,6,-39,'#ffffdb','#42fbee','#4371e1'),ink,2);
+        line('#e7ffff',1.8,0,-77,-3,-58,0,-41);glint(-2,-62,6);
+      },{cy:-58,y:rig.wave*3});
+    }else{
+      rig.part(.29,'raise',()=>{
+        path('M-16 -4L-12 -60L0 -75L12 -60L16 -4L0 3Z',fade(-15,-15,18,-22,'#827093','#352740'),ink,2);
+        path('M-31 -56Q-16 -56 0 -86Q15 -56 31 -56L18 -44L0 -48L-18 -44Z',dark,ink,2.5);
+        line(metal,2,-27,-54,-16,-50,0,-54,16,-50,27,-54);
+        path('M0 -48L11 -37L7 -12L0 -7L-7 -12L-11 -37Z',team.dark,metal,1.8);
+        line(team.hi,2,-5,-32,5,-32,0,-36,0,-15,-5,-20,5,-20);
+        glint(0,-66,6,bright);
+      });
+      for(const f of [-1,1])rig.live(.58,'swing',()=>{
+        line(metal,2,f*24,-51,f*24,-37);
+        oval(f*24,-29,9,12,'#411937',ink,2.4);
+        oval(f*24,-30,7,10,fade(0,-38,0,-21,'#ffebaf','#ff7596','#b12554'),gold,1);
+        line(ink,3,f*30,-39,f*18,-39);line(ink,3,f*29,-20,f*19,-20);
+        line(gold,2,f*24,-19,f*24,-10);glow(f*24,-29,14,'#ff98686b');
+      },{cx:f*24,cy:-51,a:rig.wave*.18});
+      rig.live(.75,'grow',()=>{
+        glow(0,-82,22,'#ed86ffb9');
+        path('M0 -71Q-16 -76 -3 -91L-2 -86Q5 -90 4 -101Q18 -76 0 -71Z','#ffbcff',ink,1.6);
+        glint(0,-80,7,'#fffcd6');
+      },{cy:-71,sy:1+.13*rig.wave});
+    }
+  }
+
   function drawBuilding(e,t,team,race) {
     const [w,,d]=bounds[e.type];
     shade(w*.84,d*.8);
     const rig=new Art.architecture.Rig(e,t);
-    rig.live(.67,'grow',()=>Art.details.landmark(e,rig.t,team,rig),{cy:-38});
-    entries[race].building(e,rig.t,team,rig);
-    rig.live(.85,'fold',()=>Art.details.facade(e,rig.t,team));
+    if(e.type==='station')station(e,rig,team,race);
+    else {
+      rig.live(.67,'grow',()=>Art.details.landmark(e,rig.t,team,rig),{cy:-38});
+      entries[race].building(e,rig.t,team,rig);
+      rig.live(.85,'fold',()=>Art.details.facade(e,rig.t,team));
+    }
     if(rig.p<1)rig.scaffold();
     else rig.settle();
     if(e.progress===1&&e.hp<e.maxHp*.42&&race<2){
@@ -3171,7 +3323,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       const race=e.race??0, team=teams[e.team]||teams[0];
       const now=t+(e.id||0)*.813;
       if(e.type==='node') drawNode(e,now);
-      else if(e.building || ['base','house','barracks','tower','temple','roost','relic','forge','shrine','depot'].includes(e.type)) drawBuilding(e,t,team,race);
+      else if(e.building || ['base','house','barracks','tower','temple','roost','relic','forge','shrine','depot','station'].includes(e.type)) drawBuilding(e,t,team,race);
       else {
         if(e.hero) {
           glow(0,e.air?-42:-14,34,'#ffc14977');
@@ -3645,7 +3797,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
   'use strict';
   const {at,mirror,oval,path,line,ink,sprite}=Art.brush;
   const {sin,cos,PI}=Math;
-  const tiers={house:1,depot:2,barracks:2,tower:2,temple:3,roost:3,forge:4,shrine:4,relic:5,base:5};
+  const tiers={house:1,station:2,depot:2,barracks:2,tower:2,temple:3,roost:3,forge:4,shrine:4,relic:5,base:5};
   const duration=type=>.98+.25*tiers[type];
   const clamp=x=>Math.max(0,Math.min(1,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
@@ -10214,7 +10366,7 @@ Art.heroes={draw,extent};
 // Timing is slowed down for readability. The straw target is only a visual aid.
 (() => {
 'use strict';
-const all=['worker','melee','ranged','vanguard','heavy','mage','flyer','sage','warden','titan','seeker','avatar','base','house','barracks','temple','roost','tower','relic','forge','shrine','depot'];
+const all=['worker','melee','ranged','vanguard','heavy','mage','flyer','sage','warden','titan','seeker','avatar','base','house','barracks','temple','roost','tower','relic','forge','shrine','depot','station'];
 const hues=['#ddb05a','#f57533','#77e0da','#db94ec'];
 const themes=['#264341','#482727','#1c4152','#312241'];
 function target(c,x,y,t,hit){
@@ -11164,9 +11316,9 @@ function draw(c,r,type,clock,mode,team=0){
   }
   c.restore()
 }
-function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
+function open(back,race=UI.S.race,showPaths=false,player=null,initial=null,sim=null){
   const {$,modal,pic,renderPics,stats,cost}=UI;
-  let r=race,idx=1,mode='',began=0,last=-100,pathsVisible=showPaths,techSnapshot='';
+  let r=race,idx=1,mode='',began=0,last=-100,pathsVisible=showPaths,treeFocus=initial?.type;
   modal('四族异闻录',`
     <div id="atlasHeader">
       <div class="tabs" id="factions" aria-label="选择种族"></div>
@@ -11240,18 +11392,24 @@ function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
     roster.children[idx].focus?.({preventScroll:true});
     roster.children[idx].scrollIntoView?.({block:'nearest'});
   };
-  const tech=()=>player?.race===r?player.tech:null;
-  const mark=()=>tech()?`${tech().forge}/${tech().shrine}`:'';
+  const explorer=TechTree.mount(tree,player,sim,(type,demo)=>{
+    switchView(false);
+    detail(all.indexOf(type));
+    treeFocus=type;
+    if(demo)$('exhibit').children[demo].click();
+    showDetail();
+  });
   const routeLink=t=>`<button class="route" data-route="${t}">${DATA.races[r].defs[t].name}</button>`;
   function wireLinks(el){
     el.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{
       switchView(false);
-      detail(all.indexOf(b.dataset.route));
+      treeFocus=b.dataset.route;
+      detail(all.indexOf(treeFocus));
       showDetail();
     });
-    el.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>switchView(true));
+    el.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>switchView(true,b.dataset.target||b.dataset.path));
   }
-  function switchView(paths){
+  function switchView(paths,key){
     impactAt=0;closeSpeech();
     pathsVisible=paths;
     $('codexBody').hidden=paths;
@@ -11260,57 +11418,13 @@ function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
       $(id).classList.toggle('active',active);
       $(id).setAttribute('aria-pressed',String(active));
     }
-    if(paths)renderPaths();
+    if(paths)explorer.show(r,key);
     box.scrollTop=body.scrollTop=tree.scrollTop=entry.scrollTop=0;
   }
   $('atlasUnits').onclick=()=>switchView(false);
-  $('atlasPaths').onclick=()=>switchView(true);
+  $('atlasPaths').onclick=()=>switchView(true,pathsVisible?null:treeFocus);
 
-  // Build prerequisite chains from the actual build graph, including cases
-  // such as the beast clan's second school which skips the temple entirely.
-  function renderPaths(){
-    const {defs,paths,resource}=DATA.races[r],levels=tech();
-    techSnapshot=mark();
-    const school=key=>{
-      const d=defs[key],path=paths[key],other=key==='forge'?'shrine':'forge';
-      const order=new Set();
-      const visit=t=>{if(!order.has(t)){defs[t].requires.forEach(visit);order.add(t)}};
-      visit(key);
-      const chain=[...order].map(routeLink).join('<i aria-hidden="true">→</i>');
-      const node=t=>{
-        const unit=defs[t];
-        const label=unit.building?'二级主城':unit.tech?'三级主城 + 初阶':'建成可招募';
-        return `<button class="schoolNode" data-route="${t}" title="查看${unit.name}详情">
-          ${pic(r,t)}<strong>${unit.name}</strong><small>${label}</small>
-        </button>`;
-      };
-      const level=(research,n)=>{
-        const done=levels?.[key]>n,blocked=n===1&&levels?.[other]===2;
-        const note=done?'已生效':blocked?'已封锁':n?'二选一':'可兼修';
-        return `<div class="study${done?' learned':blocked?' barred':''}">
-          <div class="rankMark" aria-label="${n?'二阶专精':'初阶'}">${n?'Ⅱ':'Ⅰ'}</div>
-          <div class="studyRow">
-            <strong>${research.name}</strong><span class="tag">${note}</span>
-            <span class="ledger">${cost(research)}</span>
-          </div>
-          <p>${research.desc}</p>
-        </div>`;
-      };
-      return `<article class="school ${key}">
-        <div class="schoolHead"><h3>${path.name}</h3><p>${path.desc} 号令「${path.call.name}」初阶${path.call.bonus}。</p></div>
-        <div class="schoolChain">${chain}</div>
-        <div class="schoolUnits">${[key,...d.trains].map(node).join('')}</div>
-        <div class="buildingPrice">建造${d.name}<span class="ledger">${cost(d)}</span></div>
-        <div class="studies">${path.levels.map(level).join('')}</div>
-      </article>`;
-    };
-    tree.innerHTML=`<div class="pathRules">
-        <span>${icon('rank')}选主城按 U 升级。二级开放初阶，三级解锁高阶兵与专精。选路线建筑按 D 研究。<b>先完成一支初阶，再排另一支初阶只需一半时间</b>。建成${routeLink('relic')}后，<b>二阶专精二选一</b>。</span>
-        <span class="materials">${icon(0)}金矿 ${icon(1)}灵木 ${icon(2)}${resource}</span>
-      </div>${school('forge')}${school('shrine')}`;
-    renderPics(tree);
-    wireLinks(tree);
-  }
+
   function update(){
     box.className='wide catalog race'+r;
     const race=DATA.races[r],defs=race.defs;
@@ -11327,6 +11441,7 @@ function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
     renderPics(roster);
     catalog.scrollTop=0;
     [...roster.children].forEach((b,i)=>b.onclick=()=>{
+      treeFocus=all[i];
       detail(i);
       showDetail();
     });
@@ -11340,10 +11455,11 @@ function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
     if(d.requires.length)items.push('需有 '+d.requires.map(routeLink).join('、'));
     if(d.tech){
       const [school,n]=d.tech;
-      items.push(`需先研究 <button class="route" data-path="${school}">${paths[school].levels[n-1].name}</button>`);
+      items.push(`需先研究 <button class="route" data-path="${school}" data-target="${school+n}">${paths[school].levels[n-1].name}</button>`);
     }
     if(paths[key])items.push(`<button class="pathJump" data-path="${key}">${icon('lan')}${paths[key].name}路线</button>`);
     if(d.trains.length)items.push('<span>可招募</span> '+d.trains.map(t=>'<span>'+routeLink(t)+(defs[t].tech?'（三级主城 + 初阶）':defs[t].tier?'（三级主城）':'')+'</span>').join(' '));
+    if(!paths[key])items.push(`<button class="pathJump" data-path="${type}">${icon('lan')}定位科技树</button>`);
     return items.map(t=>'<div>'+t+'</div>').join('');
   }
   // A separate E sheet keeps the three parts of the ultimate together and
@@ -11368,7 +11484,7 @@ function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
       `<p class="ability"><b>E · ${e.name}</b> ${cd(e)}　${e.baseDesc}${e.parts?'（'+Affinity.describe(e.parts)+'）':''}</p>
        <p class="ability"><b>${e.signature.name}${e.lamp?' · '+e.lamp.name:e.flood?' · '+e.flood.name:e.watchfire?' · '+e.watchfire.name:e.zenith?' · '+e.zenith.name:e.recoil?' · '+e.recoil.name:e.wingcut?' · '+e.wingcut.name:e.paper?' · '+e.paper.name:''}</b>　${e.signature.desc}${timing}</p>
        <p class="ability call"><b>号令${e.flood?' · 近身':''}</b>${e.callDesc}</p>`:skill?
-      `${numbers}<p class="ability"><b>Q · ${d.skill.name}</b> ${cd(d.skill)}　${d.skill.desc}</p>
+      `${numbers}<p class="ability"><b>Q · ${d.skill.name}</b> ${cd(d.skill)}　${d.skill.autoDefault?'默认自动 · ':''}${d.skill.desc}</p>
        ${d.skill.timing?'<p class="ability"><b>自动战技</b>　'+d.skill.timing+'</p>':''}${trait}`:
       `${numbers}
        <p class="ability"><b>${Affinity.label(d)}</b>　<small>${Affinity.hint(d)}　${Affinity.offense(d)}</small></p>
@@ -11438,7 +11554,7 @@ function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
     }
     if(pathsVisible){
       // The simulation can keep running while the guide is open in LAN mode.
-      if(techSnapshot!==mark())renderPaths()
+      explorer.refresh(t);
     }else if(t-last>=32){draw(c,r,all[idx],Math.max(0,(t-began)/1000),mode);last=t}
     requestAnimationFrame(animate)
   }
@@ -12232,8 +12348,8 @@ globalThis.Codex={open,draw};
 </script>
 <script>
 const el=id=>document.getElementById(id),role=el('role'),bar=el('time'),grid=document.querySelector('main')
-const keys='worker melee ranged vanguard heavy mage flyer sage warden titan seeker avatar base tower house barracks temple roost relic forge shrine depot wild'.split(' ')
-const labels='工人 近战 远程 先锋 重型 术士 飞行 精锐 分支一·初始 分支一·进阶 分支二·初始 分支二·进阶 主城 防御塔 人口 兵营 法术 飞行建筑 特殊建筑 分支一建筑 分支二建筑 分矿前哨 中立守卫'.split(' ')
+const keys='worker melee ranged vanguard heavy mage flyer sage warden titan seeker avatar base tower house barracks temple roost relic forge shrine depot station wild'.split(' ')
+const labels='工人 近战 远程 先锋 重型 术士 飞行 精锐 分支一·初始 分支一·进阶 分支二·初始 分支二·进阶 主城 防御塔 人口 兵营 法术 飞行建筑 特殊建筑 分支一建筑 分支二建筑 分矿前哨 战术建筑 中立守卫'.split(' ')
 const palette=['#ffcf82','#ff9964','#7ce6db','#d9abff']
 const sig=['八枚菱纹','十二枚尖牙','九瓣莲纹','六张朱符']
 const architecture=['青瓦、朱柱与鎏金构件','黑岩、骨牙与火星','白玉、青金与云气','黑瓦、纸灯与幽火']
@@ -12252,10 +12368,14 @@ const finales=[
 ].map(s=>s.split('|'))
 const states={guardTime:'青玉双盾浮动',furyTime:'橙色余烬上升',slowTime:'冰蓝晶片绕行',burnTime:'橙红火焰',venom:'绿色气泡与毒环',silenceTime:'金色禁印',hexTime:'朱丝悬符'}
 const beasts=['镇山犀','赤羽鸾','玄渊蛟'],wildnotes=['八向地裂与碎石，实际为单体攻击','橙红火球拖出弧形尾焰','蓝白折线雷光，命中点亮星芒']
-keys.forEach((k,i)=>role.add(new Option(labels[i]+(i===22?'':' · '+DATA.races.map(r=>r.defs[k].name).join(' / ')),k)))
+keys.forEach((k,i)=>role.add(new Option(labels[i]+(k==='wild'?'':' · '+DATA.races.map(r=>r.defs[k].name).join(' / ')),k)))
 role.add(new Option('山河与资源 · 六张战场','scenery'))
 role.style.maxWidth='min(100%, 380px)'
 const motions={
+  "连营旗台": "旗杆竖起，军旗迎风起伏",
+  "逐猎鼓": "两侧鼓槌随鼓点摆动",
+  "双星枢": "星环旋转，枢心上下浮动",
+  "归魂灯冢": "两盏悬灯摇曳，魂火明灭",
   "九鼎皇城": "门扇启闭，配重随门升降，双层旌旗升起",
   "连弩关": "弩台左右巡转，发射时向后回弹",
   "井田庄": "水轮安入轴心后转动",
@@ -12327,8 +12447,8 @@ function landscapes(){
 function update(){
  grid.className=role.selectedIndex===scenes?'scenery':''
  if(role.selectedIndex===scenes){mode=0;landscapes();return}
- if(typeof mode==='number')mode=role.selectedIndex>=12&&role.selectedIndex<22?'build':''
- const i=role.selectedIndex,key=keys[i],wild=i===22,building=i>=12
+ if(typeof mode==='number')mode=role.selectedIndex>=12&&role.value!=='wild'?'build':''
+ const i=role.selectedIndex,key=keys[i],wild=key==='wild',building=i>=12
  const modes=wild?{'':'攻击演示'}:building?{build:'建造全程',finish:'落成启动',run:'结构运行',...(i===12||i===13?{'':'防御演示'}:{}),hurt:'受损',death:'摧毁',red:'红方外观',...(i===12?{fort:'主城固守'}:{}),...([12,18,19,20].includes(i)?{queue:'生产'}:{})}:{'':'普攻',skill:'Q 战技',advanced:'E 英雄技',guardTime:'护盾',furyTime:'攻速提升',slowTime:'减速',burnTime:'灼烧',venom:'中毒',silenceTime:'禁法',hexTime:'攻速降低',death:'阵亡',red:'红方外观'}
  if(!Object.hasOwn(modes,mode))mode=Object.keys(modes)[0]
  period=timeline()?Art.architecture.preview(key,0,mode).period:mode==='run'?12:2.65

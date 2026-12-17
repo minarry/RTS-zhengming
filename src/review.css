@@ -136,16 +136,84 @@
 .rvForces th>div{display:flex;align-items:center}
 .rvForces canvas{width:4em;height:2.8em}
 .rvForces tr th:first-child{position:sticky;left:0;background:#10292b}
-.rvPlot{background:#03171d8c;padding:.75em 1em .4em;border:var(--border)}
-#rvReadout{display:flex;justify-content:space-between;align-items:center}
-#rvReadout b{flex:1}
+#rvMain.rvFinance{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#rvMain.rvFinance #rvSpot{display:none}
+.rvFinance .rvControls .rvSwitch{flex-wrap:wrap}
+.rvCharts,.rvPlot{display:flex;flex-direction:column}
+.rvCharts{height:100%;min-height:min-content}
+@media(min-width:851px) and (max-height:900px){
+ #rvPage:has(.rvFinance){padding-block:1.15em;gap:.8em}
+ .rvFinance #rvNav button{padding-block:.78em}
+ .rvFinance #rvBody{padding-block:.8em}
+ .rvFinance .rvCharts .rvControls{margin-bottom:.68em}
+ .rvFinance .rvChartHead{padding-bottom:.38em}
+ .rvFinance .rvPlot{padding-block:.6em .5em}
+ .rvFinance #rvReadout{margin:.45em 0 .92em}
+ .rvFinance .rvTrace{margin-top:.5em}
+}
+.rvPlot{flex:1 0 auto;min-height:17.5em;padding:.9em 1.4em .65em;background:linear-gradient(105deg,#09242788,#02161cbf);border:var(--border)}
+.rvChartHead,#rvReadout,#rvAxis{display:flex;align-items:center;justify-content:space-between;gap:.6em}
+.rvChartHead{padding-bottom:.55em;border-bottom:var(--border);color:var(--warm)}
+.rvChartHead span{color:var(--dim);font-size:.92em;text-align:right}
+.rvChartHead h3,.rvChartHead .rvSwitch{flex:none}
+.rvChartHead span{margin-left:auto}
+.rvChartHead .rvSwitch button{padding:.26em .62em}
+#rvReadout{margin:.65em 0 1.3em}
+#rvReadout b{flex:1;font-size:1.08em;font-weight:600}
 #rvReadout b:last-child{text-align:right}
-.rvGrid{position:relative;background:repeating-linear-gradient(transparent 0 calc(25% - 1px),#85afae25 calc(25% - 1px) 25%);margin-top:.65em;cursor:crosshair}
-#rvGraph{display:block;width:100%;height:clamp(5em,13vh,10em)}
+#rvReadout time{color:var(--warm);font-size:1.18em;letter-spacing:.05em}
+#rvReadout b:first-child:before,#rvReadout b:last-child:after{content:"";display:inline-block;width:1.8em;margin:0 .65em .26em 0;border-bottom:2px solid}
+#rvReadout b:last-child:after{margin:0 0 .26em .65em;border-bottom-style:dashed}
+.rvGrid,#rvAxis,#rvAt{margin-inline:4.25em 1.1em}
+.rvGrid{position:relative;isolation:isolate;flex:1 0 10em;cursor:crosshair;border-left:1px solid #84aaa53b;border-top:1px solid #84aaa53b;
+ background:linear-gradient(90deg,transparent calc(100% - 1px),#85afae16 0) 0 0/16.66667% 100%,
+ linear-gradient(transparent calc(100% - 1px),#85afae30 0) 0 0/100% 25%}
+#rvGraph{display:block;width:100%;height:100%;position:absolute;inset:0;overflow:visible}
 #rvGraph path{color:var(--a)}
 #rvGraph path:nth-child(n+3){color:var(--b)}
-#rvMark{height:100%;width:1px;position:absolute;top:0;background:var(--warm)}
-#rvAt{width:100%;height:1em;margin:.45em 0 0;padding:0;accent-color:#e8c98a}
+#rvMark{height:100%;width:1px;position:absolute;top:0;background:var(--warm);pointer-events:none}
+#rvScale span{position:absolute;right:calc(100% + .8em);transform:translateY(-50%);font-size:.88em;color:var(--dim)}
+#rvAxis{margin-top:.6em;color:var(--dim)}
+#rvAxis span{font-size:.88em;width:0;text-indent:-1.3em}
+#rvAt{width:auto;min-width:0;height:1em;margin-block:.45em 0;padding:0;accent-color:#e8c98a}
+.rvTrace{margin-top:.75em;display:flex;gap:.4em;align-items:stretch;min-width:0}
+.rvTrace>button{border:var(--border);font-size:1.65em;flex:none;color:var(--warm);width:1.15em}
+.rvTrace>button:disabled{opacity:.35}
+#rvEvents{display:flex;gap:.55em;overflow-x:auto;position:relative;scrollbar-color:#73908a #081a1d;scrollbar-width:thin;flex:1}
+.rvSide0{--team:var(--a)}
+.rvSide1{--team:var(--b)}
+#rvEvents .rvEvent{flex:none;display:flex;flex-direction:column;gap:.12em;align-items:flex-start;padding:.5em .9em;background:#071b21a6;border:var(--border);border-left:2px solid var(--team);text-align:left;white-space:nowrap}
+.rvEvent span{color:var(--team);font-size:.93em}
+.rvEvent strong{font-size:1.05em;color:#f9eed8}
+.rvEvent small{font-size:.86em;color:var(--dim)}
+#rvEvents .rvEvent:is([aria-pressed=true],:hover),.rvTrace>button:hover{background:#b28b3930;border-color:var(--warm)}
+#rvPins .rvPin{position:absolute;display:block;width:0;height:0;min-width:0;min-height:0;padding:0;overflow:visible;border:0;color:var(--team);z-index:1}
+.rvPin:after{content:"";position:absolute;inset:-.7em}
+.rvPin:before{content:"";display:block;width:.88em;height:.88em;box-sizing:border-box;border-radius:50%;border:.18em solid;background:#051a20;position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #021419}
+.rvPin.rvSide1:before{border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
+.rvPin[data-kind=upgrade]:before{background:var(--warm)}
+.rvPin span{position:absolute;white-space:nowrap;padding:.15em .43em;font-size:.85em;line-height:1.32;background:#071b20ef;border:1px solid #789e966b;box-shadow:0 2px 4px #02171c77;border-radius:.2em}
+.rvPin .rvCrowded{visibility:hidden}
+.rvPin i{position:absolute;left:0;width:1px;background:currentColor;opacity:.7;pointer-events:none}
+#rvPins .rvPin:is(:hover,:focus-visible,.rvActive){z-index:3}
+.rvPin:is(:hover,:focus-visible,.rvActive) span{visibility:visible;border-color:var(--warm)}
+.rvPin:is(:hover,:focus-visible,.rvActive):before{background:var(--team);box-shadow:0 0 7px}
+@media(max-width:690px),(max-height:620px){
+ .rvFinance .rvControls{gap:.45em;margin-bottom:.62em}
+ .rvFinance .rvControls .rvSwitch button{padding:.4em .47em;font-size:.9em}
+ .rvPlot{padding:.65em .75em .5em}
+ .rvChartHead span{font-size:.82em}
+ #rvReadout b{font-size:.94em}
+ #rvReadout b:first-child:before,#rvReadout b:last-child:after{display:none}
+ .rvGrid,#rvAxis,#rvAt{margin-inline:3.4em .95em}
+}
+@media(max-width:510px){
+ #rvAxis span:nth-child(even):not(:last-child){display:none}
+ #rvReadout{gap:.3em}
+ #rvReadout time{font-size:1.02em}
+ .rvChartHead span{max-width:62%}
+ .rvTrace>button{width:1.3em}
+}
 .rvField{display:grid;grid-template-columns:39% minmax(0,1fr);align-items:center;gap:1.4em}
 .rvField small{color:var(--gold);font-size:.96em}
 .rvField h3{margin:.2em auto .65em}

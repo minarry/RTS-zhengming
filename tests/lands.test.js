@@ -74,7 +74,7 @@ test('guarded hauls, escorts, secondary cargo and delivery use the same rules in
     const gather=()=>{
       s._gather(worker,n);
       worker.x=n.x+1;worker.y=n.y;
-      for(let j=0;j<36;j++)s._harvest(worker);
+      for(let j=0;j<DATA.harvestTicks;j++)s._harvest(worker);
     };
     const unload=()=>{
       worker.x=base.x+2;worker.y=base.y;

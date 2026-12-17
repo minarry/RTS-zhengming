@@ -259,9 +259,9 @@ test('hero talents are one-time choices and change reach, damage, defence and no
   assert.deepEqual(s.war.stats.map(p=>p.talents),[3,1]);
   assert.equal(s.war.haste(a),.15);assert.equal(s.war.haste(b),0);
   advance(s,.4);
-  assert.equal(b.maxHp-b.hp,Math.round(a.damage*1.25*.75));
+  assert.equal(b.maxHp-b.hp,Math.round(a.damage*1.25*.75*.7));
   assert.ok(Math.abs(a.attackPeriod-DATA.races[0].defs.ranged.period/1.15/1.1)<1e-6);
-  assert.equal(s._damage(a,b,100),94);
+  assert.equal(s._damage(a,b,100),66);
   s._remove(banner1);s._remove(banner2);
   assert.equal(s.war.haste(a),0);
 });

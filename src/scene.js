@@ -57,14 +57,16 @@ function zonePaint(c,map,z,view,time){
     const p=project(area),a=Lands.herbs[area.kind],w=area.r*40*Math.SQRT2,h=area.r*21*Math.SQRT2;
     if(p.x+w<view.left||p.x-w>view.right||p.y+h<view.top||p.y-h>view.bottom)continue;
     c.save();c.translate(p.x,p.y);
-    const ink=area.kind===1?'#723f24':area.kind===0?'#0a9981':'#734ac5';
+    const ink=area.kind===3?'#b88a29':area.kind===1?'#723f24':area.kind===0?'#0a9981':'#734ac5';
     oval(c,0,0,w,h,ink+'36',ink+'99',2);
     c.setLineDash([11,7]);oval(c,0,0,w-3,h-2,null,a.color+'e0',2);
     c.setLineDash([]);
     for(let i=0;i<18;i++){
       const t=i*2.4,d=Math.sqrt((i+1)/19)*.82;
       const x=Math.cos(t)*w*d,y=Math.sin(t)*h*d;
-      if(area.kind===1){
+      if(area.kind===3){
+        if(i%3===0)line(c,'#ffdf8994',2,x-7,y+3,x,y-3,x+7,y+3);
+      }else if(area.kind===1){
         oval(c,x,y,11+(i%3)*7,5+(i%2)*4,'#56381646','#f6b27472');
         oval(c,x+5,y-2,5,1.4,'#ffdfa689');
       }else if(area.kind===0){
@@ -190,7 +192,13 @@ class Scene{
       if(e.team!==this.team&&e.team!==-1&&!this.sim.visible(this.team,e.x,e.y))continue;
       const [x,y]=xy(e),r=e.team<0?Math.min(3.7,240/s):e.building?7:e.hero?6:4.2;
       if(e.wild){WarPaint.guardian(c,x,y,e.kind);continue}
-        if(e.type==='depot'){
+      if(e.type==='station'){
+        c.save();c.translate(x,y);c.lineWidth=2;
+        c.fillStyle=color[e.team];c.strokeStyle='#091e23';
+        c.beginPath();c.moveTo(-5,7);c.lineTo(-5,-8);c.lineTo(8,-5);c.lineTo(-2,0);c.lineTo(-2,7);c.closePath();
+        c.fill();c.stroke();c.restore();continue;
+      }
+      if(e.type==='depot'){
           c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=color[e.team];c.fillRect(-7,-7,14,14);
           c.fillStyle='#0d2325';c.fillRect(-3,-3,6,6);c.restore();continue;
         }
@@ -312,6 +320,27 @@ class Scene{
     // Range is measured to the target's edge. Show just one firing line,
     // even for a large group, and never mark a target outside team vision.
     const inspect=this.alt&&hover?hover:selected.length===1?main:null;
+    const building=m.action?.type==='build'&&this.over&&m.action.what;
+    if(building==='station'||building==='depot'||inspect?.type==='station'&&
+        (inspect.team===team||sim.visible(team,inspect.x,inspect.y))){
+      const mouse=building&&this.world(this.mouse);
+      const b=building?{type:building,race:m.race,team,x:Math.round(mouse.x),y:Math.round(mouse.y)}:inspect;
+      const p=project(b),camp=sim.onCamp(b),tint=b.team!==team?'#ff8967':camp?'#ffdb77':'#83f5d3';
+      c.save();c.setLineDash([8/z,6/z]);
+      if(b.type==='station'){
+        const range=DATA.races[b.race].defs.station.radius*Math.SQRT2;
+        oval(c,p.x,p.y,40*range,21*range,tint+'0c',tint+'d8',1.5/z);
+        if(b.race===3)oval(c,p.x,p.y,160*Math.SQRT2,84*Math.SQRT2,'#ed9fff20','#f2b6ff',1.4/z);
+        if(b.race===2&&b.team===team&&!b.packAt){
+          const peer=sim.stations[team].find(q=>q!==b&&q.progress===1&&!q.packAt);
+          if(peer){
+            const other=project(peer);
+            line(c,'#81faffbd',1.5/z,p.x,p.y,other.x,other.y);
+          }
+        }
+      }
+      c.restore();
+    }
     if(inspect?.team>=0 && inspect.damage && inspect.progress===1 &&
        (inspect.team===team || sim.visible(team,inspect.x,inspect.y))){
       const d=DATA.races[inspect.race].defs[inspect.type];
@@ -354,10 +383,16 @@ class Scene{
     }
     if(main?.team===team){
       let to=main.rally;
-      if(!main.building){const o=main.order;to=o?.target?sim.get(o.target):o?.x!=null?o:null}
+      const r=main.order?.response;
+      if(!main.building){
+        const o=main.order;
+        to=r?.mode==='evade'?r.goal:r?.mode==='return'?r.origin:r?.mode==='assist'?sim.get(r.target):
+          o?.target?sim.get(o.target):o?.x!=null?o:null;
+      }
       if(to&&(to.team==null||to.team===team||sim.visible(team,to.x,to.y))){
-        const a=project(main),b=project(to);c.setLineDash([6,6]);line(c,'#ffffbd95',1.8,a.x,a.y,b.x,b.y);c.setLineDash([]);
-        oval(c,b.x,b.y,14,7,null,'#ffeb91',2);
+        const a=project(main),b=project(to),ink=r?.mode==='evade'?'#ffa383':'#8fead5';
+        c.setLineDash(r?[3,5]:[6,6]);line(c,r?ink+'bb':'#ffffbd95',1.8,a.x,a.y,b.x,b.y);c.setLineDash([]);
+        oval(c,b.x,b.y,14,7,null,r?ink:'#ffeb91',2);
         if(to.waypoints?.length){
           let prev=b,i=1;
           caption(c,b.x,b.y-16/z,i,'#fff5c3',13/z);
@@ -1279,6 +1314,8 @@ class Scene{
       if(e.team===-1)continue;
       const sel=selected.includes(e.id);
       const counter=e.team===team && sim.canCounter(e);
+      const mode=e.team===team&&e.order?.response?.mode;
+      const responding=mode&&(sel||hover===e||this.alt||mode==='evade'||mode==='assist'&&e.moving);
       const candidate=e.team===team&&e.level>=4&&!e.hero&&!sim.promoteError(e);
       const flight=incomingFlight(e);
       const nextSeat=seats.includes(e);
@@ -1292,7 +1329,7 @@ class Scene{
       const lineHint=e.skyUntil>sim.time||e.emberUntil>sim.time||e.liftTime>0||e.toll||e.starCut||sentries.has(e.id)||e.brace||e.lure||choice===e;
       const forgetHint=e.forget||lampLink||e===toWash||e===toReceive;
       const escort=escorts.includes(e),ready=e.race===0&&e.type==='vanguard'&&!e.runUp;
-      if(!lineHint&&!forgetHint&&!boltHint&&!snakeHint&&!counter&&!candidate&&!sel&&!e.thorn&&!e.rainbow&&!e.suture&&!planned&&!e.feast&&!e.scraps&&!e.passage&&!nextSeat&&!escort&&!ready&&hover!==e&&e.hp>=e.maxHp&&!e.hero&&!this.alt&&!e.elementMarks&&!e.mindHits&&!e.beaconTime&&!e.rootTime&&!e.threadTime&&e.progress>=1&&!e.queue?.length)continue;
+      if(!responding&&!lineHint&&!forgetHint&&!boltHint&&!snakeHint&&!counter&&!candidate&&!sel&&!e.thorn&&!e.rainbow&&!e.suture&&!planned&&!e.feast&&!e.scraps&&!e.passage&&!nextSeat&&!escort&&!ready&&hover!==e&&e.hp>=e.maxHp&&!e.hero&&!this.alt&&!e.elementMarks&&!e.mindHits&&!e.beaconTime&&!e.rootTime&&!e.threadTime&&e.progress>=1&&!e.queue?.length)continue;
       const p=project(e),w=e.wild?(e.kind===2?90:63):e.building?82:37,h=5;
       c.save();c.translate(p.x,p.y-(box(e)[1]+(e.hero?20:3))-9/z);c.scale(1/z,1/z);
       c.fillStyle='#081819e6';c.fillRect(-w/2-1,-1,w+2,h+2);c.fillStyle=e.wild?'#ffb847':color[e.team];c.fillRect(-w/2,0,w*clamp(e.hp/e.maxHp,0,1),h);
@@ -1301,7 +1338,7 @@ class Scene{
       }
       if(e.level>1)caption(c,-w/2-9,2,e.level,e.hero?'#ffe07e':'white',12);
       if(e.talent)caption(c,-w/2-25,2,({blade:'破',ward:'金',banner:'统'})[e.talent],'#ffe49b',12);
-      if(lineHint || forgetHint || boltHint || snakeHint || counter || candidate || e.suture || planned || e.feast || e.scraps || e.thorn || e.rainbow || e.turn || e.ride || escort || ready || e.passage || nextSeat || e.beaconTime>0 || e.threadTime>0 || e.soulTime>0 || e.mindHits || e.mindLock>1 || e.elementMarks){
+      if(responding || lineHint || forgetHint || boltHint || snakeHint || counter || candidate || e.suture || planned || e.feast || e.scraps || e.thorn || e.rainbow || e.turn || e.ride || escort || ready || e.passage || nextSeat || e.beaconTime>0 || e.threadTime>0 || e.soulTime>0 || e.mindHits || e.mindLock>1 || e.elementMarks){
         const labels=[];
         for(const el in e.elementMarks){
           const step=e.elementMarks[el],m=Affinity.marks[el];
@@ -1388,6 +1425,7 @@ class Scene{
         if(e.feast)labels.unshift([(e.team===team?'撤离 ':'分宴 ')+Math.ceil(e.feast.until-sim.time)+'秒',e.team===team?'#ffad83':'#8bffcf']);
         if(e.passage)labels.unshift([(sim.inPassage(e)?'穿阵 ':'借道 ')+Math.ceil(e.passage.until-sim.time),e.team===team?'#9ff3d7':'#ffb196']);
         if(e.mindHits||e.mindLock>1)labels.push([e.mindLock>1?'失神':'心'+e.mindHits+'/3','#e5b6ff']);
+        if(responding)labels.push([{assist:'支援',return:'归位',evade:'避险',recover:'警戒'}[mode],mode==='evade'?'#ffa383':'#8fead5']);
         // Keep large formations legible. Hover or select to inspect every counter.
         const count=Math.min(labels.length,sel||hover===e?labels.length:2);
         for(let i=0;i<count;i++){
@@ -1407,10 +1445,17 @@ class Scene{
     }
     if(m.action?.type==='build'&&this.over){
       const g=this.world(this.mouse),p={x:Math.round(g.x),y:Math.round(g.y)},a=project(p),type=m.action.what,ok=sim.canBuild(team,type,p.x,p.y);
-      const k=['tower','house'].includes(type)?1:3;
+      const k=Sim.footprintRadius(type)*2+1;
       c.save();c.translate(a.x,a.y);c.beginPath();c.moveTo(-40*k,0);c.lineTo(0,-21*k);c.lineTo(40*k,0);c.lineTo(0,21*k);c.closePath();
       c.strokeStyle=ok?'#76ffad':'#ff6651';c.fillStyle=ok?'#24ff7e55':'#f44b408c';c.fill();c.lineWidth=3;c.stroke();
       c.globalAlpha=.65;Art.draw(c,{id:0,type,building:true,hp:100,maxHp:100,race:m.race,team,progress:1},sim.time,false);c.restore()
+      if(ok&&(type==='station'||type==='depot')){
+        const boost=sim.onCamp({...p,type});
+        const time=1/sim.buildRate({...p,type,race:m.race,team});
+        c.save();c.translate(a.x,a.y-120);c.scale(1/z,1/z);
+        caption(c,0,0,(boost?'营坪 · 视野 +2':'常规地面')+' · 单人 '+Number(time.toFixed(1))+' 秒',boost?'#ffdf83':'#edfffc',13);
+        c.restore();
+      }
     }else if(hover&&!this.drag&&!m.action){
       const e=hover,p=project(e),name=e.wild?e.name+' · 守卫':e.team===-1?(e.rich?Lands.veins[e.kind].name:['金矿','灵木','地脉'][e.kind])+' · '+e.amount:DATA.races[e.race].defs[e.type].name+(e.hero?' · '+DATA.races[e.race].defs[e.type].heroTitle:'');
       c.save();c.translate(p.x,p.y-(box(e)[1]+(e.hero?20:3))-24/z);c.scale(1/z,1/z);
@@ -1437,6 +1482,9 @@ class Scene{
         }
         caption(c,0,-19,note,ink,13);
         const flight=incomingFlight(e);
+        if(e.type==='station')caption(c,0,-36,e.packAt?'拔营中 · 受击中断':
+          (e.team===team?['同靶护前排 · 60° 夹击抢攻','穿圈加速 · 首击留人','异种接力 · 优先传向另一座枢','外圈收魂 · 内圈救伤兵']:
+          ['拉出射界或贴近射手','先避开追猎的第一击','拆掉一端切断远程接力','堵住伤兵回灯的路线'])[e.race],'#ffe391',12);
         if(e.turn)caption(c,0,-36,e.team===team?'回猎 · 换打友军身边的追兵':'回猎 · 散开追兵或解定身','#ffe390',12);
         if(e.passage)caption(c,0,-36,e.team===team?'借道 · 右键点空地穿过友军':'借道 · 堵住退路再定身','#9ff3d7',12);
         if(e.coil)caption(c,0,-36,e.team===team?'牵猎 · 解毒或让前排挡路':'牵猎 · 补蛇毒，横移接应兵','#e5fa93',12);
@@ -1466,8 +1514,9 @@ class Scene{
     else if(!hover&&this.over&&!this.drag&&!m.action){
       const area=Lands.zoneAt(this.map,this.world(this.mouse)),info=Lands.herbs[area?.kind];
       if(info){
-        c.save();c.translate(clamp(this.mouse.x,104,this.w-104),clamp(this.mouse.y-27,this.top+14,this.h-this.bottom-14));
-        c.fillStyle='#091f26ed';c.fillRect(-101,-13,202,26);
+        const half=area.kind===3?184:101;
+        c.save();c.translate(clamp(this.mouse.x,half+3,this.w-half-3),clamp(this.mouse.y-27,this.top+14,this.h-this.bottom-14));
+        c.fillStyle='#091f26ed';c.fillRect(-half,-13,2*half,26);
         caption(c,0,0,info.name+' · '+info.tip,info.color,13);
         c.restore();
       }

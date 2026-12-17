@@ -23,11 +23,11 @@ function field(side=0,opponent=0){
 }
 
 const pin=(s,h,t)=>assert.equal(s.command(h.team,{ids:[h.id],type:'attack',target:t.id}),'');
-test('太虚剑阵成长与星宗专精分开计算，晋升不免费补血、加射程或叠加等级',()=>{
+test('太虚剑阵成长与星宗专精分开计算，晋升提高上限并补满，不加射程或叠加等级',()=>{
   const {s,h,d,hero,add,foe,cmd}=field();
   assert.deepEqual([d.time,d.pop,h.hp,h.damage,h.radius,s.attackRange(h),s.moveSpeed(h)],[21,3,170,26,.39,7.4,1.7]);
   assert.ok(cmd(h,'promote'));h.hp-=44;hero(h);
-  assert.deepEqual([h.level,h.maxHp,h.hp,h.damage,h.radius,s.attackRange(h),s.moveSpeed(h)],[4,252,208,38,.39,7.4,1.7]);
+  assert.deepEqual([h.level,h.maxHp,h.hp,h.damage,h.radius,s.attackRange(h),s.moveSpeed(h)],[4,306,306,38,.39,7.4,1.7]);
   assert.equal(s.attackInterval(h,d),1.72/1.1);
   assert.equal(s.skillCooldown(h,'skill'),24);
   const tower=add('tower',30,24,foe),soldier=add('heavy',30,26,foe);

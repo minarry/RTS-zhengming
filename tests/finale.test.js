@@ -166,19 +166,19 @@ test('困难 AI 只在有接应且受威胁时撤，敌方只看可见预警',()
 });
 
 test('还魂低于半血才解除定身，1 点生命可以改变能否走出骨圈',()=>{
-  for(const hp of [303,304]){
+  for(const hp of [368,369]){
     const {s,h,team,add,hero,foe,step,cast,move,log}=field();
     hero(h);s.players[team].tech.forge=1;
     const a=add('melee',24,25),r=add('heavy',26,24,foe);
     h.hp=hp;h.rootTime=1.5;cast();move(18);
-    assert.equal(h.hp,hp+(hp===303?36:18));
-    step(60);assert.equal(log().mode,hp===303?'burst':'stay');
+    assert.equal(h.hp,hp+(hp===368?36:18));
+    step(60);assert.equal(log().mode,hp===368?'burst':'stay');
     assert.ok(a.hp&&r.hp);
   }
 });
 
 test('留骨受围时可以提前撤，单敌、未受伤、迷雾中的增援均不足以调动健康傀皇',()=>{
-  for(const [hp,enemies,visible,leave] of [[486,2,true,true],[486,1,true,false],[486,2,false,false],[601,2,true,false]]){
+  for(const [hp,enemies,visible,leave] of [[590,2,true,true],[590,1,true,false],[590,2,false,false],[730,2,true,false]]){
     const {s,team,foe,h,hero,add,cast}=field();hero(h);
     const b=new Bot(s,team,2),ally=add('heavy',23.5,26),r=add('ranged',26,24,foe),v=add('melee',25.5,26,foe);
     b.army=[ally,h];b.enemies=enemies===2?[r,v]:[r];

@@ -37,14 +37,14 @@ function show(g,{reason,story,mentor,leave,restart}){
     war?.reason==='score'?(win?'威望获胜':'对手威望获胜'):win?'攻破敌城':'主城失守';
   const verdict=reason?'战局中止':win?'大获全胜':'兵败沙场';
   const caption=esc(sim.map.name)+'　·　'+esc(condition);
-  const best=[own.best,enemy.best].filter(Boolean).sort((a,b)=>b.score-a.score||a.id-b.id)[0];
+  const resources={gathered:0,spent:0,balance:0};
   const pivot=battles.reduce((pick,b)=>!pick||pick.score<b.score?b:pick,null);
   const lesson=pickTactic();
-  let focus=best,tab=0,selected=me,resource=0,graph='gathered',buildings=false,engagement=pivot,log=false,armies=false;
-  let stop,frame,closed=false;
+  let focus=own.best,tab=0,selected=me,graph='gathered',capitals=false,buildings=false,engagement=pivot,log=false,armies=false;
+  let stop,frame,plotObserver,closed=false;
   const panel=$('panel');
   dispose=()=>{
-    closed=true;stop?.();
+    closed=true;stop?.();plotObserver?.disconnect();
     if(frame)cancelAnimationFrame(frame);
     panel.className='';panel.innerHTML='';
   };
@@ -73,8 +73,9 @@ function show(g,{reason,story,mentor,leave,restart}){
       const y=$('rvBody').scrollTop;
       if(cmd==='tab'){tab=n;selected=me;log=false}
       if(cmd==='team'){selected=n;armies=false}
-      if(cmd==='res')resource=n;
+      if(cmd==='res')resources[graph]=n;
       if(cmd==='graph')graph=val;
+      if(cmd==='capitals')capitals=!capitals;
       if(cmd==='building')buildings=!!n;
       if(cmd==='roster')armies=!!n;
       if(cmd==='log'){log=!!n;tab=3}
@@ -90,7 +91,7 @@ function show(g,{reason,story,mentor,leave,restart}){
       if(cmd==='spot'){
         focus=teams[n].best;
         spotlight();
-        for(const b of $('rvBody').querySelectorAll('[data-review^="unit:"]'))b.setAttribute('aria-pressed',String(b.dataset.review==='unit:'+focus.id));
+        for(const b of $('rvBody').querySelectorAll('[data-review^="unit:"]'))b.setAttribute('aria-pressed',String(b.dataset.review==='unit:'+focus?.id));
         return;
       }
       if(cmd==='unit'){
@@ -100,7 +101,7 @@ function show(g,{reason,story,mentor,leave,restart}){
         return;
       }
       render();
-      if(cmd==='graph'||cmd==='res')$('rvBody').scrollTop=y;
+      if(cmd==='res')$('rvBody').scrollTop=y;
       if(cmd!=='tab')$('rvBody').querySelector('[data-review="'+btn.dataset.review+'"]')?.focus({preventScroll:true});
     };
     if(!story){$('leave').onclick=leave;if(!g.net)$('restart').onclick=restart}
@@ -111,19 +112,24 @@ function show(g,{reason,story,mentor,leave,restart}){
     return switches(sides.map(t=>action('team:'+t,side(t)+' · '+race(t).name,t===selected)));
   }
   function render(){
-    const nav=$('rvNav'),body=$('rvBody');
+    plotObserver?.disconnect();
+    const nav=$('rvNav'),body=$('rvBody'),main=$('rvMain');
+    const leavingChart=main.classList.contains('rvFinance')&&tab!==1;
+    main.classList.toggle('rvFinance',tab===1);
+    if(tab===1&&frame)cancelAnimationFrame(frame);
+    if(leavingChart)spotlight();
     [...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===tab)));
     body.innerHTML=[overview,economy,forces,fights,growth][tab]();
     body.scrollTop=0;
     renderPics(body);
     if(!tab)story?.bind();
-    if(tab===1)plot();
+    if(tab===1&&graph!=='account')plot();
     if(tab===3&&engagement&&!log)mapPoint();
   }
   function spotlight(){
     if(frame)cancelAnimationFrame(frame);
     const u=focus,t=u?.team??me,r=teams[t].race,terrain=$('artscape').children[r*2+(u?.hero?1:0)];
-    const label=!u?'山河犹在':u.id===best?.id?'全场最佳':u.id===teams[t].best?.id?side(t)+'首功':u.hero?'英雄风采':u.type==='worker'?'工人风采':'战兵风采';
+    const label=!u?'山河犹在':u.id===teams[t].best?.id?side(t)+'首功':u.hero?'英雄风采':u.type==='worker'?'工人风采':'战兵风采';
     const spot=$('rvSpot');
     spot.style.setProperty('--vista',getComputedStyle(terrain).getPropertyValue('--cover'));
     spot.style.setProperty('--glow',['#e6b66a','#ff8854','#68dec9','#caa2f1'][r]);
@@ -135,7 +141,7 @@ function show(g,{reason,story,mentor,leave,restart}){
         '<div class="rvMetrics">'+metric('击杀',u.kills)+metric(u.healing>u.damage?'治疗':'伤害',Math.max(u.healing,u.damage))+
         (u.buildings?metric('拆毁',u.buildings):u.healing&&u.damage>=u.healing?metric('治疗',u.healing):u.wild&&!u.assists?metric('守兽',u.wild):metric('助攻',u.assists))+'</div>':
         '<h2>'+race(t).title+'</h2>'+hint('本局暂无符合条件的战功记录'))+
-      (best?switches(sides.filter(j=>teams[j].best).map(j=>action('spot:'+j,side(j)+'首功',u===teams[j].best))):'')+'</div>';
+      (own.best||enemy.best?switches(sides.filter(j=>j===me||teams[j].best).map(j=>action('spot:'+j,teams[j].best?side(j)+'首功':'己方',u===teams[j].best))):'')+'</div>';
     const canvas=$('rvPortrait'),ctx=canvas.getContext('2d');
     const e={type:u?.type||'base',race:r,team:t,portrait:true,building:!u,level:u?.level||1,hero:!!u?.hero,
       id:u?.id||0,air:u&&def(t,u).air,order:{type:'idle'},face:1,hp:100,maxHp:100,progress:1};
@@ -898,50 +904,205 @@ function show(g,{reason,story,mentor,leave,restart}){
       decisive+'</div>';
   }
   function economy(){
+    const fields=[['account','总账'],['gathered','采集'],['spent','支出'],['balance','库存'],['workers','工人'],['army','战兵']];
+    if(war)fields.push(['prestige','威望']);
+    const resource=resources[graph];
+    const nav='<div class="rvControls">'+switches(fields.map(([k,label])=>action('graph:'+k,label,graph===k)))+
+      (resource!=null?switches(['金矿','灵木','特色'].map((s,i)=>action('res:'+i,icon(i)+s,i===resource))):'')+'</div>';
+    if(graph==='account')return nav+accounts();
+    const detail={
+      gathered:'累计采集',spent:'累计支出',balance:'资源库存',workers:'在场工人',army:'在场战兵',prestige:'双方威望'
+    }[graph];
+    const note=graph==='army'?'首次登场 · 含开局和增援':graph==='spent'?'按扣款时间标记，返还另计':
+      graph==='workers'?'含开局工人，按进出场时间统计':'每 10 秒采样，计入终局';
+    return '<div class="rvCharts">'+nav+
+      '<div class="rvPlot"><div class="rvChartHead"><h3>'+detail+'</h3><span>'+note+'</span>'+
+      (graph==='spent'?switches([action('capitals','仅标升本',capitals)]):'')+'</div>'+
+      '<div id="rvReadout"></div><div class="rvGrid">'+
+      '<svg id="rvGraph" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"></svg>'+
+      '<div id="rvScale"></div><i id="rvMark"></i><div id="rvPins"></div></div>'+
+      '<div id="rvAxis"></div><input id="rvAt" type="range" aria-label="查看时间点" min="0"></div>'+
+      (graph==='army'||graph==='spent'?'<div class="rvTrace"><button aria-label="上一个时间标记" id="rvEarlier">‹</button>'+
+        '<div id="rvEvents"></div><button aria-label="下一个时间标记" id="rvLater">›</button></div>':'')+'</div>';
+  }
+  function accounts(){
     const uses=['训练','建造','研究','主城升级','其他支出'];
     const columns=t=>['金矿','灵木',race(t).resource].map((n,i)=>'<th>'+icon(i)+n+'</th>').join('');
     const rows=[['起始','initial'],['采集','gathered'],['种族收益','bonus'],['战场奖励','loot'],['返还','refund'],
       ['总支出','spent'],...['train','build','research','upgrade','other'].map((k,i)=>[uses[i],k,true]),['结余','balance']];
-    const fields=[['gathered','采集'],['spent','支出'],['balance','库存'],['workers','工人'],['army','战兵']];
-    if(war)fields.push(['prestige','威望']);
-    const isMoney=['balance','spent','gathered'].includes(graph);
-    return '<div class="rvControls">'+switches(fields.map(([k,label])=>action('graph:'+k,label,graph===k)))+
-      (isMoney?switches(['金矿','灵木','特色'].map((s,i)=>action('res:'+i,icon(i)+s,i===resource))):'')+'</div>'+
-      '<div class="rvPlot"><div id="rvReadout"></div><div class="rvGrid"><svg id="rvGraph" viewBox="0 0 600 118" preserveAspectRatio="none" aria-hidden="true"></svg><i id="rvMark"></i></div>'+
-      '<input id="rvAt" type="range" aria-label="查看时间点" min="0" step="1" max="'+(own.samples.length-1)+'" value="'+(own.samples.length-1)+'"></div>'+
-      '<div class="rvScroll"><table class="rvTable rvMoney"><thead><tr><th>资源账目</th>'+sides.map(t=>'<th colspan="3">'+side(t)+' · '+race(t).name+'</th>').join('')+'</tr>'+
+    return '<div class="rvScroll"><table class="rvTable rvMoney"><thead><tr><th>资源账目</th>'+sides.map(t=>'<th colspan="3">'+side(t)+' · '+race(t).name+'</th>').join('')+'</tr>'+
       '<tr><th></th>'+sides.map(columns).join('')+'</tr></thead><tbody>'+
       rows.map(([label,key,sub])=>{
         const vals=sides.flatMap(t=>sub?teams[t].economy.byUse[key]:teams[t].economy[key]);
         if(key==='other'&&vals.every(v=>v===0))return '';
         return '<tr class="'+(sub?'rvSub':key==='balance'||key==='spent'?'rvTotal':'')+'"><th>'+label+'</th>'+vals.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>';
-      }).join('')+'</tbody></table></div>'+hint('每 10 秒记录一次，并计入终局。支出按下单时的全额计算，取消订单的返还单列。');
+      }).join('')+'</tbody></table></div>'+hint('支出按下单时的全额计算，取消订单的返还单列。');
   }
+
   function plot(){
-    const input=$('rvAt'),samples=own.samples,latest=samples.length-1;
-    const sets=sides.map(t=>teams[t].samples.map(s=>Array.isArray(s[graph])?s[graph][resource]:s[graph]));
-    const peak=Math.max(1,...sets.flat());
-    const frac=i=>duration?samples[i].time/duration:1;
-    const path=arr=>arr.map((y,i)=>(i?'L':'M')+(600*frac(i)).toFixed(2)+' '+(114-110*y/peak).toFixed(2)).join('');
+    const input=$('rvAt'),grid=$('rvGraph').parentElement,resource=resources[graph];
+    const curves=sides.map(t=>BattleLedger.curve(teams[t],graph,resource));
+    const times=[...new Set([...curves[0].points.keys(),...curves[1].points.keys(),duration])].sort((a,b)=>a-b);
+    const latest=times.length-1,step=['spent','army','workers'].includes(graph);
+    // For event-driven curves, carry the other side's last value forward.
+    const sets=curves.map(({points})=>{
+      let v=0;
+      return times.map(t=>v=points.get(t)??v);
+    });
+    const top=sets.reduce((max,set)=>set.reduce((m,n)=>Math.max(n,m),max),1);
+    const unit=10**Math.max(0,Math.floor(Math.log10(top/4)));
+    const peak=4*unit*Math.ceil(top/(4*unit));
+    const x=t=>duration?t/duration:0,y=n=>1-n/peak;
+    $('rvScale').innerHTML=Array.from({length:5},(_,i)=>'<span style="top:'+i*25+'%">'+fmt(peak*(4-i)/4)+'</span>').join('');
+    const count=Math.min(6,Math.max(1,Math.floor(duration)));
+    $('rvAxis').innerHTML=Array.from({length:duration?count+1:1},(_,i)=>'<span>'+clock(duration*i/count)+'</span>').join('');
     $('rvGraph').innerHTML=sets.map((arr,j)=>{
-      const d=path(arr);
-      return '<path d="'+d+'L600 118H0Z" fill="currentColor" opacity=".1"/><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+      const path=arr.map((n,i)=>{
+        const left=(1000*x(times[i])).toFixed(3),height=(300*y(n)).toFixed(2);
+        return i&&step?'H'+left+'V'+height:(i?'L':'M')+left+' '+height;
+      }).join('')+(!duration?'H1000':'');
+      return '<path d="'+path+'V300H0Z" fill="currentColor" opacity=".08"/><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2.3" vector-effect="non-scaling-stroke"'+(j?' stroke-dasharray="7 3"':'')+'/>';
     }).join('');
-    const inspect=i=>{
-      const values=sets.map((a,j)=>side(sides[j])+'　'+fmt(a[i]));
-      $('rvMark').style.left=frac(i)*100+'%';
-      $('rvReadout').innerHTML='<b>'+values[0]+'</b><time>'+clock(samples[i].time)+'</time><b>'+values[1]+'</b>';
-      input.setAttribute('aria-valuetext',clock(samples[i].time)+' '+values.join(' '));
+    let cursor=latest,clearMark;
+    function inspect(time){
+      let lo=0,hi=latest;
+      while(lo<hi){
+        const mid=(lo+hi+1)>>1;
+        if(times[mid]<=time)lo=mid;else hi=mid-1;
+      }
+      if(!step){
+        if(lo<latest&&time>(times[lo]+times[lo+1])/2)lo++;
+        time=times[lo];
+      }
+      cursor=lo;
+      input.value=time;
+      const values=sets.map((a,j)=>{
+        const t=sides[j],label=resource===2?race(t).resource:race(t).name;
+        return side(t)+' · '+label+'　'+fmt(a[lo]);
+      });
+      $('rvMark').style.left=x(time)*100+'%';
+      $('rvReadout').innerHTML='<b>'+values[0]+'</b><time>'+clock(time)+'</time><b>'+values[1]+'</b>';
+      input.setAttribute('aria-valuetext',clock(time)+' '+values.join(' '));
+      clearMark?.(time);
+    }
+    input.max=duration;input.step=.05;input.disabled=!duration;
+    input.oninput=()=>inspect(+input.value);
+    input.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+      e.preventDefault();
+      const next=e.key==='ArrowRight'||e.key==='ArrowUp'?cursor+1:cursor-Number(times[cursor]>=+input.value);
+      inspect(times[Math.max(0,Math.min(latest,next))]);
     };
-    input.oninput=()=>inspect(+input.value);input.disabled=!latest;
-    const grid=$('rvGraph').parentElement;
     grid.onpointermove=grid.onclick=e=>{
-      const box=grid.getBoundingClientRect(),x=(e.clientX-box.x)/box.width;
-      const i=Math.min(latest,Math.max(0,Math.floor(duration*x/10)));
-      input.value=i<latest&&duration*x>(samples[i].time+samples[i+1].time)/2?i+1:i;
-      inspect(+input.value);
+      if(e.target.closest('.rvPin'))return;
+      const box=grid.getBoundingClientRect();
+      inspect(Math.min(duration,Math.max(0,duration*(e.clientX-box.left)/box.width)));
     };
-    inspect(latest);
+    inspect(duration);
+    if(!$('rvEvents'))return;
+    const indices=new Map(times.map((t,i)=>[t,i]));
+    const marks=curves.flatMap(({marks},j)=>marks.filter(m=>graph!=='spent'||!capitals||m.kind==='upgrade').map(m=>{
+      const t=sides[j],i=indices.get(m.time),unit=def(t,m).name;
+      const label=m.kind==='debut'?unit:m.kind==='build'?'建造'+unit:'升至'+DATA.upgrades[m.level-2].name;
+      const state={complete:'完成',cancelled:'取消',destroyed:'被毁',pending:'未完成'}[m.state];
+      const info=m.kind==='debut'?({initial:'开局',produced:'训练',reinforced:'增援'}[m.origin]+' · 首次登场'):
+        m.cost.map((n,k)=>n?n+['金','木',race(t).resource][k]:'').filter(Boolean).join(' ')+' · '+(m.end!=null?clock(m.end)+' ':'')+state;
+      return {j,i,label,info,kind:m.kind,left:x(m.time),top:y(sets[j][i]),time:clock(m.time),side:side(t)};
+    })).sort((a,b)=>a.i-b.i||a.j-b.j);
+    if(!marks.length){
+      $('rvEvents').parentElement.outerHTML=hint(graph==='army'?'本局没有战兵登场。':capitals?'本局没有主城升级支出。':'本局没有新建建筑或主城升级支出。');
+      return;
+    }
+    const list=$('rvEvents'),pins=$('rvPins'),groups=[];
+    // Co-located purchases and the opening roster share a pin, but retain
+    // separate selectable entries, including cancelled foundations.
+    list.innerHTML=marks.map((m,k)=>{
+      const last=groups.at(-1);
+      if(last&&last.i===m.i&&last.j===m.j&&last.kind===m.kind)last.keys.push(k);
+      else groups.push({...m,keys:[k]});
+      m.group=groups.length-1;
+      return '<button class="rvEvent rvSide'+m.j+'" data-index="'+k+'" aria-pressed="false">'+
+        '<span>'+m.time+' · '+m.side+'　<strong>'+m.label+'</strong></span><small>'+m.info+'</small></button>';
+    }).join('');
+    pins.innerHTML=groups.map((m,k)=>{
+      const label=m.keys.map(n=>marks[n].label).join('、');
+      const caption=m.keys.length===2&&m.kind==='debut'?label:m.label+(m.keys.length>1?' +'+(m.keys.length-1):'');
+      const tip=m.time+' '+m.side+' · '+label;
+      return '<button type="button" class="rvPin rvSide'+m.j+'" data-group="'+k+'" data-kind="'+m.kind+'" style="left:'+
+        m.left*100+'%;top:'+m.top*100+'%" aria-label="'+tip+'" title="'+tip+'"><span>'+caption+'</span><i></i></button>';
+    }).join('');
+    let selectedMark=-1;
+    function jump(k){
+      if(k<0||k>=marks.length)return;
+      if(selectedMark!==-1){
+        list.children[selectedMark].setAttribute('aria-pressed','false');
+        pins.children[marks[selectedMark].group].classList.remove('rvActive');
+      }
+      selectedMark=k;
+      const card=list.children[k];
+      card.setAttribute('aria-pressed','true');
+      pins.children[marks[k].group].classList.add('rvActive');
+      inspect(times[marks[k].i]);
+      list.scrollLeft=card.offsetLeft-(list.clientWidth-card.offsetWidth)/2;
+      $('rvEarlier').disabled=k===0;
+      $('rvLater').disabled=k===marks.length-1;
+    }
+    clearMark=time=>{
+      if(selectedMark<0||times[marks[selectedMark].i]===time)return;
+      list.children[selectedMark].setAttribute('aria-pressed','false');
+      pins.children[marks[selectedMark].group].classList.remove('rvActive');
+      selectedMark=-1;
+      $('rvEarlier').disabled=true;
+      $('rvLater').disabled=false;
+    };
+    $('rvEarlier').onclick=()=>jump(selectedMark-1);
+    $('rvLater').onclick=()=>jump(selectedMark+1);
+    $('rvEarlier').disabled=true;
+    list.onclick=e=>{
+      const el=e.target.closest('[data-index]');
+      if(el)jump(+el.dataset.index);
+    };
+    pins.onclick=e=>{
+      const el=e.target.closest('[data-group]');
+      if(!el)return;
+      const keys=groups[+el.dataset.group].keys;
+      jump(keys[(keys.indexOf(selectedMark)+1)%keys.length]);
+    };
+    // Fit labels inside the plot. Pins with crowded neighbours stay
+    // selectable here and in the chronologically ordered strip.
+    function place(){
+      const w=grid.clientWidth,h=grid.clientHeight,occupied=[];
+      const rects=groups.map((g,k)=>{
+        const tag=pins.children[k].firstChild;
+        return {tag,x:w*g.left,y:h*g.top,width:tag.offsetWidth,height:tag.offsetHeight,upgrade:g.kind==='upgrade'};
+      });
+      rects.sort((a,b)=>Number(b.upgrade)-Number(a.upgrade));
+      for(const r of rects){
+        const {tag,x,y,width,height}=r;
+        const left=Math.max(0,Math.min(w-width,x-width/2)),right=left+width;
+        tag.style.left=(left-x)+'px';
+        tag.style.top=(y>height+10?-height-9:9)+'px';
+        tag.classList.add('rvCrowded');
+        const link=tag.nextSibling;
+        link.style.height='0';
+        const slots=[y-height-9,y+9];
+        if(r.upgrade||graph==='army')for(let n=1;n<=3;n++)slots.push(y-height-9-n*(height+5),y+9+n*(height+5));
+        for(const top of slots){
+          const bottom=top+height;
+          if(top<0||bottom>h||occupied.some(b=>left<b.right+4&&right>b.left-4&&top<b.bottom+3&&bottom>b.top-3))continue;
+          if(rects.some(b=>b.x>=left-4&&b.x<=right+4&&b.y>=top-5&&b.y<=bottom+5))continue;
+          tag.style.top=(top-y)+'px';
+          tag.classList.remove('rvCrowded');
+          const above=top<y;
+          link.style.top=(above?bottom-y:6)+'px';
+          link.style.height=Math.max(0,above?y-bottom-6:top-y-6)+'px';
+          occupied.push({left,top,right,bottom});break;
+        }
+      }
+    }
+    plotObserver=new ResizeObserver(place);
+    plotObserver.observe(grid);
+    place();
   }
   function forces(){
     const rows=teams[selected].types.filter(a=>!!a.building===buildings).sort((a,b)=>b.score-a.score);

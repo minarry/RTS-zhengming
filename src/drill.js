@@ -188,7 +188,7 @@ function perform(d,key){
     d.feed=[];
     if(key==='I'){
       d.phase='confirm';
-      note('候选　'+names(u)+' · '+u.level+' 级','每种兵每局限晋升一次。阵亡 30 秒后可由其他兵种补位。确认晋升后普攻攻速提高 10%，并获得英雄技和所属流派的号令。');
+      note('候选　'+names(u)+' · '+u.level+' 级','每种兵每局限晋升一次。阵亡 30 秒后可由其他兵种补位。确认晋升后常驻减伤 30%，普攻攻速提高 10%，并获得英雄技和所属流派的号令。');
     }else if(key==='holdSeat'){
       d.phase='promote';
       note('已保留名额','名额仍在。若要晋升这名弩手，再按 I 打开名单。');

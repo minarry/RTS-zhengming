@@ -94,6 +94,8 @@ function tactics(game){
 
 // Deliberately overextend the commander for a one-star replay.
 function basic(s,m){
+  // Overextend with automatic protection disabled, as in the original replay.
+  s.command(0,{type:'autocast',ids:m.party.map(u=>u.id),what:'qOff'});
   order(s,m.party.slice(1),'attackMove',m.focus);
   order(s,[m.hero],'move',m.lane(2));
 }

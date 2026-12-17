@@ -10,9 +10,9 @@ require('./src/data.js');
 require('./src/validate.js');
 
 const TYPES = new Set(['base', 'house', 'barracks', 'temple', 'roost', 'tower',
-  'worker', 'melee', 'ranged', 'heavy', 'mage', 'flyer', 'vanguard', 'sage', 'relic', 'forge', 'shrine', 'warden', 'seeker', 'titan', 'avatar', 'depot']);
+  'worker', 'melee', 'ranged', 'heavy', 'mage', 'flyer', 'vanguard', 'sage', 'relic', 'forge', 'shrine', 'warden', 'seeker', 'titan', 'avatar', 'depot', 'station']);
 const ORDERS = new Set(['move', 'attackMove', 'attack', 'gather', 'stop', 'hold',
-  'build', 'train', 'research', 'upgrade', 'promote', 'rally', 'skill', 'advanced', 'autocast', 'cancel', 'surrender', 'talent', 'fortify', 'fallback']);
+  'build', 'train', 'research', 'upgrade', 'promote', 'rally', 'skill', 'advanced', 'autocast', 'cancel', 'surrender', 'talent', 'fortify', 'fallback', 'pack']);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp',
   '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
@@ -31,7 +31,7 @@ function gameOrder(c) {
       !ids.every(id => int(id, 1, 1e8)))) return null;
   if (target != null && !int(target, 0, 1e8)) return null;
   if (type==='autocast') {
-    if (!['qOn','qOff','eOn','eOff'].includes(what)) return null;
+    if (!['qOn','qOff','eOn','eOff','aidOn','aidOff'].includes(what)) return null;
   } else if (type==='talent' ? !['blade','ward','banner'].includes(what) : what != null && !TYPES.has(what)) return null;
   if ((x != null || y != null) && !(Number.isFinite(x) && Number.isFinite(y) &&
       Math.abs(x) < 256 && Math.abs(y) < 256)) return null;

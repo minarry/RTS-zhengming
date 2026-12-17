@@ -58,16 +58,19 @@ test('金身只计自身实际减免，扣除剑宗首击，穿护、敌工与�
   const {s,h,team,add,foe,hero,cast}=field(1),v=add('ranged',26,24,foe),a=add('melee',26);
   hero(h);s.players[team].tech.forge=1;cast();
   s._damage(v,a,30);assert.equal(h.lotus.extra,0);
-  assert.equal(s._damage(v,h,100),19);assert.equal(h.lotus.extra,16);
-  s._damage(v,h,10,1);s._damage(add('worker',27,24,foe),h,10);assert.equal(h.lotus.extra,16);
-  s._damage(v,h,100,.5);assert.equal(h.lotus.extra,39);
-  s._damage(v,h,190);assert.equal(h.lotus.extra,96);
+  // Hero and first-hit protection reduce the unguarded hit to 25. Only
+  // the additional 12 prevented by the active shield go into the reserve.
+  assert.equal(s._damage(v,h,100),13);assert.equal(h.lotus.extra,12);
+  s._damage(v,h,10,1);s._damage(add('worker',27,24,foe),h,10);assert.equal(h.lotus.extra,12);
+  s._damage(v,h,100,.5);assert.equal(h.lotus.extra,28);
+  s._damage(v,h,190);assert.equal(h.lotus.extra,89);
+  s._damage(v,h,60);assert.equal(h.lotus.extra,96);
 });
 test('先自疗 32，起势与禁法均阻止还愿。第二次 E 不刷新号令、队友护体与冷却',()=>{
   const {s,h,add,hero,foe,cast,cmd,step,log}=field(),v=add('heavy',26,24,foe),a=add('heavy',22),b=add('titan',24,26);
   hero(h);h.hp-=70;a.hp=10;b.hp=80;a.cd=16;cast();
   assert.equal(h.hp,h.maxHp-38);assert.equal(a.hp,10);
-  s._damage(v,h,230);assert.match(cmd(h,'advanced'),/起势/);
+  s._damage(v,h,320);assert.match(cmd(h,'advanced'),/起势/);
   step(12);h.silenceTime=1;assert.match(cmd(h,'advanced'),/禁法/);h.silenceTime=0;
   const cd=h.advancedCd,guard=a.guardTime,q=a.cd;
   cast();assert.equal(a.hp,70);assert.equal(b.hp,116);assert.equal(a.guardTime,guard);
@@ -81,7 +84,7 @@ test('还愿按再按时的位置，限普通地面战兵，超距或没有伤�
   hero(u);hero(h);for(const x of [u,add('worker',23),add('flyer',22)])x.hp=1;
   cast();step(13);assert.match(cmd(h,'advanced'),/尚未/);s._damage(v,h,100);
   const a=add('ranged',28.251);a.hp=16;assert.match(cmd(h,'advanced'),/靠近/);
-  assert.ok(h.lotus);a.x=28.25;cast();assert.equal(a.hp,62);assert.equal(u.hp,1);
+  assert.ok(h.lotus);a.x=28.25;cast();assert.equal(a.hp,48);assert.equal(u.hp,1);
 });
 test('金身过期、破护、阵亡均清空，复盘不把储量当治疗',()=>{
   for(const mode of ['end','break','lost']){
@@ -90,7 +93,7 @@ test('金身过期、破护、阵亡均清空，复盘不把储量当治疗',()=
     if(mode==='lost')s._damage(v,h,5000);
     if(mode==='break')h.guardTime=0;
     step(mode==='end'?101:1);
-    assert.ok(!h.lotus);assert.equal(log().mode,mode);assert.equal(log().amount,0);assert.equal(log().extra,46);
+    assert.ok(!h.lotus);assert.equal(log().mode,mode);assert.equal(log().amount,0);assert.equal(log().extra,32);
   }
 });
 test('双自动与电脑只在看见接战后开盾，急救优先、缺血明王守盾到最后一秒',()=>{

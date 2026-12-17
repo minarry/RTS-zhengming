@@ -119,7 +119,7 @@ function open(g,ops){
   };
   const restore=()=>{g.council=null;ops.resume()};
   modal(realm.title+' · 科技分途',
-    '<div class="readingPane"><div id="cCapital"></div><div id="cTop"><span>二级开放初阶与特殊建筑。完成一路初阶后再研究另一路，耗时减半。三级可训高阶兵，建成<b>'+g.defs.relic.name+'</b>后可专精一路。</span><strong id="cFunds"></strong></div>'+
+    '<div class="readingPane"><div id="cCapital"></div><div id="cTop"><span>二级可建<b>'+g.defs.station.name+'</b>（工人 W）。两路初阶兼修，第二路耗时减半。三级可训高阶兵，建成<b>'+g.defs.relic.name+'</b>后可专精一路。</span><strong id="cFunds"></strong></div>'+
     '<div id="pathCards"></div><div id="cIntel"></div></div><div id="cBottom"><button class="small" id="cAtlas">'+icon('book')+' 查看完整科技树</button><span>'+
     (g.net?'联机对战仍在继续':'单机已暂停')+'　·　F4 返回战场</span></div>',restore,true);
   $('panel').className='wide council';
@@ -138,7 +138,7 @@ function open(g,ops){
     restore();
     ops.execute(job);
   };
-  listen('cAtlas',()=>{g.council=null;book(()=>open(g,ops),g.race,true,g.p)});
+  listen('cAtlas',()=>{g.council=null;book(()=>open(g,ops),g.race,true,g.p,g.sim)});
 }
 function confirm(g,b,accept,resume){
   const p=paths(g)[b.type],lv=p.levels[1],alt=paths(g)[other(b.type)];

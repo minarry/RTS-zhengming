@@ -5,7 +5,7 @@ for(const file of ['data','affinity','terrain','sim','missions','annals'])requir
 
 const {alive,distance,order,play,tactics,basic}=require('./mission-player');
 function chapter(r,i,choice=0,assist=false){
-  const cfg=StoryMission.config(r,i,choice,assist),s=new Sim(cfg);
+  const cfg=StoryMission.config(r,i,choice,assist),s=new Sim({...cfg,humanTeams:[0]});
   return {s,m:new StoryMission(s,cfg.story)};
 }
 

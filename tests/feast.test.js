@@ -48,15 +48,15 @@ test('抢食的 2 秒、4 格、4 级均有界限，自己击杀叠加种族回�
     const u=worker?add('worker',23,24,opp):t;
     u.hp=15;h.hp=30;order(h,'attack',{target:u.id});order(h,'skill');
     assert.equal(u.hp,0);assert.equal(ledger.records.get(h.id).scrapHp||0,worker?0:18);
-    assert.equal(h.hp,30+12+(worker?0:18)+(h.level-1)*19);
+    assert.equal(h.hp,30+12+(worker?0:18)+(h.level-1)*24);
   }
 });
 test('饕餮按汲取前血量执行还魂，单纯精神伤害被机械免疫',()=>{
-  for(const hp of [87,88]){
+  for(const hp of [106,107]){
     const {h,t,promote,E}=field();
     promote(h);h.hp=hp;h.slowTime=h.rootTime=2;
-    E();assert.equal(h.hp,hp+24+(hp<88?24:12));
-    assert.equal(h.slowTime,hp<88?0:2);assert.equal(h.rootTime,hp<88?0:2);
+    E();assert.equal(h.hp,hp+24+(hp<107?24:12));
+    assert.equal(h.slowTime,hp<107?0:2);assert.equal(h.rootTime,hp<107?0:2);
     assert.ok(t.feast);assert.equal(h.furyTime,4);
   }
   const {s,t,h,add,opp,promote}=field();promote(h);t.x=36;

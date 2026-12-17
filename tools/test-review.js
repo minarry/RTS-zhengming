@@ -17,6 +17,7 @@ const entry=path.resolve(__dirname,'..',process.argv[2]||'index.html');
     const click=sel=>page.click(sel);
     const select=key=>click('[data-review="'+key+'"]');
     const contents=sel=>page.textContent(sel);
+    const shot=name=>process.env.RTS_SCREEN_DIR&&page.screenshot({path:path.join(process.env.RTS_SCREEN_DIR,'review-'+name+'.png')});
     const checkCanvas=async sel=>{
       const pixels=await page.locator(sel).evaluate(el=>{
         const c=document.createElement('canvas');c.width=c.height=40;
@@ -78,7 +79,17 @@ const entry=path.resolve(__dirname,'..',process.argv[2]||'index.html');
       command(barracks,'cancel');
       command(barracks,'train','melee');
       command(find(0,'base'),'upgrade');
-      for(let i=0;i<610;i++)s.step();
+      for(let i=0;i<610;i++){
+        if(i===155){
+          const pos=s.map.spawns[1],w=find(1,'worker');
+          const site=Array.from({length:17*17},(_,n)=>({x:pos.x+n%17-8,y:pos.y+Math.floor(n/17)-8}))
+            .find(p=>s.canBuild(1,'house',p.x,p.y));
+          const error=s.command(1,{type:'build',ids:[w.id],...site,what:'house'});
+          if(error)throw Error(error);
+        }
+        if(i===337)s._spawn(1,'mage',find(1,'barracks'));
+        s.step();
+      }
       for(let i=0;i<4;i++)s._damage(arch,s._spawn(1,'melee',arch),10000);
       command(arch,'promote');
       command(arch,'talent','banner');
@@ -89,7 +100,7 @@ const entry=path.resolve(__dirname,'..',process.argv[2]||'index.html');
         refund:us.melee.cost,balance:s.players.flatMap(p=>p.res),gathered:s.players.flatMap(p=>p.gathered),tick:s.tick};
     });
     await review(1,true,'攻破敌城'); // automatic transition
-    assert.equal(await contents('.rvRibbon b'),'全场最佳');
+    assert.equal(await contents('.rvRibbon b'),'己方首功');
     assert.equal(await contents('.rvBio h2'),data.heroName);
     await select('spot:1');assert.equal(await contents('.rvBio h2'),data.enemyName);
     assert.match(await contents('.rvRibbon'),/对手首功/);
@@ -104,18 +115,41 @@ const entry=path.resolve(__dirname,'..',process.argv[2]||'index.html');
     for(const text of ['二级主城','晋升','统御','攻破敌城'])assert(log.includes(text),text);
 
     await select('tab:1');
+    assert.equal(await page.locator('.rvMoney').count(),0);
+    assert.equal(await page.locator('#rvSpot').isVisible(),false);
+    assert((await page.locator('#rvGraph').boundingBox()).height>200);
+    await select('graph:account');
+    assert.equal(await page.locator('#rvGraph').count(),0);
     const money=await table('.rvMoney');
     assert.deepEqual(money['采集'],data.gathered);
     assert.deepEqual(money['结余'],data.balance);
     assert.deepEqual(money['返还'].slice(0,3),data.refund);
+    await select('graph:gathered');
     assert.equal(await page.locator('#rvGraph path[stroke]').count(),2);
     await page.locator('#rvAt').press('Home');
     assert.equal(await contents('#rvReadout time'),'00:00');
     await select('graph:spent');await select('res:1');
+    assert.match(await contents('#rvEvents'),/升至二级主城/);
+    assert.match(await contents('#rvEvents'),/建造菌苔巢.*完成/);
+    assert.equal(await page.locator('[data-kind=upgrade]').count(),1);
+    await click('[data-kind=upgrade] span');
+    assert.equal(await page.locator('.rvEvent[aria-pressed=true]').count(),1);
+    await click('#rvLater');
+    await shot('spent');
+    await select('capitals');
+    assert.equal(await page.locator('.rvEvent').count(),1);
+    assert.match(await contents('#rvEvents'),/升至二级主城/);
+    await select('capitals');
     await select('graph:balance');await select('res:2');
     await page.locator('#rvAt').press('End');
     assert.equal(await contents('#rvReadout time'),await contents('.rvClock b'));
-    for(const key of ['workers','army','prestige'])await select('graph:'+key);
+    await select('graph:workers');await select('graph:army');
+    assert.equal(await page.locator('.rvEvent').count(),5);
+    assert.match(await contents('#rvEvents'),/九尾巫狐/);
+    assert.doesNotMatch(await contents('#rvEvents'),/墨工|穿山甲/);
+    await click('.rvEvent:last-child');
+    await shot('army');
+    await select('graph:prestige');
     assert.doesNotMatch(await page.innerHTML('#rvGraph'),/NaN|Infinity/);
 
     await select('tab:2');
@@ -141,6 +175,11 @@ const entry=path.resolve(__dirname,'..',process.argv[2]||'index.html');
       await page.setViewportSize({width,height});
       for(let i=0;i<5;i++){
         await select('tab:'+i);
+        if(i===1){
+          await select('graph:spent');
+          assert.equal(await page.getAttribute('[data-review="res:1"]','aria-pressed'),'true');
+          await shot('spent-'+width);
+        }
         const issue=await page.evaluate(()=>{
           // The background of rvPage intentionally bleeds past the viewport.
           // Tables can scroll inside their own wrappers, never the whole page.
@@ -173,10 +212,13 @@ const entry=path.resolve(__dirname,'..',process.argv[2]||'index.html');
     await page.waitForFunction(()=>window.probe.match?.sim.tick>0&&!window.probe.match.ended);
     await page.evaluate(()=>{
       const s=window.probe.match.sim;
+      s._damage(s.entities.find(u=>u.team===0&&u.type==='ranged'),s.entities.find(u=>u.team===1&&u.type==='melee'),5);
       s._damage(s.entities.find(u=>u.team===1&&u.type==='melee'),s.get(s.players[0].base),10000);
     });
     await review(3,false,'主城失守','key');
-    assert.match(await contents('.rvBio'),/对手/);
+    assert.match(await contents('.rvBio h2'),/神机连弩手/);
+    assert.equal(await contents('.rvRibbon b'),'己方首功');
+    await select('spot:1');assert.match(await contents('.rvBio'),/对手/);
     await select('tab:1');assert.equal(await page.locator('[data-review="graph:prestige"]').count(),0);
     await click('#leave');await page.waitForSelector('#home');
     assert.equal(await page.locator('#rvPage,#reviewFilm').count(),0);

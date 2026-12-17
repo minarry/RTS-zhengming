@@ -26,7 +26,7 @@ const pin=(s,h,t)=>assert.equal(s.command(h.team,{ids:[h.id],type:'attack',targe
 
 const strike=(s,a,t)=>s._strike(a,t,DATA.races[a.race].defs[a.type]);
 const hp=(a,n,m)=>{a.maxHp=m;a.hp=n;return a};
-test('判官和专精的两个不同低血门槛，晋升只改变间隔和英雄能力',()=>{
+test('判官和专精的两个不同低血门槛，晋升回满生命且保留射程与攻击力',()=>{
   const {s,h,d,hero,add,foe,cmd}=field();
   assert.deepEqual([d.time,d.pop,h.hp,h.damage,h.radius,s.attackRange(h),s.moveSpeed(h)],[21,3,166,24,.37,7.35,1.68]);
   const target=add('ranged',30,24,foe);
@@ -37,9 +37,9 @@ test('判官和专精的两个不同低血门槛，晋升只改变间隔和英�
   assert.equal(strike(s,h,hp(target,70,200)),34);
   assert.equal(strike(s,h,hp(target,69,200)),55);
   assert.ok(cmd(h,'promote'));s._xp(h,280);
-  assert.deepEqual([h.level,h.maxHp,h.damage,s.attackInterval(h,d)],[4,246,35,1.7]);
+  assert.deepEqual([h.level,h.maxHp,h.damage,s.attackInterval(h,d)],[4,266,35,1.7]);
   h.hp-=30;assert.equal(cmd(h,'promote'),'');
-  assert.deepEqual([h.hp,h.damage,s.attackRange(h),s.attackInterval(h,d)],[216,35,7.35,1.7/1.1]);
+  assert.deepEqual([h.hp,h.damage,s.attackRange(h),s.attackInterval(h,d)],[299,35,7.35,1.7/1.1]);
   assert.equal(s.skillCooldown(h,'skill'),21);assert.equal(s.skillCooldown(h,'advanced'),38);
 });
 

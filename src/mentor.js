@@ -221,7 +221,7 @@ function describe(id,a,v){
     case 'cast':return quick('选战兵，接敌按 Q。'+tricks[race],'army','选全军',hasFighter?highlight('skill'):mark);
     case 'auto':{
       const hasQ=army.some(e=>e.autoQ);
-      return quick('选中战兵，按 D 切换自动战技，F 预设自动英雄技，晋升后生效。新兵默认手动。'+(hasQ?'可右击技能按钮切换。':'自动开启后仍能手动放招。'),'army','选全军',hasFighter?highlight(hasQ?'advanced':'skill'):mark);
+      return quick('选中战兵，按 D 切换自动战技，F 预设自动英雄技，晋升后生效。部分战技默认自动。'+(hasQ?'可右击技能按钮切换。':'自动开启后仍能手动放招。'),'army','选全军',hasFighter?highlight(hasQ?'advanced':'skill'):mark);
     }
     case 'compare':return open('按 K 对照普攻、Q、E 的预计伤害。机械和建筑免疫精神。打机械优先元素，攻建筑优先物理，混合技分开计算。','查看克制','matchups');
     case 'counter':{
@@ -242,7 +242,7 @@ function describe(id,a,v){
         if(p.heroCooldowns.length&&!s.openHeroSlots(team))return view('还需 '+s.heroTimers(team)[0]+' 秒恢复一个英雄席位。提前准备其他兵种的 4 级老兵，届时按 I 晋升。');
         if(p.heroes===3)return view('已有 3 名英雄在场。按 R 撤回生命不超过一半的伤员。阵亡 30 秒后可由其他兵种补位。');
         if(p.heroes>=p.tier&&eligible.length)return upgrade('英雄名额已满。');
-        return quick('击败守兽和敌军，保住老兵。4 级起按 I 确认晋升、L 选天赋。同兵种全局仅一次，名额随主城等级增至 3 个。','army','选全军',mark);
+        return quick('击败守兽和敌军，保住老兵。4 级起按 I 晋升，回满生命并常驻减伤 30%。L 选天赋。同兵种全局仅一次，名额随主城等级增至 3 个。','army','选全军',mark);
       }
       const title=d[pending.type].name;
       return open(title+'已晋升。按 L 选择'+(d[pending.type].range>2?'破军，提高伤害并延长远程普攻射程。':'金身减少承伤，或选统御提高周围友军攻速。')+'每名英雄只能选一次。','学习天赋','learnTalent');

@@ -2,7 +2,7 @@
 // Timing is slowed down for readability. The straw target is only a visual aid.
 (() => {
 'use strict';
-const all=['worker','melee','ranged','vanguard','heavy','mage','flyer','sage','warden','titan','seeker','avatar','base','house','barracks','temple','roost','tower','relic','forge','shrine','depot'];
+const all=['worker','melee','ranged','vanguard','heavy','mage','flyer','sage','warden','titan','seeker','avatar','base','house','barracks','temple','roost','tower','relic','forge','shrine','depot','station'];
 const hues=['#ddb05a','#f57533','#77e0da','#db94ec'];
 const themes=['#264341','#482727','#1c4152','#312241'];
 function target(c,x,y,t,hit){
@@ -952,9 +952,9 @@ function draw(c,r,type,clock,mode,team=0){
   }
   c.restore()
 }
-function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
+function open(back,race=UI.S.race,showPaths=false,player=null,initial=null,sim=null){
   const {$,modal,pic,renderPics,stats,cost}=UI;
-  let r=race,idx=1,mode='',began=0,last=-100,pathsVisible=showPaths,techSnapshot='';
+  let r=race,idx=1,mode='',began=0,last=-100,pathsVisible=showPaths,treeFocus=initial?.type;
   modal('四族异闻录',`
     <div id="atlasHeader">
       <div class="tabs" id="factions" aria-label="选择种族"></div>
@@ -1028,18 +1028,24 @@ function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
     roster.children[idx].focus?.({preventScroll:true});
     roster.children[idx].scrollIntoView?.({block:'nearest'});
   };
-  const tech=()=>player?.race===r?player.tech:null;
-  const mark=()=>tech()?`${tech().forge}/${tech().shrine}`:'';
+  const explorer=TechTree.mount(tree,player,sim,(type,demo)=>{
+    switchView(false);
+    detail(all.indexOf(type));
+    treeFocus=type;
+    if(demo)$('exhibit').children[demo].click();
+    showDetail();
+  });
   const routeLink=t=>`<button class="route" data-route="${t}">${DATA.races[r].defs[t].name}</button>`;
   function wireLinks(el){
     el.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{
       switchView(false);
-      detail(all.indexOf(b.dataset.route));
+      treeFocus=b.dataset.route;
+      detail(all.indexOf(treeFocus));
       showDetail();
     });
-    el.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>switchView(true));
+    el.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>switchView(true,b.dataset.target||b.dataset.path));
   }
-  function switchView(paths){
+  function switchView(paths,key){
     impactAt=0;closeSpeech();
     pathsVisible=paths;
     $('codexBody').hidden=paths;
@@ -1048,57 +1054,13 @@ function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
       $(id).classList.toggle('active',active);
       $(id).setAttribute('aria-pressed',String(active));
     }
-    if(paths)renderPaths();
+    if(paths)explorer.show(r,key);
     box.scrollTop=body.scrollTop=tree.scrollTop=entry.scrollTop=0;
   }
   $('atlasUnits').onclick=()=>switchView(false);
-  $('atlasPaths').onclick=()=>switchView(true);
+  $('atlasPaths').onclick=()=>switchView(true,pathsVisible?null:treeFocus);
 
-  // Build prerequisite chains from the actual build graph, including cases
-  // such as the beast clan's second school which skips the temple entirely.
-  function renderPaths(){
-    const {defs,paths,resource}=DATA.races[r],levels=tech();
-    techSnapshot=mark();
-    const school=key=>{
-      const d=defs[key],path=paths[key],other=key==='forge'?'shrine':'forge';
-      const order=new Set();
-      const visit=t=>{if(!order.has(t)){defs[t].requires.forEach(visit);order.add(t)}};
-      visit(key);
-      const chain=[...order].map(routeLink).join('<i aria-hidden="true">→</i>');
-      const node=t=>{
-        const unit=defs[t];
-        const label=unit.building?'二级主城':unit.tech?'三级主城 + 初阶':'建成可招募';
-        return `<button class="schoolNode" data-route="${t}" title="查看${unit.name}详情">
-          ${pic(r,t)}<strong>${unit.name}</strong><small>${label}</small>
-        </button>`;
-      };
-      const level=(research,n)=>{
-        const done=levels?.[key]>n,blocked=n===1&&levels?.[other]===2;
-        const note=done?'已生效':blocked?'已封锁':n?'二选一':'可兼修';
-        return `<div class="study${done?' learned':blocked?' barred':''}">
-          <div class="rankMark" aria-label="${n?'二阶专精':'初阶'}">${n?'Ⅱ':'Ⅰ'}</div>
-          <div class="studyRow">
-            <strong>${research.name}</strong><span class="tag">${note}</span>
-            <span class="ledger">${cost(research)}</span>
-          </div>
-          <p>${research.desc}</p>
-        </div>`;
-      };
-      return `<article class="school ${key}">
-        <div class="schoolHead"><h3>${path.name}</h3><p>${path.desc} 号令「${path.call.name}」初阶${path.call.bonus}。</p></div>
-        <div class="schoolChain">${chain}</div>
-        <div class="schoolUnits">${[key,...d.trains].map(node).join('')}</div>
-        <div class="buildingPrice">建造${d.name}<span class="ledger">${cost(d)}</span></div>
-        <div class="studies">${path.levels.map(level).join('')}</div>
-      </article>`;
-    };
-    tree.innerHTML=`<div class="pathRules">
-        <span>${icon('rank')}选主城按 U 升级。二级开放初阶，三级解锁高阶兵与专精。选路线建筑按 D 研究。<b>先完成一支初阶，再排另一支初阶只需一半时间</b>。建成${routeLink('relic')}后，<b>二阶专精二选一</b>。</span>
-        <span class="materials">${icon(0)}金矿 ${icon(1)}灵木 ${icon(2)}${resource}</span>
-      </div>${school('forge')}${school('shrine')}`;
-    renderPics(tree);
-    wireLinks(tree);
-  }
+
   function update(){
     box.className='wide catalog race'+r;
     const race=DATA.races[r],defs=race.defs;
@@ -1115,6 +1077,7 @@ function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
     renderPics(roster);
     catalog.scrollTop=0;
     [...roster.children].forEach((b,i)=>b.onclick=()=>{
+      treeFocus=all[i];
       detail(i);
       showDetail();
     });
@@ -1128,10 +1091,11 @@ function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
     if(d.requires.length)items.push('需有 '+d.requires.map(routeLink).join('、'));
     if(d.tech){
       const [school,n]=d.tech;
-      items.push(`需先研究 <button class="route" data-path="${school}">${paths[school].levels[n-1].name}</button>`);
+      items.push(`需先研究 <button class="route" data-path="${school}" data-target="${school+n}">${paths[school].levels[n-1].name}</button>`);
     }
     if(paths[key])items.push(`<button class="pathJump" data-path="${key}">${icon('lan')}${paths[key].name}路线</button>`);
     if(d.trains.length)items.push('<span>可招募</span> '+d.trains.map(t=>'<span>'+routeLink(t)+(defs[t].tech?'（三级主城 + 初阶）':defs[t].tier?'（三级主城）':'')+'</span>').join(' '));
+    if(!paths[key])items.push(`<button class="pathJump" data-path="${type}">${icon('lan')}定位科技树</button>`);
     return items.map(t=>'<div>'+t+'</div>').join('');
   }
   // A separate E sheet keeps the three parts of the ultimate together and
@@ -1156,7 +1120,7 @@ function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
       `<p class="ability"><b>E · ${e.name}</b> ${cd(e)}　${e.baseDesc}${e.parts?'（'+Affinity.describe(e.parts)+'）':''}</p>
        <p class="ability"><b>${e.signature.name}${e.lamp?' · '+e.lamp.name:e.flood?' · '+e.flood.name:e.watchfire?' · '+e.watchfire.name:e.zenith?' · '+e.zenith.name:e.recoil?' · '+e.recoil.name:e.wingcut?' · '+e.wingcut.name:e.paper?' · '+e.paper.name:''}</b>　${e.signature.desc}${timing}</p>
        <p class="ability call"><b>号令${e.flood?' · 近身':''}</b>${e.callDesc}</p>`:skill?
-      `${numbers}<p class="ability"><b>Q · ${d.skill.name}</b> ${cd(d.skill)}　${d.skill.desc}</p>
+      `${numbers}<p class="ability"><b>Q · ${d.skill.name}</b> ${cd(d.skill)}　${d.skill.autoDefault?'默认自动 · ':''}${d.skill.desc}</p>
        ${d.skill.timing?'<p class="ability"><b>自动战技</b>　'+d.skill.timing+'</p>':''}${trait}`:
       `${numbers}
        <p class="ability"><b>${Affinity.label(d)}</b>　<small>${Affinity.hint(d)}　${Affinity.offense(d)}</small></p>
@@ -1226,7 +1190,7 @@ function open(back,race=UI.S.race,showPaths=false,player=null,initial=null){
     }
     if(pathsVisible){
       // The simulation can keep running while the guide is open in LAN mode.
-      if(techSnapshot!==mark())renderPaths()
+      explorer.refresh(t);
     }else if(t-last>=32){draw(c,r,all[idx],Math.max(0,(t-began)/1000),mode);last=t}
     requestAnimationFrame(animate)
   }

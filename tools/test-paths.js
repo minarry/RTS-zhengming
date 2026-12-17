@@ -35,7 +35,7 @@ const html=fs.readFileSync(path.resolve(__dirname,'../Sixiang-Conquest.html'),'u
   await click('#codex');
   for(let i=1;i<=4;i++){
     await click('#factions button:nth-child('+i+')');
-    assert.equal(await page.locator('#roster button').count(),22);
+    assert.equal(await page.locator('#roster button').count(),23);
     await click('#roster [data-unit-type="avatar"]');
     await click('#exhibit button:last-child');
     if(i===1)await shot('unit');
@@ -49,10 +49,17 @@ const html=fs.readFileSync(path.resolve(__dirname,'../Sixiang-Conquest.html'),'u
   assert.equal(await page.evaluate(()=>match.bot.personality),'hero');
   await key('F1');
   await fits('#orders');await shot('worker');
-  assert.equal(await page.locator('#orders .job').count(),15);
+  assert.equal(await page.locator('#orders .job').count(),16);
   await key('F4');
   await fits('#panel');await shot('council');
   await click('#cAtlas');assert(await page.locator('#techAtlas').isVisible());
+  assert.match(await page.locator('.ttLegend').innerText(),/本局进度/);
+  await click('[data-tech=avatar]');
+  assert.match(await page.locator('.ttInfo').innerText(),/本局待付/);
+  assert.match(await page.locator('.ttInfo').innerText(),/尚缺/);
+  await click('#factions .race1');
+  assert.doesNotMatch(await page.locator('#techAtlas').innerText(),/本局待付|本局进度|尚缺/);
+  await click('#factions .race0');
   await key('Escape');
   await click('[data-order="forge"]');
   assert(await page.locator('#buildhint').isVisible());
@@ -108,6 +115,12 @@ const html=fs.readFileSync(path.resolve(__dirname,'../Sixiang-Conquest.html'),'u
   await page.waitForFunction(()=>match.sim.tick%8===0 || match.sim.tick%8===1);
   await key('F4');assert.equal(await page.locator('.cLevel.blocked').count(),1);
   assert(!(await page.locator('#cIntel').textContent()).includes('祖骨山'));
+  await click('#cAtlas');await click('[data-tech=shrine2]');
+  assert.match(await page.locator('.ttWarning').innerText(),/本局锁定/);
+  await click('[data-mode=compare]');
+  assert.equal(await page.locator('.study.learned').count(),3);
+  assert.equal(await page.locator('.study.barred').count(),1);
+  await key('Escape');
   await key('F4');
   await page.evaluate(()=>{
     const g=match;

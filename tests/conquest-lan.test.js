@@ -15,7 +15,7 @@ test('LAN peers agree on talents, retreat, fortification, tide, scoring and wild
   const states=[0,1].map(()=>({frames:[],results:[],errors:[]}));
   const clients=states.map(a=>new Lan({
     onStart(c){
-      const s=a.sim=new Sim(c);
+      const s=a.sim=new Sim({...c,humanTeams:[0,1]});
       a.hero=s.entities.find(e=>e.team===0&&e.type==='melee');
       s._xp(a.hero,280);
       a.hero.hp=10;
@@ -48,6 +48,10 @@ test('LAN peers agree on talents, retreat, fortification, tide, scoring and wild
   await clients[0].send({type:'promote',ids:[hero.id]});
   await clients[0].send({type:'upgrade',ids:[sim.players[0].base]});
   await wait(a=>a.results.length===2);
+  for(const a of states){
+    assert.equal(a.hero.hp,a.hero.maxHp);
+    a.hero.hp=10; // A new wound after promotion makes the retreat legal.
+  }
   await Promise.all([
     clients[0].send({type:'talent',ids:[hero.id],what:'banner'}),
     clients[0].send({type:'fallback',ids:[hero.id]}),
@@ -59,7 +63,7 @@ test('LAN peers agree on talents, retreat, fortification, tide, scoring and wild
   for(const a of states){
     assert.deepEqual(a.results,Array(7).fill(''));
     assert.equal(a.hero.autoE,true);
-    assert.equal(a.hero.autoQ,false);
+    assert.equal(a.hero.autoQ,true);
     assert.equal(a.hero.talent,'banner');
     assert.equal(a.hero.order.type,'move');
     assert.ok(a.sim.war.shield[1]>a.sim.time);

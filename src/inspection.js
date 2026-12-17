@@ -54,9 +54,9 @@ function mount(id,markup){
   hint('overview','生产总览','查看所有己方工地、训练、研究和主城升级，点击一行可定位到对应建筑。');
   if(scroll&&id.startsWith('group:'))root.querySelector('.inspectRoster').scrollTop=scroll;
 }
-function meter(id,label,symbol){
+function meter(id,label,symbol,note=''){
   return '<div class="inspectMeter '+id+'" role="meter" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="100" data-hint="'+id+'">'+
-    field(id+'Fill','i')+line(symbol,label)+field(id,'b')+'</div>';
+    field(id+'Fill','i')+line(symbol,label)+field(id,'b')+(note?'<em>'+note+'</em>':'')+'</div>';
 }
 function fill(id,v,s){
   const bar=fields[id+'Fill'],amount=Math.min(100,100*v);
@@ -69,7 +69,7 @@ function health(e,hostile=false){
   const value=e.hp/e.maxHp;
   fill('life',value,hp(e));
   fields.lifeFill.parentElement.classList.toggle('hurt',hostile||value<=.3);
-  hint('life','生命　'+hp(e),'剩余 '+pct(value)+(e.building?' · 工人右键可续建或修缮。':''));
+  hint('life','生命　'+hp(e),'剩余 '+pct(value)+(e.hero?'<br>英雄常驻减伤 '+Affinity.heroReduction+'%，与护甲、护体和天赋按比例叠加。':'')+(e.building?' · 工人右键可续建或修缮。':''));
 }
 function frame(e,body,production=false){
   return '<button class="inspectArt" data-unit="'+e.id+'" data-hint="portrait" aria-label="定位当前目标">'+
@@ -332,7 +332,19 @@ function status(g,e){
   for(const [k,label] of [['guardTime','护体'],['furyTime','激励'],['burnTime','灼烧'],['weakTime','虚弱']]){
     if(e[k]>0)a.push(label+' '+seconds(e[k]));
   }
-  if(zone)a.push(['驿道','泥沼','望台'][zone.kind]);
+  if(zone)a.push(Lands.herbs[zone.kind].name);
+  if(g.sim.onCamp(e))a.unshift(e.progress===1?'营坪 · 视野 +2':'营坪 · 施工 +50%');
+  if(e.huntUntil>g.sim.time)a.unshift((e.huntReady?'逐猎 · 可截击 ':'逐猎 · 疾行 ')+seconds(e.huntUntil-g.sim.time));
+  else if(e.team===g.team&&e.huntAgain>g.sim.time)a.push('逐猎冷却 '+seconds(e.huntAgain-g.sim.time));
+  else if(e.inDrums&&e.team===g.team)a.push('离圈再入可逐猎');
+  if(e.type==='station'&&e.progress===1){
+    if(e.packAt)a.unshift('拔营中 · 受击取消');
+    else if(e.team===g.team){
+      if(e.race===2)a.unshift(g.sim.stations[e.team].some(b=>b!==e&&b.progress===1&&!b.packAt)?'双星联通':'单枢接力');
+      if(e.race===3)a.unshift('存魂 '+e.souls.length+'/2'+(e.souls.length?' · '+seconds(e.souls[0]-g.sim.time):''));
+      if(e.readyAt>g.sim.time)a.unshift('冷却 '+seconds(e.readyAt-g.sim.time));
+    }
+  }
   if(e.team===g.team&&!e.building){
     if(g.sim.canCounter(e))a.unshift('可反击 · A');
     if(!e.hero&&e.level>=4&&!g.sim.promoteError(e))a.unshift('可晋升 · I');
@@ -343,14 +355,14 @@ function statusLine(g,e,d,fallback){
   const state=status(g,e);
   const armor=Affinity.defense(d),attack=d.basic?' · '+d.attackType:'';
   html('state',line('guard',armor+attack)+'<b class="'+(state?'active':'')+'">'+(state||fallback)+'</b>');
-  hint('state',Affinity.label(d),Affinity.hint(d)+'<br>'+fallback+(state?'<br>'+state:''));
+  hint('state',Affinity.label(d),Affinity.hint(d)+(e.hero?'<br>英雄额外减伤 '+Affinity.heroReduction+'%，对所有伤害生效。':'')+'<br>'+fallback+(state?'<br>'+state:''));
 }
 const stateBar='<div class="inspectLine" data-hint="state" data-field="state"></div>';
 function fighter(g,e,d){
   const own=e.team===g.team;
-  mount('unit:'+e.id+':'+e.hero,()=>frame(e,meter('life','生命','heart')+meter('xp','经验','rank')+
+  mount('unit:'+e.id+':'+e.hero,()=>frame(e,meter('life','生命','heart',e.hero?'减伤 '+Affinity.heroReduction+'%':'')+meter('xp','经验','rank')+
     stats(['attack','reach','period','pace'])+stateBar,own));
-  const order=e.focus?'交战':orderName[e.order.type]||'待命';
+  const order=actionName(e);
   const rank=e.level+' 级'+(e.hero?' · '+(e.talent?Conquest.talents[e.talent].name:'英雄'):'');
   head(e.hero?d.heroTitle:d.name,rank,own?line(e.hero?'advanced':e.air?'wing':'helm',order):'敌方单位',
     (e.hero?d.name+' · ':'')+(e.bonesSpent?'碎骨已用，阵亡不再引爆。冥契科技照常生效。':d.desc)+'<br>'+d.bodyClass+' · 碰撞半径 '+e.radius+' 格 · 视野 '+g.sim.sightRange(e)+' 格');
@@ -372,7 +384,7 @@ function fighter(g,e,d){
   if(own&&e.type==='worker'&&(e.carry||e.order.type==='gather')){
     const extra=e.byproduct;
     const load=e.carry?line(e.kind,'携带 '+e.carry)+(extra?line(extra.kind,' +'+extra.amount):''):
-      line(e.order.kind,'采集'+resources[e.order.kind])+' '+pct(e.work/36);
+      line(e.order.kind,'采集'+resources[e.order.kind])+' '+pct(e.work/DATA.harvestTicks);
     html('state',load+'<b>'+(status(g,e)||(e.carry?e.order.type==='gather'?'运送中':'待交货':e.moving?'前往矿区':'采集中'))+'</b>');
     hint('state',Affinity.label(d),Affinity.hint(d)+'<br>工人运回主城或前哨后才会入库。');
     return;
@@ -438,7 +450,7 @@ function building(g,e,d){
   mount('building:'+e.id+':'+site+':'+(prod?e.queue.map(q=>q.id):''),()=>frame(e,meter('life','生命','heart')+
     (site?meter('build','施工','hammer')+(own?'<div class="inspectTask">'+field('task','b')+
       '<button data-job="0" data-hint="site">'+icon('close')+'取消建造</button></div>':stateBar)
-      :prod?queue(e):stats(keys)+stateBar+'<p class="inspectDesc" data-hint="portrait">'+d.desc+'</p>'),own));
+      :prod?queue(e):stats(keys)+stateBar+'<p class="inspectDesc" data-hint="portrait">'+(e.type==='station'?['合阵护体 3 秒 · 交射提前 0.65 秒','疾行 +35% · 首击减速 1.5 秒','异种接力 · 间隔 8 秒','归魂 +36 生命 · 提前普攻 0.6 秒'][e.race]:d.desc)+'</p>'),own));
   let badge=site?'建造中':own?'己方建筑':'敌方建筑',desc=d.desc+'<br>'+Affinity.hint(d);
   if(d.damage)desc+='<br>'+d.attackType+' · 攻击 '+e.damage+' · 射程 '+g.sim.attackRange(e,d)+' · 间隔 '+fmt(g.sim.attackInterval(e,d))+' 秒';
   if(own&&e.type==='base'){
@@ -453,6 +465,10 @@ function building(g,e,d){
   if(e.breachUntil>g.sim.time){
     badge='封垒 '+seconds(e.breachUntil-g.sim.time)+' · 停修';
     desc+=' <br>当前工人常规修缮暂停。修复技能、出兵、研习和升级仍可使用。';
+  }
+  if(e.type==='station'&&!site){
+    badge=e.packAt?'拔营 '+seconds(e.packAt/20-g.sim.time):d.style+(own?' · '+e.activations+' 次':'');
+    desc+='<br>'+ (own?(e.signal?'上次触发 · '+e.signal+'<br>':'')+'单选按 R 拔营，受击会打断。':'拆除或移出范围可中断后续支援。');
   }
   if(prod)badge='<span class="largeBadge">'+badge+'</span><span class="smallBadge">队列 '+e.queue.length+'/5</span>';
   head(d.name,badge,prod?line('queue','队列 '+e.queue.length+'/5'):line('build',site?'施工中':'建筑'),desc+'<br>视野 '+g.sim.sightRange(e)+' 格');
@@ -494,6 +510,7 @@ function neutral(g,e){
 // Compact card badges prioritize effects that interrupt orders. The tooltip
 // keeps the complete list, including simultaneous effects and skill timers.
 const actions={
+  assist:['支援','swords','boost'],evade:['避险','rally','danger'],recover:['警戒','hold'],return:['归位','move'],
   idle:['待命','helm'],move:['行军','move'],attackMove:['进攻','rally'],attack:['攻击','swords'],
   fight:['交战','swords','fight'],hold:['驻守','hold'],gather:['采集','sack'],build:['施工','hammer'],
   deliver:['运送','sack'],produce:['生产','queue'],ready:['就绪','check'],
@@ -503,6 +520,9 @@ const actions={
   surge:['疾行','pace','boost'],root:['定身','timer','danger'],
   fury:['激励','rank','boost'],promote:['晋升','advanced','boost']
 };
+function actionName(u){
+  return actions[u.order.response?.mode]?.[0]||(u.focus?'交战':orderName[u.order.type]||'待命');
+}
 function memberAction(g,u){
   if(u.building)return u.progress<1?'build':u.queue.length?'produce':u.focus?'fight':'ready';
   if(u.silenceTime>0)return 'silence';
@@ -510,6 +530,7 @@ function memberAction(g,u){
   if(u.burnTime>0)return 'burn';
   if(u.breakTime>0)return 'break';
   if(u.rootTime>0)return 'root';
+  if(u.order.response)return u.order.response.mode;
   if(u.slowTime>0)return 'slow';
   if(u.hexTime>0)return 'frost';
   if(u.weakTime>0)return 'weak';
@@ -532,7 +553,7 @@ function memberHint(g,u){
     const skill=(key,def,cd)=>key+' '+def.name+' · '+(u.silenceTime>0?'禁法':cd>0?seconds(cd):'就绪');
     const state=status(g,u);
     note=(u.hero?d.heroTitle+' · ':'')+u.level+' 级 · '+Affinity.label(d)+' · '+
-      (u.focus?'交战':orderName[u.order.type]||'待命')+(state?'<br>'+state:'')+
+      actionName(u)+(state?'<br>'+state:'')+
       '<br>'+skill('Q',d.skill,u.wake?g.sim.songDelay(u):u.cd)+(u.hero?'<br>'+skill('E',d.advanced,u.advancedCd):'');
   }
   return '<strong>'+d.name+'　'+hp(u)+'</strong><p>'+note+'<br>点击单选并定位，Ctrl 选同类，Shift 移出。</p>';

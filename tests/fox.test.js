@@ -27,13 +27,14 @@ function prepared(team=0,enemy=1){
   f.promote(f.h);f.light();f.E();f.step(12);return f;
 }
 
-test('巫狐在一本可用妖风，四级晋升保留伤势与冷却，惑心仍按实际伤害吸血、压阵与禁法分开算',()=>{
+test('巫狐在一本可用妖风，四级晋升补满生命并保留冷却，惑心仍按实际伤害吸血、压阵与禁法分开算',()=>{
   for(const k of [0,1]){
     const {s,h,t,a,b,order,E,log}=field(k);
     s.players[k].tier=1;
     assert.equal(order(h,'skill'),'');assert.equal(a.fury,.34);assert.equal(a.furyTime,5);
     assert.notEqual(order(h,'advanced'),'');
-    s._xp(h,280);h.hp=71;assert.equal(order(h,'promote'),'');assert.equal(h.hp,71);assert.equal(h.cd,21);
+    s._xp(h,280);h.hp=71;assert.equal(order(h,'promote'),'');assert.equal(h.hp,h.maxHp);assert.equal(h.cd,21);
+    h.hp=71;
     E();assert.equal(h.hp,95);assert.equal(t.silenceTime,1.5);assert.equal(t.slowTime,3);assert.equal(b.slowTime,0);
     assert.equal(t.lure.primary,t.id);assert.equal(log().mode,'mark');
     assert.equal(h.advancedCd,39);assert.equal(h.cd,21);

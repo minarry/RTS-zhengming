@@ -99,7 +99,7 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
           skill('补阙','mend',26,3,55),skill('重筑山河','mend',48,6,160)),
         melee:u('玄盾校尉','并盾成墙','wall','与另一名校尉相距 2.4 格以内时，自身减伤 20%。',[70,0,0],[10,155,14,1.4,1.12,2.35,1,0,0.29],
           skill('抱盾','guard',21,0,.5,4),skill('八门金锁','aegis',37,3.4,.36,5)),
-        ranged:u('神机连弩手','双矢齐发','volley','两道弩光合计一次伤害，可对空。依托盾阵集中火力。',[65,25,0],[10,97,15,6.8,1.49,2.02,1,1,0.26],
+        ranged:u('神机连弩手','双矢齐发','volley','两道弩光合计一次伤害，可对空。依托盾阵集中火力。',[65,25,0],[10,97,15,6.8,1.49,2.16,1,1,0.26],
           skill('点星','shot',17,7.6,26),skill('千机齐鸣','chain',32,8.1,52)),
         heavy:u('破城机','抛石破垒','siege','对建筑增伤 80%，对落点周围 2.1 格内其他可见地面敌兵造成 32% 溅射。普攻无法对空。',[145,70,22],[22,225,38,8.85,3.2,1.1,3,0,0.46],
           skill('叩关','shatter',25,9.45,102),skill('陨铁天降','blast',39,10,70,0,2.65)),
@@ -113,11 +113,11 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
           skill('星陨','blast',25,6.95,36,0,2.25),skill('改天换斗','fury',41,4.4,.44,6)),
         base:b('九鼎皇城','鼎镇九州','训练墨工，提供 12 人口，连弩守城。失守即败。',[0,0,0],0,3450,[],['worker'],12,['volley',24,6.7,1.1]),
         house:b('井田庄','屯田聚粮','开田安民，增加 8 人口。',[40,60,0],10,530,[],[],8),
-        barracks:b('玄甲营','军阵教场','训练盾兵和连弩手。建成杏林苑后可招募白马义从。',[125,90,0],18,1150,[],['melee','ranged','vanguard']),
-        temple:b('杏林苑','医马济军','招募丹青医官，解锁白马义从与天工船坞。',[128,90,0],17,910,['barracks'],['mage']),
-        roost:b('天工船坞','机关营造','组装破城机与云楼舟，解锁钦天监。',[155,98,27],20,1180,['temple'],['heavy','flyer']),
+        barracks:b('玄甲营','军阵教场','训练盾兵和连弩手。建成杏林苑后可招募白马义从。',[132,95,0],18,1150,[],['melee','ranged','vanguard']),
+        temple:b('杏林苑','医马济军','招募丹青医官，解锁白马义从与天工船坞。',[150,104,0],17,910,['barracks'],['mage']),
+        roost:b('天工船坞','机关营造','组装破城机与云楼舟，解锁钦天监。',[180,114,31],20,1180,['temple'],['heavy','flyer']),
         tower:b('连弩关','守隘双弩','对空对地，射程 7.8 格。适合封锁桥头。',[100,90,0],14,860,['barracks'],[],0,['volley',27,7.8,1.15]),
-        relic:b('钦天监','推演星历','全境训练速度提高 18%，同类不叠加。可招募司天令。',[155,80,35],24,1100,['roost'],['sage'])
+        relic:b('钦天监','推演星历','全境训练速度提高 18%，同类不叠加。可招募司天令。',[186,96,42],24,1100,['roost'],['sage'])
       }
     },
     {
@@ -139,17 +139,17 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
           skill('妖风','fury',21,4.45,.34,5),skill('九尾惑心','drain',39,4.35,40)),
         flyer:u('毕方','掠火焚林','flame','独足火鸟越岭而过，命中敌军后持续灼烧 3 秒，每秒 3 点。',[138,46,36],[19,173,18,4.55,1.45,3.58,2,1,0.34],
           skill('焚羽','blast',23,5.1,23,0,1.45),skill('赤天流焰','chain',35,6.4,46)),
-        vanguard:u('毒沼巴蛇','蛇毒侵蚀','venom','贴地游走，以毒液腐蚀地面敌军 3 秒，每秒 5 点，重复命中刷新。',[90,26,13],[13,149,11,3.7,1.18,3.04,1,0,0.27],
+        vanguard:u('毒沼巴蛇','蛇毒侵蚀','venom','贴地游走，以毒液腐蚀地面敌军 3 秒，每秒 5 点，重复命中刷新。',[90,26,13],[13,149,11,3.7,1.18,3.31,1,0,0.27],
           skill('绞缠','snare',19,3.65,17,4),skill('吞象','execute',34,4.1,63)),
         sage:u('熔山猿','熔岩掷山','boulder','掷出熔岩巨岩，对建筑增伤 60%，对 2.15 格内其他可见敌方地面部队造成 30% 溅射。',[177,50,52],[25,345,38,6.3,2.26,1.39,3,0,0.45],
           skill('赤岩击','shatter',23,7.3,90),skill('焚天煮海','storm',39,4.85,67)),
         base:b('万兽窟','巨兽遗骨','孵育穿山甲，提供 12 人口。地震波可击落来敌。',[0,0,0],0,3180,[],['worker'],12,['quake',21,6.15,1.18]),
         house:b('菌苔巢','孢床繁生','菌床孵化迅速，每座增加 8 人口。',[35,52,0],8,455,[],[],8),
-        barracks:b('裂牙谷','争食猎场','唤来赤尾驳、棘背豪彘。通往祭火与赤羽两条路线。',[110,82,0],14,1020,[],['melee','ranged']),
-        temple:b('祀火台','血祭先祖','引来九尾巫狐与撼地夔牛，解锁夔鼓阵。',[137,90,8],19,935,['barracks'],['mage','heavy']),
-        roost:b('赤羽崖','岩栖两脉','从峭壁唤来毕方，从岩隙引出毒沼巴蛇。可以先于祀火台建造。',[151,95,24],19,920,['barracks'],['flyer','vanguard']),
+        barracks:b('裂牙谷','争食猎场','唤来赤尾驳、棘背豪彘。通往祭火与赤羽两条路线。',[116,86,0],14,1020,[],['melee','ranged']),
+        temple:b('祀火台','血祭先祖','引来九尾巫狐与撼地夔牛，解锁夔鼓阵。',[151,99,9],19,935,['barracks'],['mage','heavy']),
+        roost:b('赤羽崖','岩栖两脉','从峭壁唤来毕方，从岩隙引出毒沼巴蛇。可以先于祀火台建造。',[166,105,26],19,920,['barracks'],['flyer','vanguard']),
         tower:b('棘骨林','逆刺猎场','主棘射程 7.1 格。侧棘分击目标 2.2 格内至多两个可见敌人。',[107,86,0],13,735,['barracks'],[],0,['spine',20,7.1,1.18]),
-        relic:b('夔鼓阵','兽王战鼓','6 格内友军攻速提高 20%，同类不叠加。可唤醒熔山猿。',[150,86,31],21,1030,['temple'],['sage'])
+        relic:b('夔鼓阵','兽王战鼓','6 格内友军攻速提高 20%，同类不叠加。可唤醒熔山猿。',[171,98,35],21,1030,['temple'],['sage'])
       }
     },
 
@@ -169,7 +169,7 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
         heavy:u('负岳玄龟','山岳甲胄','shell','背负仙山，常驻 25% 减伤。缓慢推进，为脆弱的同伴挡住冲锋。',[135,42,18],[18,284,22,1.7,1.56,1.83,2,0,0.44],
           skill('不动如山','aegis',23,3.35,.23,4),skill('地脉回响','storm',34,3.8,61)),
         mage:u('雷音鹿','鹿角连雷','lightning','角间雷光跃向目标周围 2.95 格内的两名敌人，分别造成 35% 伤害。',[110,35,27],[16,112,16,4.95,1.64,2.32,2,1,0.34],
-          skill('春雷','chain',22,5.6,26),skill('惊蛰','snare',38,4.8,38,4)),
+          skill('春雷','chain',22,6.05,26),skill('惊蛰','snare',38,4.8,38,4)),
         flyer:u('云海鲸','云潮漫卷','tide','云潮对目标周围 2.3 格内其他可见敌方部队造成 35% 溅射。',[170,58,45],[23,253,25,5.35,1.98,2.08,3,1,0.45],
           skill('鲸歌','heal',24,4.2,23),skill('天海倒悬','blast',41,5.8,61,0,2.4)),
         vanguard:u('镜花灵','镜中迟影','prism','镜光牵制空地单位，使其移速下降 30%，持续 2 秒。普攻主击对机械和建筑增伤 35%。',[90,28,20],[12,98,14,5.85,1.29,2.68,1,1,0.25],
@@ -178,11 +178,11 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
           skill('剑雨','blast',24,7.75,31,0,1.65),skill('万剑归一','shatter',35,8.05,145),['roost']),
         base:b('悬圃仙山','昆仑行宫','孕育莲灯灵，提供 12 人口。月芒在敌群间折返。',[0,0,0],0,3040,[],['worker'],12,['moon',22,6.8,1.22]),
         house:b('露华莲池','凝露成灵','莲池为仙灵提供 8 人口，灵蕴取代部分木材。',[36,37,7],11,460,[],[],8),
-        barracks:b('洗剑岩','剑池映月','引渡御剑客、月轮天女。可分路建造鸣雷古树或周天仪。',[126,80,8],17,1060,[],['melee','ranged']),
-        temple:b('鸣雷古树','鹿鸣通灵','召来雷音鹿、镜花灵，解锁星海天门。',[136,90,14],18,945,['barracks'],['mage','vanguard']),
-        roost:b('星海天门','银河渡口','引渡云海鲸，使周天仪能够凝聚太虚剑阵。',[135,83,35],21,1050,['temple'],['flyer']),
+        barracks:b('洗剑岩','剑池映月','引渡御剑客、月轮天女。可分路建造鸣雷古树或周天仪。',[130,84,10],17,1060,[],['melee','ranged']),
+        temple:b('鸣雷古树','鹿鸣通灵','召来雷音鹿、镜花灵，解锁星海天门。',[144,96,20],18,945,['barracks'],['mage','vanguard']),
+        roost:b('星海天门','银河渡口','引渡云海鲸，使周天仪能够凝聚太虚剑阵。',[144,89,42],21,1050,['temple'],['flyer']),
         tower:b('照月镜','寒光定身','镜光照射 7.55 格内的空地目标，使其移速降低 30%。',[107,74,10],15,675,['barracks'],[],0,['prism',20,7.55,1.1]),
-        relic:b('周天仪','灵气回环','6 格内友军每秒恢复 4 点生命。凝聚负岳玄龟与太虚剑阵。',[148,100,18],21,1070,['barracks'],['heavy','sage'])
+        relic:b('周天仪','灵气回环','6 格内友军每秒恢复 4 点生命。凝聚负岳玄龟与太虚剑阵。',[160,110,26],21,1070,['barracks'],['heavy','sage'])
       }
     },
     {
@@ -210,11 +210,11 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
           skill('点卯','execute',21,8.35,42),skill('生死簿','execute',38,8.8,90)),
         base:b('鬼门关','阴阳分界','扎制纸扎小厮，提供 12 人口。幽火汲取来敌生命。',[0,0,0],0,3110,[],['worker'],12,['lantern',21,6.65,1.18]),
         house:b('纸人坊','折纸为兵','一夜扎就满街纸人，每座增加 8 人口。',[35,48,0],9,405,[],[],8),
-        barracks:b('阴兵冢','开冢点兵','引出锁魂差、挑灯女、饿鬼群。无需其他建筑即可围猎。',[110,76,0],16,990,[],['melee','ranged','vanguard']),
-        temple:b('奈何桥','孟婆熬汤','迎接忘川婆，连通轮回井。',[116,89,6],17,845,['barracks'],['mage']),
-        roost:b('招魂幡','借风引魂','放飞百目纸鸢，跳过奈何桥即可抢先对空。',[133,94,23],18,875,['barracks'],['flyer']),
+        barracks:b('阴兵冢','开冢点兵','引出锁魂差、挑灯女、饿鬼群。无需其他建筑即可围猎。',[116,80,0],16,990,[],['melee','ranged','vanguard']),
+        temple:b('奈何桥','孟婆熬汤','迎接忘川婆，连通轮回井。',[128,98,7],17,845,['barracks'],['mage']),
+        roost:b('招魂幡','借风引魂','放飞百目纸鸢，跳过奈何桥即可抢先对空。',[146,103,25],18,875,['barracks'],['flyer']),
         tower:b('孽镜台','镜中锁链','锁链牵制 7.45 格内的空地敌军，使其减速 30%。',[94,79,0],14,683,['barracks'],[],0,['chain',22,7.45,1.22]),
-        relic:b('轮回井','魂归故里','每有己方单位阵亡，额外获得 6 魂火。迎来黄泉轿与判官。',[139,91,26],19,978,['temple'],['heavy','sage'])
+        relic:b('轮回井','魂归故里','每有己方单位阵亡，额外获得 6 魂火。迎来黄泉轿与判官。',[158,104,30],19,978,['temple'],['heavy','sage'])
       }
     }
   ];
@@ -233,7 +233,7 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     for(const type of air)defs[type].air=true;
   }
   school(0,'forge','铁壁','双盾护弩，接陌刀卫挡突进。受伤后先抱盾再甘霖，趁反击窗口推机关人。遇空袭补风筝斥候。',
-    b('神枢工坊','列阵攻城','训练陌刀卫和镇岳机关人，研习铁壁。',[128,77,14],16,1070,['temple']),[
+    b('神枢工坊','列阵攻城','训练陌刀卫和镇岳机关人，研习铁壁。',[154,92,17],16,1070,['temple']),[
       study('明光甲','地面近战兵受到的所有伤害降低 15%。',[96,45,20],14),
       study('连营拔寨','距其他地面近战兵 2.8 格内的作战单位减伤 12%。地面部队普攻主击对建筑增伤 35%。',[165,72,42],21)
     ],
@@ -242,7 +242,7 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     u('镇岳机关人','铁臂撼城','h_titan','对建筑增伤 90%，对落点 2.1 格内其他可见地面部队造成 40% 溅射。承锋　未满四级时，5 格内有普通地面远程战兵，每承受敌军战兵或建筑 120 点实际伤害，获 40 经验，最多两次。',[205,76,40],[23,442,36,1.82,1.87,1.38,4,0,0.49],
       skill('凿山','shatter',19,3.2,120),skill('千钧坠','storm',32,4.3,68)));
   school(0,'shrine','天巡','弩手护矿，云楼舟侧击。先用破云点名，再让空军集火。遇密集对空，留斥候改推地面。',
-    b('御风台','乘风远探','训练风筝斥候和应龙飞舰，研习天巡。',[125,74,18],16,890,['roost']),[
+    b('御风台','乘风远探','训练风筝斥候和应龙飞舰，研习天巡。',[150,89,22],16,890,['roost']),[
       study('鹰目','远程兵与空军视野增加 2 格。作战单位普攻主击对空增伤 28%。',[90,46,22],13),
       study('云中城','空军攻速提高 25%，普攻主击对建筑增伤 45%。',[155,71,45],20)
     ],
@@ -251,7 +251,7 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     u('应龙飞舰','龙口倾火','h_avatar','普攻只能对地。对建筑增伤 55%，对落点 2.5 格内其他地面部队造成 55% 溅射。',[215,80,52],[24,310,39,7.2,2.5,1.52,4,0,0.49],
       skill('落火','blast',20,8.1,40,0,2.35),skill('龙息焚城','shatter',35,8.35,175)),['seeker','avatar']);
   school(1,'forge','血猎','豪彘打散血线，赤尾驳扑击。啮足追残兵赢护体，天狗压制治疗。敌人抱团可转蛮荒。',
-    b('月嚎穴','月下群猎','唤来双首猎狼和吞日天狗，研习血猎。',[115,70,19],15,920,['temple']),[
+    b('月嚎穴','月下群猎','唤来双首猎狼和吞日天狗，研习血猎。',[131,80,22],15,920,['temple']),[
       study('嗅血','作战单位普攻主击对生命不足一半的敌军单位增伤 24%。',[85,43,21],13),
       study('群猎宴','作战单位击杀敌军单位时，自身及周围 4 格内的作战单位各回复 23 点生命。',[150,60,47],20)
     ],
@@ -260,7 +260,7 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     u('吞日天狗','啖灵灭术','b_titan','普攻伤到敌方部队时禁法 2 秒。同一目标每 3 秒至多触发一次。对术士、精锐法师和英雄增伤 45%。',[196,48,49],[22,432,42,1.95,1.42,2.88,4,0,0.46],
       skill('吞日','drain',22,3.6,32),skill('天狗啸','fury',33,4.7,.49,6)));
   school(1,'shrine','蛮荒','巴蛇封路，鸣砂蝎穿心留人，相柳接蛇瘴。敌军分散就转猎狼，追击中毒的残兵。',
-    b('祖骨山','骨海生瘴','唤来鸣砂蝎和九首相柳，研习蛮荒。',[128,68,20],16,1020,['roost']),[
+    b('祖骨山','骨海生瘴','唤来鸣砂蝎和九首相柳，研习蛮荒。',[146,78,23],16,1020,['roost']),[
       study('蚀骨','作战单位普攻主击对已中毒、灼烧或减速的敌人增伤 23%。',[94,39,24],14),
       study('瘴潮','巴蛇、巫狐、毕方和相柳普攻部队时，毒火传给目标 2.5 格内至多两名额外敌军，持续 3 秒。毕方和相柳只传给可见敌军。',[162,65,44],21)
     ],
@@ -269,7 +269,7 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     u('九首相柳','九吻流毒','b_avatar','向目标 3.1 格内另两敌各追加 30% 伤害。所有命中部队中毒 3 秒，每秒损失 5 点生命。',[206,60,50],[23,350,31,5.85,1.88,1.62,4,1,0.48],
       skill('蛇瘴','blast',22,6.4,35,0,2.15),skill('洪荒毒雨','snare',37,6.1,47,5)));
   school(2,'forge','剑宗','玄龟接敌，镜花灵减速，剑魄接流星斩穿护。剑灵寄剑给普通兵，退回法相身边重整。',
-    b('铸剑天池','剑心初铸','凝聚剑魄和金身法相，研习剑宗。',[120,70,18],16,993,['temple']),[
+    b('铸剑天池','剑心初铸','凝聚剑魄和金身法相，研习剑宗。',[130,77,24],16,993,['temple']),[
       study('护心剑气','地面近战兵连续 4 秒未受伤后，下一次受击减伤 65%。',[88,43,24],13),
       study('剑意长生','地面近战兵每次普攻命中使自身战技冷却减少 2 秒、英雄技冷却减少 1 秒。',[161,60,48],20)
     ],
@@ -278,7 +278,7 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     u('金身法相','莲台护众','s_titan','普攻使自己和 2.8 格内一名友军减伤 25%，持续 2 秒。跳过更强护体，普通战兵优先，同类先保低血比。四级前，护住普通战兵受敌方战兵或建筑攻击后存活，每次护体得 45 经验，最多三次。',[208,58,51],[23,441,32,1.95,1.52,1.86,4,0,0.47],
       skill('慈航','heal',21,4.25,26),skill('不坏金身','aegis',37,5.15,.46,5)));
   school(2,'shrine','星宗','月轮和雷鹿交替弹射。受伤后用安魂曲护阵回转战技，再由鲲鹏压阵。对机械补剑魄。',
-    b('观星阙','星河织梦','引渡织梦蝶和烛夜鲲鹏，研习星宗。',[115,70,22],16,879,['roost']),[
+    b('观星阙','星河织梦','引渡织梦蝶和烛夜鲲鹏，研习星宗。',[125,77,28],16,879,['roost']),[
       study('斗转','远程兵与空军战技冷却缩短 22%。',[88,41,27],14),
       study('群星共振','作战单位普攻产生的弹射、分击和溅射伤害提高 65%。',[157,64,52],22)
     ],
@@ -287,7 +287,7 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     u('烛夜鲲鹏','星雷横空','s_avatar','雷光从目标跃向其 3.75 格内至多三敌，各造成 42% 伤害。',[212,61,58],[25,292,32,6.1,1.86,2.28,4,1,0.46],
       skill('星火','chain',22,6.85,39),skill('烛照九天','blast',37,7.55,69,0,2.15)),['seeker','avatar']);
   school(3,'forge','冥契','锁魂差留人，饿鬼群卡路。傀儡伶在前排身后接牵魂，巨傀断后。敌方不接战就转灯渡。',
-    b('白骨戏台','白骨登台','扎制傀儡伶和无面巨傀，研习冥契。',[114,72,17],15,935,['temple']),[
+    b('白骨戏台','白骨登台','扎制傀儡伶和无面巨傀，研习冥契。',[130,82,19],15,935,['temple']),[
       study('丧钟','作战单位阵亡时，对 2.4 格内最近的至多 4 名敌方部队各造成 17 点伤害。',[90,40,23],13),
       study('薪尽火传','作战单位阵亡时，4 格内最近的至多 4 名友方战兵获得 5 秒攻速加成。地面近战提高 38%，其余提高 18%，同类不叠加。',[151,66,45],19)
     ],
@@ -296,12 +296,12 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     u('无面巨傀','碎骨谢幕','g_titan','阵亡时骨片飞散，对 3 格内所有敌军单位造成 81 点伤害，能与丧钟叠加。',[181,48,39],[21,410,36,1.85,1.56,1.72,4,0,0.49],
       skill('开锣','storm',21,3.35,36),skill('末场','shatter',33,4.05,155)));
   school(3,'shrine','灯渡','挑灯女消耗，忘川婆掩护撤退。摆渡人救下残兵，夜游神用拘魄连斩。遇爆发补冥契前排。',
-    b('引魂渡','灯引夜航','迎来冥河摆渡人和夜游神，研习灯渡。',[116,67,21],16,850,['roost']),[
+    b('引魂渡','灯引夜航','迎来冥河摆渡人和夜游神，研习灯渡。',[132,76,24],16,850,['roost']),[
       study('饮魂','作战单位普攻部队时回复主击实际伤害的 14%，可与兵种自身吸取叠加。对建筑无效。',[91,41,23],14),
       study('催命灯','作战单位普攻主击对不足四成生命的敌军单位增伤 42%，对建筑无效。',[159,69,43],20)
     ],
     u('冥河摆渡人','借命渡人','g_seeker','将对部队主击实际伤害的 70% 转为治疗，给予 4 格内生命比例最低的受伤友军单位，可选自身。对建筑无效。',[116,29,22],[15,139,18,4.45,1.46,2.47,2,1,0.35],
-      skill('渡魂','heal',20,4.55,17),skill('忘川夜渡','aegis',34,5.2,.32,4)),
+      skill('渡魂','heal',20,4.95,17),skill('忘川夜渡','aegis',34,5.2,.32,4)),
     u('夜游神','夜巡勾魂','g_avatar','攻击生命不足一半的敌军单位增伤 60%。击杀单位后立即重置战技冷却。',[195,64,52],[23,256,30,5.6,1.47,3.52,4,1,0.42],
       skill('拘魄','execute',19,6.35,39),skill('鬼市巡更','chain',34,6.9,59)),['avatar']);
   // Follow-ups are part of the skill, so manual orders, autocast and bots
@@ -331,12 +331,25 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     boulder:[2.15,.3],tide:[2.3,.35],h_titan:[2.1,.4],h_avatar:[2.5,.55],procession:[1.6,.28]};
   const volleys={rain:[2.55,.35,2],spine:[2.45,.28,2],moon:[2.7,.45,1],
     lightning:[2.95,.35,2],swords:[2.85,.25,3],b_avatar:[3.1,.3,2],s_avatar:[3.75,.42,3]};
+  // One construction hotkey for four different ways of exploiting a foothold.
+  const stations=[
+    ['连营旗台','前后交射','两名地兵在 2 秒内普攻同一敌战兵，三者有一人在圈内即可。近远配合给近战 25% 护体 3 秒。夹角至少 60° 时远射者下次普攻提前 0.65 秒，双远射只加速后出手者。每台间隔 6 秒。',[76,65,12],610],
+    ['逐猎鼓','越阵追猎','地面战兵入圈加速 35% 持续 4 秒，期间首次普攻命中敌方战兵使其减速 30% 持续 1.5 秒。每人间隔 16 秒，离圈再入才可重触发。',[68,55,14],510],
+    ['双星枢','异地接力','战兵在圈内施放 Q，优先使另一座枢旁不同兵种的普通战兵 Q 剩余最长者缩短 4 秒，无人可接则就近传递。每枢间隔 8 秒。',[72,60,15],535],
+    ['归魂灯冢','收魂换防','普通战兵被敌军击杀留魂 18 秒，最多存 2 魂。4 格内血量低于七成的普通战兵消耗 1 魂，回复 36 生命并提前 0.6 秒普攻，优先高等级。每冢间隔 4 秒。',[68,64,12],580]
+  ];
   const depots=['驿仓','藏粮洞','纳宝台','寄魂栈'];
   for(const [i,race] of races.entries()){
     const defs=race.defs;
+    const [name,style,rule,cost,hp]=stations[i];
+    defs.station={...b(name,style,'7 格内生效。'+rule+'同时最多两座。脱战后按 R 拔营，返还一半造价。',cost,12,hp,['barracks']),tier:2,limit:2,radius:7};
     defs.depot=b(depots[i],'分矿前哨','提供 9 格视野。工人自动向就近可达的前哨或主城交付金矿、灵木和地脉。',[80,60,0],14,760,['barracks']);
     for(const [type,d] of Object.entries(defs)){
       if(!d.building){
+        // Routine protection, repairs and healing use the skill's own
+        // threat / injury checks. Leave initiations and ultimates to the player.
+        d.skill.autoDefault=['guard','heal','mend'].includes(d.skill.kind)||
+          (d.skill.kind==='execute'&&['melee','vanguard'].includes(type));
         d.air=!!d.air||type==='flyer';
         d.reachClass=d.range<=2?'近战':d.range<6?'中程':d.range<8?'远程':'超远程';
         d.bodyClass=d.bodyRadius<=.3?'小型':d.bodyRadius<.42?'中型':'大型';
@@ -351,8 +364,8 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
   }
   // A capital project occupies its production line. Population is independent.
   const upgrades=[
-    {name:'二级主城',cost:[210,105,30],time:28,desc:'开放两座流派建筑、初阶研究和特殊建筑。英雄名额增至 2。'},
-    {name:'三级主城',cost:[285,230,60],time:44,desc:'开放两路高阶兵、精锐法师和二阶专精。英雄名额增至 3。'}
+    {name:'二级主城',cost:[240,120,35],time:28,desc:'开放流派、初阶、特殊建筑及工人 W 战术建筑。英雄名额增至 2。'},
+    {name:'三级主城',cost:[345,280,75],time:44,desc:'开放两路高阶兵、精锐法师和二阶专精。英雄名额增至 3。'}
   ];
   // One shared description of the geometry for simulation, HUD and codex.
   const reach={
@@ -1115,7 +1128,9 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     valid(n){return Number.isInteger(n)&&n>=this.min&&n<=this.max},
     normalize(n){return Number.isFinite(n)?Math.max(this.min,Math.min(this.max,Math.round(n))):this.defaultLimit}
   });
-  globalThis.DATA={races,upgrades,population,orderRange};
+  const harvestTicks=72;
+  const unitHealth=(d,level,hero=false)=>Math.round(d.hp*(1+.2*(level-1+Number(hero))));
+  globalThis.DATA={races,upgrades,population,orderRange,harvestTicks,unitHealth};
 })();
 
 
@@ -1232,7 +1247,12 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     if(!b.element)return elementalRes[b.armor||b.category];
     return element===b.element?stack.resist:0;
   }
-  function amount(p,b,victim=null){
+  const heroReduction=30;
+  const heroDamage=(raw,hero)=>hero?raw*(100-heroReduction)/100:raw;
+  // The simulation applies the hero factor at the shared damage entry point
+  // (including periodic and direct damage). Forecasts include it here.
+  const amount=(p,b,victim)=>heroDamage(afterArmor(p,b,victim),victim?.hero);
+  function afterArmor(p,b,victim=null){
     let raw=0;
     if(p.physical)raw+=p.physical*(100-resist(b,'physical'))*(victim?.breakTime>0?1.2:1);
     if(p.elemental)raw+=p.elemental*(100-resist(b,'elemental',p.element));
@@ -1251,7 +1271,7 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     if(a.attack==='b_titan' && (hero||b.role==='mage'||b.role==='sage'))return 45;
     return 0;
   }
-  const primary=(a,b,hero=false)=>Math.round(amount(a.basic,b)*(100+specialty(a,b,hero)))-100;
+  const primary=(a,b,hero=false)=>Math.round(heroDamage(amount(a.basic,b)*(100+specialty(a,b,hero)),hero))-100;
   function hint(d){
     if(d.immune)return d.building?'免疫精神，元素减伤 15%':'免疫精神，物理减伤 10%，元素易伤 15%';
     if(d.armor)return d.armor==='轻甲'?'物理减伤 15%，元素和精神无减免':'元素减伤 15%，物理和精神无减免';
@@ -1288,7 +1308,7 @@ footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72
     if(e.silenceTime>0)labels.push('禁法');
     return labels.filter(Boolean).join(' · ');
   }
-  globalThis.Affinity={unit,defense,label,describe,profile,basic,signed,elements,marks,stack,canStack,active,resist,amount,scale,immune,specialty,primary,hint,offense,status,trigger};
+  globalThis.Affinity={unit,defense,label,describe,profile,basic,signed,elements,marks,stack,canStack,active,resist,afterArmor,heroReduction,heroDamage,amount,scale,immune,specialty,primary,hint,offense,status,trigger};
 })();
 
 ;
@@ -1300,7 +1320,8 @@ const WATER=1, GRASS=0, ROAD=5;
 const herbs=[
   {name:'驿道',tip:'地面部队移速 +25%',color:'#53f5df',sign:'速'},
   {name:'泥沼',tip:'地面部队移速 −25%',color:'#d39354',sign:'缓'},
-  {name:'望台',tip:'地面部队视野 +3 格',color:'#bda0ff',sign:'望'}
+  {name:'望台',tip:'地面部队视野 +3 格',color:'#bda0ff',sign:'望'},
+  {name:'营坪',tip:'战术建筑与分矿前哨施工速度 +50%，完工后视野 +2 格',color:'#ffd477',sign:'营'}
 ];
 const veins=[
   {name:'琥珀金矿',tip:'每 14 金伴生 5 木',kind:1,amount:5},
@@ -1310,28 +1331,28 @@ const veins=[
 // Coordinates use the same axes as the tile grid. Spring, independent
 // hunting ground, boss and optional star are separate from the ore guards.
 const guides=[
-  {name:'长风渡',w:80,season:3,theme:'三桥宽渡',intro:'中桥容得下两排并进。北线驿道快，南北两条浅滩退潮时能从桥头背后切入。',
+  {name:'长风渡',w:80,season:3,theme:'三桥宽渡',intro:'中桥可两排并进，岸边营坪可接防。退潮后穿过浅滩，截击守桥部队的侧后。',
    names:['长风坛','白芦泉','碧汀泉'],plan:[24,15,20,27,39,34],event:'tide',
    sites:[[39,39,'连营桥','中桥宽 12 格。让盾兵先过桥，弩手在两岸轮换。'],[12,51,'柳湾','主城上方的小犀适合起手练级，清场后放前哨。'],[28,67,'落梅坡','另一处近矿有地脉，先带上远程兵。'],[15,14,'白芦滩','琥珀金矿能补木，渡口外侧可走驿道。'],[28,40,'望江台','在西岸看清桥上的布阵再选择进攻方向。']]},
-  {name:'赤霞岭',w:80,season:1,theme:'双谷夹击',intro:'外谷适合骑兵穿插。中门内留有横向转线空间，山门开放后可直接截断谷道。',
+  {name:'赤霞岭',w:80,season:1,theme:'双谷夹击',intro:'内谷泥沼拖慢冲锋。外谷营坪靠近富矿，站上山门外的望台可看见换线的援军。',
    names:['赤霞坛','丹桂泉','红叶泉'],plan:[25,13,15,26,36,36],event:'gate',
    sites:[[39,39,'红霞坪','中门两侧可展开长阵，泥沼会拖慢正面突击。'],[16,16,'枫谷','侧谷富木能同时提供地脉。'],[33,50,'照山台','台上可提前发现绕向主城的队伍。'],[12,51,'山脚营','先打幼犀，金木就在附近。'],[28,67,'赤土坡','地脉分矿可与外谷互相支援。']]},
-  {name:'莲华洲',w:96,season:2,theme:'环湖夺星',intro:'湖心陆桥通向四面，沿湖岸绕行能避开中央交战。星陨在对角的两座莲岛轮换。',
+  {name:'莲华洲',w:96,season:2,theme:'环湖夺星',intro:'岛心营坪支援四座陆桥。沿外环驿道绕到侧泉，留一队赶往星陨的莲岛。',
    names:['莲华坛','青莲泉','白莲泉'],plan:[47,21,32,16,51,51,19,12],event:'meteor',
    sites:[[47,47,'莲心洲','四桥相交，远射部队要防侧后。'],[13,13,'青莲岛','夺星后就近开采伴生金矿。'],[47,68,'南瓣堤','从南边绕入湖心，或在堤外截击增援。'],[18,46,'西岸滩','湖岸望台可以为桥上的破城机提供视野。'],[12,67,'垂柳湾','从近矿起手，再沿湖向外扩张。']]},
-  {name:'卧龙原',w:96,season:0,theme:'草原机动',intro:'两条驿道绕开中央泥沼，短路未必更快。占住外侧望台，观察骑兵和矿车动向。',
+  {name:'卧龙原',w:96,season:0,theme:'草原机动',intro:'中路营坪夹着泥沼。走驿道抢侧泉，或从外围望台观察对方的第二支部队。',
    names:['卧龙坛','听松泉','落英泉'],plan:[30,18,22,27,44,44],event:'pulse',
    sites:[[47,47,'点将原','中央有足够空间拉开远程火力。'],[29,58,'奔马道','快速集结后可向两个方向出击。'],[37,48,'伏龙泽','减速地带适合远程边打边撤。'],[13,16,'西北仓','深处古木出产额外地脉。'],[28,83,'龙尾营','先清此处可提早攒出三级主城费用。']]},
-  {name:'双龙汊',w:112,season:3,theme:'双河争滩',intro:'两道江汊夹着狭长沙洲。先夺一座桥头建立前哨，等退潮再从两翼换岸。',
+  {name:'双龙汊',w:112,season:3,theme:'双河争滩',intro:'先在沙洲营坪站住脚，再沿洲上驿道转向。退潮后提防守河兵背后的渡口。',
    names:['双龙坛','云汊泉','烟浦泉'],plan:[28,20,19,34,55,50],event:'tide',
    sites:[[55,55,'沙洲腹地','守住中央可以阻截过河的援军。'],[39,55,'西江桥','双河之间不能直达敌方腹地，留意背后。'],[55,21,'上游矿场','窄洲上的伴生资源值得专门护送。'],[28,61,'江湾营','从这里能同时照看渡口和金矿。'],[13,16,'断帆滩','经北桥迂回远矿，避开中线消耗。']]},
-  {name:'玄铁关',w:112,season:4,theme:'层关矿道',intro:'外关和内关之间横贯矿脉。中路重兵吸引火力，两侧门开时分兵偷袭后方。',
+  {name:'玄铁关',w:112,season:4,theme:'层关矿道',intro:'内关营坪可接应前排。守住外谷望台，山门一开就能察觉侧翼的援军。',
    names:['玄铁坛','鸣铁泉','熔金泉'],plan:[30,15,16,32,52,52],event:'gate',
    sites:[[55,55,'百炼坪','中路适合布置器械，两翼都有山口。'],[16,15,'远山坞','开采鎏金地脉能省下运金人手。'],[30,64,'南麓营','守住前哨可在换线时就近交货。'],[22,44,'铁壁台','高处向北侦察，掩护小队穿过外关。'],[43,82,'藏锋岭','外关富矿适合做第二道防线。']]},
-  {name:'天镜群岛',w:128,season:5,theme:'六桥穿海',intro:'六道宽桥进出内海，外圈港口之间也有陆路。空军可以横渡海峡突袭运输线。',
+  {name:'天镜群岛',w:128,season:5,theme:'六桥穿海',intro:'内岛营坪靠近富矿，外港营坪守星路。沿斜桥驿道换防，留心跨海突袭。',
    names:['天镜坛','天枢泉','摇光泉'],plan:[63,23,41,17,67,67,21,14],event:'meteor',
    sites:[[63,63,'天镜心','从岛心转线，注意来自斜桥的包抄。'],[14,14,'星港','从岸边登陆，争夺轮换星陨。'],[27,63,'西栈桥','桥头有望台，可提前发现敌方增援。'],[56,69,'望月滩','内岛高产矿靠近南部通道。'],[22,84,'潮生港','外围前哨可保护沿海增援。']]},
-  {name:'万松泽',w:128,season:0,theme:'林海伏击',intro:'林带把战场分成开阔盆地和两条外环。驿道适合机动队，绕过湿地截击分矿。',
+  {name:'万松泽',w:128,season:0,theme:'林海伏击',intro:'中路营坪连着林间湿地。外环营坪掩护侧泉，在林口望台侦察绕行的队伍。',
    names:['万松坛','鸣鹤泉','听涛泉'],plan:[39,22,21,36,60,60],event:'pulse',
    sites:[[63,63,'会师坪','中央视野开阔，分出一队看守侧路。'],[18,18,'古木谷','边角有伴生古木，离主战场很远。'],[37,82,'鹤鸣道','驿道直达后方，适合来回救援。'],[48,64,'黑水洼','经过泥沼的重兵容易被远射追击。'],[28,115,'新松岗','开局从南路近矿训练第一批老兵。']]}
 ];
@@ -1339,7 +1360,7 @@ for(const g of guides)g.sites=g.sites.map(([x,y,label,tip])=>({x,y,label,tip}));
 
 function build(g,k){
   const w=g.w,n=w-1,c=w/2,h=n-12;
-  const {map,put,fill,frame,grove,ridge,stroke,lane,bridge,camp,finish}=Frontiers.field(g.name,w,12,h);
+  const {map,put,fill,frame,grove,ridge,stroke,lane,bridge,camp,finish}=Frontiers.field(g.name,w,12,h,true);
   map.zones=[];
   const flip=p=>({...p,x:n-p.x,y:n-p.y});
   function zone(x,y,kind,r=4){
@@ -1469,9 +1490,25 @@ function build(g,k){
       mine(13,16,1);mine(22,45,2);mine(34,66,0);
     }
   }
+  // Each pair offers a choice between protecting a main approach and
+  // holding a different lane. Keep all camps off event tiles and mine guards.
+  const [line,wing,detour]=[
+    [[33,48],[30,17],[27,53,0]], // ferry approach and north crossing
+    [[41,50],[18,21],[25,35,2]], // inner pass or outer gold
+    [[39,41],[38,74],[26,30,0]], // island bridge and south spring
+    [[43,55],[27,24],[51,68,2]], // bypass the bog or escort a spring
+    [[49,57],[29,27],[54,73,0]], // middle shoal and upper ford
+    [[52,61],[27,21],[47,37,2]], // central gate and remote pass
+    [[54,62],[55,23],[32,84,0]], // island mine and star route
+    [[55,70],[32,26],[35,56,2]]  // forest basin and outside ring
+  ][k];
+  zone(...line,3,3);
+  zone(...wing,3,3);
+  zone(...detour);
   for(const {x,y,rich} of ores){
+    const start=map.nodes.length;
     camp(x,y,2350,1650,850);
-    for(const o of map.nodes.slice(-6))if(o.kind===rich)o.rich=true;
+    for(const o of map.nodes.slice(start))if(o.kind===rich)o.rich=true;
   }
   finish();
   // The centre and side objectives are on permanent land. Leave enough
@@ -1715,9 +1752,10 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
 
   const HZ = 20, DT = 1 / HZ, XP = [0, 50, 90, 140, 180, 0];
   const HERO_COOLDOWN = 30;
+  const RESPONSE = {radius:6, distance:4.5, maxHelpers:2, recent:2, low:.30, fit:.40, recovered:.45};
   // Compare whole simulation steps: 4.1 - 1.6 is slightly below 2.5 in JS.
   const elapsed = (now, since, seconds) => Math.round((now - since) * HZ) >= seconds * HZ;
-  const size = type => type === 'house' || type === 'tower' || type === 'node' ? 0 : 1;
+  const size = type => type === 'house' || type === 'tower' || type === 'station' || type === 'node' ? 0 : 1;
   const point = ({x, y}) => ({x, y});
   const idle = () => ({ type: 'idle' });
   const passable = tile => tile === 0 || tile === 4 || tile === 5;
@@ -1754,7 +1792,8 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
   ];
 
   class Sim {
-    constructor({ map, races = [0, 1], fog = true, conquest = false, popLimit }) {
+    constructor({ map, races = [0, 1], fog = true, conquest = false, popLimit, humanTeams = [] }) {
+      this.humanTeams=new Set(humanTeams);
       this.popLimit = DATA.population.normalize(popLimit);
       this.map = JSON.parse(JSON.stringify(map));
       if(conquest){
@@ -1803,6 +1842,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       this.flights = [null,null];
       this.moons = [null,null];
       this.fallen = [];
+      this.stations = [[],[]];
       const { w, h, spawns, tiles, nodes } = this.map;
       // Preserve the original small-map economy until a player expands.
       this.outposts = [w > 46 || h > 46, w > 46 || h > 46];
@@ -1906,6 +1946,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         if (e.type === 'seeker') r = 13;
         if (this.players[e.team].tech.shrine && !this._front(e)) r += 2;
       }
+      if (e.progress===1&&this.onCamp(e)) r+=2;
       if (!e.air && !e.building && Lands.zoneAt(this.map,e)?.kind === 2) r += 3;
       return r;
     }
@@ -2016,12 +2057,17 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
           radius: building ? size(type) + .5 : d.bodyRadius,
           hp: progress ? d.hp : Math.ceil(d.hp * .1), maxHp: d.hp, damage: d.damage || 0,
           level: 1, xp: 0, nextXp: XP[1], hero: false, cd: 0, advancedCd: 0,
-          autoQ:false, autoE:false, ...combatState(),
+          autoQ:this.humanTeams.has(team)&&!!d.skill?.autoDefault, autoE:false, ...combatState(),
+          autoAid:!building&&type!=='worker'&&this.humanTeams.has(team),
           attackCd: 0, attackPeriod: d.period || 1, moving: false, face: team ? -1 : 1, order: idle(),
           progress, queue: [], rally: null, focus: 0,
           guardTime: 0, guard: 0, furyTime: 0, fury: 0, carry: 0, work: 0,
           burnTime: 0, slowTime: 0, silenceTime: 0, hexTime: 0, lastHurt: -999, lastStrike: -999
         };
+        if(type==='station'){
+          Object.assign(e,{souls:[],activations:0,readyAt:0,flagStart:this.tick});
+          this.stations[team].push(e);
+        }
         if (done && type === 'base') e.completedAt = this.time;
         if (progress && d.supply) p.cap = Math.min(this.popLimit, p.cap + d.supply);
         if (progress && type === 'depot') this.outposts[team] = true;
@@ -2119,6 +2165,10 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         this._fury(e,.25,3);
         this._effect('combo',e,e,.88,1,{label:'反击',side:e.team});
       }
+      // After reaching a waypoint or finishing a focus target, leave a
+      // short window for the next player order before volunteering to help.
+      if(e.autoAid&&order.type==='idle'&&['attack','attackMove','move'].includes(e.order.type))
+        order.assistAfter=this.tick+HZ;
       e.order = order;
       e.route = null;
       e.focus = 0;
@@ -2139,13 +2189,14 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       this._order(e, { type: 'gather', target: n.id, kind: n.kind });
     }
 
-    _funds(team, cost, fraction = -1, use = 'other') {
+    _funds(team, cost, fraction = -1, use = 'other', site) {
       const p = this.players[team];
       for (let i = 0; i < 3; i++) p.res[i] += Math.floor(cost[i] * fraction);
-      this.ledger?.funds(team,cost,fraction,use);
+      this.ledger?.funds(team,cost,fraction,use,site);
     }
 
     tierError(team,d) {
+      if(d.limit&&this.stations[team].length>=d.limit)return d.name+'最多同时建两座，含在建';
       return d.tier>this.players[team].tier?'需要'+DATA.upgrades[d.tier-2].name:'';
     }
 
@@ -2182,12 +2233,20 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       return '';
     }
 
+    _promotionNotice(team,unit) {
+      const e=unit||this.entities.find(t=>t.team===team&&t.level>=4&&!this.promoteError(t));
+      if(!e||this.promoteError(e))return;
+      const name=this._defs(team)[e.type].name;
+      this._notice(team,name+'已达 '+e.level+' 级 · 按 I 晋升英雄并回满生命',{cue:'promotable'},e);
+    }
+
     _promote(u) {
       const error=this.promoteError(u);
       if(error)return error;
       const p=this.players[u.team],d=this._defs(u.team)[u.type];
       if(u.suture)this._endSuture(u,'promote');
       u.hero=true;
+      u.hp=u.maxHp=DATA.unitHealth(d,u.level,true);
       if(u.plume)this._endPlume(u.plume,'broken');
       if(u.convoy)this._convoyStep(u.convoy,u);
       for(const f of this.wakes)if(f.ally===u.id)this._endWake(f,'promote');
@@ -2195,7 +2254,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       p.promoted.push(u.type);
       p.heroes++;
       this._effect('hero',u,u,1.2,1.5);
-      this._notice(u.team,d.name+'晋升「'+d.heroTitle+'」，领悟「'+d.advanced.name+'」'+(this.war?' · L 选天赋':''),{cue:'promote'},u);
+      this._notice(u.team,d.name+'晋升「'+d.heroTitle+'」，生命已回满 · 领悟「'+d.advanced.name+'」'+(this.war?' · L 选天赋':''),{cue:'promote'},u);
       return '';
     }
 
@@ -2219,6 +2278,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       if ((team !== 0 && team !== 1) || !Number.isInteger(x) || !Number.isInteger(y)) return false;
       const defs = this._defs(team);
       if (!OWN(defs, type) || !defs[type].building || type === 'base') return false;
+      if (defs[type].limit&&this.stations[team].length>=defs[type].limit)return false;
       if (this.war?.blocked(x,y,size(type))) return false;
       if (!this._footprint(type, x, y) || !this.visible(team, x, y)) return false;
       const edge = size(type) + .6;
@@ -2228,6 +2288,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
 
     _build(team, workers, type, x, y) {
       if (!workers.length) return '请选择工人';
+      if (type==='station'&&this.tierError(team,this._defs(team).station))return this.tierError(team,this._defs(team).station);
       if (!this.canBuild(team, type, x, y)) return '请选择视野内的平坦空地';
       const d = this._defs(team)[type], error = this._requirements(team, d);
       if (error) return error;
@@ -2244,7 +2305,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         return '工人无法到达此处';
       }
       const b = this._spawn(team, type, { x, y });
-      this._funds(team, d.cost, -1, 'build');
+      this._funds(team, d.cost, -1, 'build', b);
       this._order(builder, { type: 'build', target: b.id, resume: builder.order.type === 'gather' ? builder.order : null });
       if (type === 'depot') builder.order.newDepot = true;
       return '';
@@ -2335,12 +2396,14 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       if (b.progress < 1) {
         if (jobId !== undefined && jobId !== 0) return '任务已变更';
         this._funds(team, this._defs(team)[b.type].cost, .75);
+        this.ledger?.closeProject(b.id,'cancelled');
         this._remove(b);
         this.entities = this.entities.filter(e => e.hp > 0);
       } else {
         const index = jobId === undefined ? b.queue.length - 1 : b.queue.findIndex(q => q.id === jobId);
         if (index < 0) return '任务已完成或已取消';
-        const d = this._job(b, b.queue.splice(index, 1)[0]);
+        const [job]=b.queue.splice(index,1),d=this._job(b,job);
+        if(job.type==='upgrade')this.ledger?.closeProject(b.id,'cancelled');
         this._funds(team, d.cost, 1);
         this.players[team].pop -= d.pop || 0;
       }
@@ -2426,7 +2489,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
           const b=buildings[0],error=this.upgradeError(b);
           if(error)return error;
           const tier=this.players[team].tier;
-          this._funds(team,DATA.upgrades[tier-1].cost,-1,'upgrade');
+          this._funds(team,DATA.upgrades[tier-1].cost,-1,'upgrade',b);
           b.queue.push({id:++this.jobSerial,type:'upgrade',level:tier+1,progress:0});
           return '';
         }
@@ -2434,8 +2497,18 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
           return this._research(team, buildings[0]);
         case 'cancel':
           return this._cancel(team, buildings, cmd.jobId);
+        case 'pack': {
+          const b=buildings[0];
+          if(selected.length!==1||b?.type!=='station'||b.progress!==1)return '请单选完工的战术建筑';
+          if(b.packAt){b.packAt=0;return ''}
+          if(!elapsed(this.time,b.lastHurt,5))return '脱战 5 秒后可拔营';
+          b.flagStart=this.tick;
+          b.packAt=this.tick+5*HZ;
+          return '';
+        }
         case 'rally':
           if (!buildings.length || !validPoint) return '请选择集结点';
+          if (buildings.some(e => e.type === 'station')) return '战术建筑没有生产队列';
           if (buildings.some(e => e.type === 'depot')) return '分矿前哨没有生产队列';
           for (const e of buildings) e.rally = { x, y };
           return '';
@@ -2468,9 +2541,19 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         }
         case 'stop':
         case 'hold':
-          for (const e of selected) this._order(e, type === 'hold' ? { type } : idle());
+          for (const e of selected) this._order(e, type === 'hold' ? { type } :
+            e.autoAid ? {type:'idle',pauseUntil:this.tick+1.5*HZ} : idle());
           return '';
         case 'autocast': {
+          if(what==='aidOn'||what==='aidOff'){
+            const troops=units.filter(fighter);
+            if(!troops.length||!this.humanTeams.has(team))return '请选择己方战兵';
+            for(const u of troops){
+              u.autoAid=what==='aidOn';
+              if(!u.autoAid&&u.order.response)this._order(u);
+            }
+            return '';
+          }
           if (!units.length || !['qOn','qOff','eOn','eOff'].includes(what)) return '无效的自动施法设置';
           const flag = what[0]==='q' ? 'autoQ' : 'autoE';
           for (const u of units) u[flag]=what.endsWith('On');
@@ -3802,12 +3885,12 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       this._effect('combo',t,t,.8,1,{side:t.team,brunt:n*c.xp,label:'承锋 +'+n*c.xp+'经验'});
     }
 
-    _judgeDamage(e,t,raw){
+    _judgeDamage(observer,t,raw){
       const d=affinity.unit(t);
       if(t.guardTime>0)raw*=1-t.guard;
       if(d.attack==='shell')raw*=.75;
       if(d.attack==='wall'&&this.entities.some(a=>a!==t&&a.team===t.team&&a.type===t.type&&
-         a.hp>0&&near(a,t,2.4)&&this.visible(e.team,a.x,a.y)))raw*=.8;
+         a.hp>0&&near(a,t,2.4)&&this.visible(observer.team,a.x,a.y)))raw*=.8;
       return Math.round(raw);
     }
 
@@ -5570,6 +5653,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
           const plan=this.lampPlan(e,s);
           if(!plan||plan.target&&e.order.type!=='hold')return wait;
         }
+        if(!defensive&&e.order.response?.mode==='evade')return wait;
         if (!defensive && !s.convoy && !s.recoil && ['move','gather','build'].includes(e.order.type)) return wait;
         if(s.reap&&this.holdLamp(e))return wait;
         if(s.cinders&&this.holdStarfire(e))return wait;
@@ -6065,6 +6149,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       // A Q kill occurs before the cast writes its cooldown. Only a fighter qualifies.
       const reap=s.reap&&!(e.lampDebt>this.time)&&center.hp<=0&&fighter(center)&&center.team===1-e.team;
       e[timer] = reap ? s.reap.delay : this.skillCooldown(e, key)+debt;
+      if(key==='skill'&&e.race===2)this._relaySkill(e);
       if(key==='skill'&&e.race===3)this.ledger?.useReturn?.(e);
       if(key==='skill'&&e.race===0&&e.type==='vanguard')this.ledger?.rideCast?.(e);
       if(key==='skill'&&e.returnTime>0){
@@ -6139,17 +6224,18 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       }
     }
 
-    // Redirect exactly the victim's final damage. No second round of
-    // resistances, kill rewards or last acts for the rescued unit.
+    // Redirect the capped lethal hit. A hero protecting another hero must
+    // not apply the same permanent reduction twice.
     _intercept(t,hit) {
       const f=this._field(t.team,'mirror',t);
       if(!f||f.source===t.id)return;
       const hero=this.get(f.source);
-      if(hero.hp<=hit||!near(hero,f,f.radius))return;
+      const cost=t.hero?hit:Math.max(1,Math.round(affinity.heroDamage(hit,hero.hero)));
+      if(hero.hp<=cost||!near(hero,f,f.radius))return;
       f.used++;
       this._guard(t,{power:.8,duration:2});
-      this._tacticProc(f,t,'代劫',hit);
-      return hero;
+      this._tacticProc(f,t,'代劫',cost);
+      return {hero,cost};
     }
 
     _queueEcho(f,v) {
@@ -6399,13 +6485,13 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         e.xp -= e.nextXp;
         e.nextXp = XP[++e.level];
         if (!e.nextXp) e.xp = 0;
-        const hp = Math.round(d.hp * (1 + .16 * (e.level - 1)));
+        const hp = DATA.unitHealth(d,e.level,e.hero);
         e.hp += hp - e.maxHp;
         e.maxHp = hp;
         e.damage = Math.round(d.damage * (1 + .15 * (e.level - 1)));
         this._effect('level', e, e, .7);
         this.ledger?.level(e);
-        if(e.level===4&&!this.promoteError(e))this._notice(e.team,d.name+'达到 4 级 · 按 I 选择英雄',{cue:'promotable'},e);
+        if(e.level===4)this._promotionNotice(e.team,e);
       }
     }
 
@@ -6471,7 +6557,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
     _hit(e,t,parts,multiplier=1,penetration=0) {
       if (t.hp<=0) return 0;
       const def=affinity.unit(t);
-      const raw=affinity.amount(parts,def,t)*multiplier;
+      const raw=affinity.afterArmor(parts,def,t)*multiplier;
       if (raw<=0) return 0;
       if (parts.elemental && affinity.canStack(parts.element,def)) this._mark(e,t,parts.element);
       if (parts.mental && !def.immune && !t.mindLock) {
@@ -6490,6 +6576,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
     _damage(e, t, raw, penetration = 0) {
       if (t.hp <= 0) return 0;
       if (this.war) raw = this.war.damage(e,t,raw);
+      raw=affinity.heroDamage(raw,t.hero);
       let incoming = t.guardTime > 0 ? 1 - t.guard * (1 - penetration) : 1;
       const passive = t.wild ? null : this._defs(t.team)[t.type].attack;
       if (passive === 'shell') incoming *= .75;
@@ -6504,9 +6591,11 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         }
         if (t.race === 2 && this._front(t) && elapsed(this.time,t.lastHurt,4)) incoming *= .35;
       }
-      const hit = Math.min(t.hp, Math.max(1, Math.round(raw * incoming)));
-      if(hit===t.hp&&this.tactics.length&&fighter(t))t=this._intercept(t,hit)||t;
-      else if(t.lotus&&hit<t.hp&&t.guardTime>0&&t.guard===t.lotus.power&&penetration<1&&
+      let hit = Math.min(t.hp, Math.max(1, Math.round(raw * incoming)));
+      if(hit===t.hp&&this.tactics.length&&fighter(t)){
+        const save=this._intercept(t,hit);
+        if(save){t=save.hero;hit=save.cost}
+      }else if(t.lotus&&hit<t.hp&&t.guardTime>0&&t.guard===t.lotus.power&&penetration<1&&
               e.team===1-t.team&&e.type&&e.type!=='worker'&&t.lotus.extra<t.lotus.cap){
         // Strip only this guard factor. Armour, map, heart-sword and rounding
         // still apply. Cap hypothetical damage at life remaining before impact.
@@ -6518,6 +6607,14 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         }
       }
       t.lastHurt = this.time;
+      if(t.team>=0&&t.progress===1&&this.humanTeams.has(t.team)){
+        t.attacker=e.hp>0&&hostile(t.team,e)&&this.visible(t.team,e.x,e.y)?e.id:0;
+        if(t.attacker)this.reactUntil=this.tick+RESPONSE.recent*HZ;
+      }
+      if(t.packAt){
+        t.packAt=0;
+        this._notice(t.team,this._defs(t.team).station.name+'遇袭，已中止拔营',{},t);
+      }
       if(t.order?.type==='hold' && fighter(t))t.order.hit=this.tick;
       if (t.wild && e.hp > 0) t.provokedBy = e.id;
       t.hp -= hit;
@@ -6566,6 +6663,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
           if (helper !== e && helper.team === e.team && !helper.building && helper.focus && near(helper, t, 6.5))
             this._xp(helper, 6);
         }
+        if(t.race===3&&fighter(t)&&e.team===1-t.team)this._storeSoul(t);
         if(t.scraps)for(const mark of t.scraps)this._payScrap(t,e,mark);
         if(t.feast)this._dropFeast(t.feast,t);
         this._effect('death', t, t, .65, t.building ? 1.8 : .9);
@@ -6629,6 +6727,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         for(const a of this.entities)if(a.suture?.source===t.id)this._endSuture(a,'interrupt');
       }
       if(!this.byId.delete(t.id))return;
+      if(t.team>=0)this.ledger?.removed(t);
       if(t.hero&&t.race===3&&t.type==='vanguard'){
         for(const a of this.entities)if(a.feast?.source===t.id)a.feast=null;
         this.feasts=this.feasts.filter(f=>f.source!==t.id);
@@ -6638,6 +6737,11 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       }
       if(t.hero&&t.race===2&&t.type==='melee'){
         for(const a of this.entities)if(a.rainbow?.source===t.id)a.rainbow=null;
+      }
+      if(t.type==='station'){
+        this.stations[t.team]=this.stations[t.team].filter(b=>b!==t);
+        if(t.race===1&&!this.stations[t.team].length)
+          for(const u of this.entities)if(u.team===t.team)u.inDrums=false;
       }
       if(t.hero&&this.tactics.length)this.tactics=this.tactics.filter(f=>f.source!==t.id);
       if(t.hero&&this.moons[t.team]?.source===t.id)this.moons[t.team]=null;
@@ -6971,7 +7075,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         return;
       }
       this._face(e, n);
-      if (++e.work < 36) return;
+      if (++e.work < DATA.harvestTicks) return;
       e.work = 0;
       e.kind = n.kind;
       // The cargo bonus travels with the worker. A lost carrier delivers
@@ -6987,6 +7091,131 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       if (n.amount <= 0) this._remove(n);
     }
 
+    // Only completed posts participate. A single event may never pay twice
+    // in overlapping areas. Pick the nearest eligible building, with stable ties.
+    _stationAt(e, available=false, center=e) {
+      return closest(this.stations[e.team],center,b=>b.progress===1 && b.hp>0 && !b.packAt &&
+        (!available || !(b.readyAt>this.time)),this._defs(e.team).station.radius);
+    }
+
+    _stationPulse(b,u,label,delay) {
+      b.readyAt=this.time+delay;
+      b.activations++;
+      b.signal=label;
+      b.signalAt=this.time;
+      this._effect('combo',u,u,.85,1,{label,side:b.team,station:b.id});
+    }
+
+    // Actual strikes only, never secondary shots or credited damage from
+    // tower fire. Measure the angle at the victim using the two firing lines.
+    _stationHit(e,t) {
+      if(e.air||!fighter(e)||!fighter(t)||e.team===t.team||e.hp<=0)return;
+      if(e.race===1&&e.huntUntil>this.time&&e.huntReady){
+        e.huntReady=false;
+        if(t.hp>0){
+          t.slowTime=Math.max(t.slowTime,1.5);
+          this._effect('combo',t,t,.75,1,{label:'截猎',side:e.team});
+        }
+        return;
+      }
+      if(e.race!==0||!this.stations[e.team].length)return;
+      const front=this._front(e),dx=e.x-t.x,dy=e.y-t.y;
+      // Keep each bearing for two seconds. A third archer directly behind
+      // the first must not erase a genuine flank from the other side.
+      const shots=(t.flagShots||[]).filter(a=>a.id!==e.id&&this.tick-a.tick<=2*HZ);
+      for(const last of shots){
+        const other=this.get(last.id);
+        if(!other||other.team!==e.team||other.hp<=0)continue;
+        const pair=this._front(other)!==front;
+        if(!pair&&front)continue;
+        const length=Math.hypot(dx,dy)*Math.hypot(last.dx,last.dy);
+        const cross=length>1e-6&&dx*last.dx+dy*last.dy<=.5*length+1e-9;
+        if(!pair&&!cross)continue;
+        const b=this._stationAt(e,true,t)||this._stationAt(e,true)||this._stationAt(other,true);
+        if(!b||last.tick<(b.flagStart||0))continue;
+        const shield=front?e:other,ranged=front?other:e;
+        if(pair)this._buff(shield,'guard',.25,3);
+        if(cross)ranged.attackCd=Math.max(0,ranged.attackCd-.65);
+        this._stationPulse(b,pair?shield:ranged,cross?'交射 · 抢攻':'合阵 · 护体',6);
+        t.flagShots=null;
+        return;
+      }
+      shots.push({id:e.id,tick:this.tick,dx,dy});
+      t.flagShots=shots;
+    }
+
+    _relaySkill(e){
+      if(!fighter(e)||e.hp<=0||!this.stations[e.team].length)return;
+      const b=this._stationAt(e,true);
+      if(!b)return;
+      const range=this._defs(e.team).station.radius;
+      const remote=this.stations[e.team].find(p=>p!==b&&!p.packAt&&p.progress===1&&p.hp>0);
+      let target=null,away=false;
+      for(const u of this.entities){
+        if(u.team!==e.team||u.type===e.type||!fighter(u)||u.hero||u.hp<=0||u.cd<=0||
+          u.relayLock>this.time)continue;
+        const distant=!!remote&&near(u,remote,range)&&!near(u,b,range);
+        if(!distant&&(away||!near(u,b,range)))continue;
+        if(!target||distant&&!away||u.cd>target.cd){
+          target=u;away=distant;
+        }
+      }
+      if(!target)return;
+      const saved=Math.min(target.cd,4);
+      target.cd-=saved;
+      target.relayLock=this.time+8;
+      this._stationPulse(b,target,(away?'双星':'接力')+' · Q −'+Number(saved.toFixed(1))+'秒',8);
+    }
+
+    _storeSoul(t){
+      if(t.hero||!this.stations[t.team].length)return;
+      const b=this._stationAt(t);
+      if(!b)return;
+      b.souls=b.souls.filter(until=>until>this.time);
+      if(b.souls.length>=2)return;
+      b.souls.push(this.time+18);
+      this._effect('combo',b,b,.8,1,{label:'收魂 '+b.souls.length+'/2',side:b.team});
+    }
+
+    _stationStep(team){
+      const race=this.players[team].race;
+      if(race===1){
+        for(const u of this.entities){
+          if(u.team!==team||u.air||!fighter(u)||u.hp<=0)continue;
+          const b=this._stationAt(u);
+          // The overlapping parts of two drum rings count as one field.
+          const entered=b&&!u.inDrums;
+          u.inDrums=!!b;
+          if(!entered||u.huntAgain>this.time)continue;
+          u.huntUntil=this.time+4;
+          u.huntAgain=this.time+16;
+          u.huntReady=true;
+          this._stationPulse(b,u,'逐猎 · 疾行',0);
+        }
+      }else if(race===3)for(const b of this.stations[team]){
+        if(b.hp<=0||b.progress!==1||!b.souls.length)continue;
+        while(b.souls[0]<=this.time)b.souls.shift();
+        if(b.packAt||!b.souls.length||b.readyAt>this.time)continue;
+        let target;
+        for(const u of this.entities){
+          if(u.team!==team||!fighter(u)||u.hero||u.hp<=0||health(u)>=.7||
+              u.soulLock>this.time||!near(b,u,4))continue;
+          if(!target||u.level>target.level||u.level===target.level&&health(u)<health(target))target=u;
+        }
+        if(!target)continue;
+        b.souls.shift();
+        const start=target.hp;
+        this._heal(target,36,b);
+        target.attackCd=Math.max(0,target.attackCd-.6);
+        target.soulLock=this.time+4;
+        this._stationPulse(b,target,'归魂 +'+Math.round(target.hp-start),4);
+      }
+    }
+
+    onCamp(b) {
+      return (b.type==='station'||b.type==='depot')&&Lands.zoneAt(this.map,b)?.kind===3;
+    }
+
     moveSpeed(e,next) {
       if(e.rootTime>0)return 0;
       const rush = e.race === 1 && fighter(e) && health(e) < .5 ? 1.2 : 1;
@@ -6994,11 +7223,11 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       const terrainSpeed=zone?.kind===0 ? 1.25 : zone?.kind===1 ? .75 : 1;
       const passage=e.passage&&this.inPassage(e)?e.passage.speed:1;
       const draft=e.draftUntil>this.time&&e.order.type==='move'?this._defs(e.team).avatar.skill.draft.speed:1;
-      return this._defs(e.team)[e.type].speed * terrainSpeed * Math.max(rush,draft,e.surgeTime>0?1.25:1,passage,e.liftTime>0?e.liftSpeed:1,e.convoy?this._closingSpeed(e,next):1) * (e.slowTime > 0 ? .7 : 1);
+      return this._defs(e.team)[e.type].speed * terrainSpeed * Math.max(rush,draft,e.huntUntil>this.time?1.35:1,e.surgeTime>0?1.25:1,passage,e.liftTime>0?e.liftSpeed:1,e.convoy?this._closingSpeed(e,next):1) * (e.slowTime > 0 ? .7 : 1);
     }
 
     buildRate(b) {
-      return (b.race === 0 ? 1.25 : 1) / this._defs(b.team)[b.type].time;
+      return (b.race === 0 ? 1.25 : 1) * (this.onCamp(b)?1.5:1) / this._defs(b.team)[b.type].time;
     }
 
     atSite(worker, b) { return near(worker, b, b.radius + .97); }
@@ -7133,6 +7362,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         b.hp = Math.min(b.maxHp, b.hp + (b.progress - old) * b.maxHp * .9);
         if (b.progress === 1) {
           b.completedAt = this.time;
+          if(b.type==='station')b.flagStart=this.tick;
           if(e.race===0&&e.level<4)this._xp(e,this._defs(e.team).worker.skill.craft.build);
           if(e.race===1&&e.level<4)this._xp(e,this._defs(e.team).worker.skill.school);
           b.hp = Math.min(b.maxHp, Math.ceil(b.hp));
@@ -7174,6 +7404,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         e.queue.shift();
         this.players[e.team].tier=q.level;
         this._notice(e.team,d.name+'升级完成 · '+d.desc,{type:'upgrade',cue:'upgrade',level:q.level},e);
+        this._promotionNotice(e.team);
         this._effect('build',e,e,1.2,e.radius);
         return;
       }
@@ -7428,10 +7659,186 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       return false;
     }
 
+    // These reactions belong to the idle order. Replacing that order with a
+    // player command also drops the destination, cooldown and return point.
+    _idleResponses(){
+      const hurt=[],free=[],assigned=new Map();
+      for(const u of this.entities){
+        if(u.team<0||u.hp<=0||!this.humanTeams.has(u.team))continue;
+        const idle=u.autoAid&&u.order.type==='idle'&&!(u.order.pauseUntil>this.tick)&&
+          !u.ram&&!u.guiding&&u.rootTime<=0&&u.dragTick!==this.tick;
+        if(u.attacker&&this.time-u.lastHurt<=RESPONSE.recent){
+          const enemy=this.get(u.attacker);
+          if(enemy?.hp>0&&this.visible(u.team,enemy.x,enemy.y)){
+            if(idle&&health(u)<=RESPONSE.low&&!['evade','recover'].includes(u.order.response?.mode))
+              this._evade(u,enemy);
+            if(!enemy.wild&&!enemy.building)hurt.push({u,enemy});
+          }
+        }
+        const r=u.order.response;
+        if(r?.mode==='assist')assigned.set(r.target,(assigned.get(r.target)||0)+1);
+        if(idle&&!r&&health(u)>=RESPONSE.fit&&!u.focus&&!u.home&&!(u.order.assistAfter>this.tick))free.push(u);
+      }
+      if(!free.length||!hurt.length)return;
+      // One splash or repeated hits must not call the entire line forward.
+      hurt.sort((a,b)=>health(a.u)-health(b.u)||a.u.id-b.u.id);
+      for(const {u,enemy} of hurt){
+        let count=assigned.get(enemy.id)||0;
+        if(count>=RESPONSE.maxHelpers)continue;
+        const candidates=[];
+        for(const e of free){
+          if(e.team!==u.team||e===u||e.order.response||!near(e,u,RESPONSE.radius)||
+             e.avoid===enemy.id&&this.tick<e.retry||!this._canHit(e,enemy))continue;
+          const range=this.attackRange(e)+enemy.radius;
+          const gap=Math.sqrt(d2(e,enemy))-range;
+          if(gap<=0||gap>RESPONSE.distance)continue; // already in range uses ordinary targeting
+          const dest=this._supportStep(e,enemy,range,e);
+          if(!dest)continue;
+          candidates.push({e,eta:gap/this.moveSpeed(e,dest)});
+        }
+        candidates.sort((a,b)=>a.eta-b.eta||a.e.id-b.e.id);
+        for(const {e} of candidates){
+          e.order.response={mode:'assist',origin:point(e),ally:u.id,target:enemy.id,until:this.tick+4*HZ};
+          e.route=null;
+          if(++count>=RESPONSE.maxHelpers)break;
+        }
+        assigned.set(enemy.id,count);
+      }
+    }
+
+    _supportStep(e,t,range,origin){
+      // Walk only far enough to fire. No long detours around a river, no
+      // abandoning a capture circle or entering a new tower / guardian zone.
+      const k=(range-.04)/Math.sqrt(d2(e,t));
+      const p={x:t.x+(e.x-t.x)*k,y:t.y+(e.y-t.y)*k};
+      if(!near(origin,p,RESPONSE.distance)||!e.air&&!this._line(e,p))return null;
+      if(!e.air&&this.war?.sites.some(s=>near(origin,s,s.radius)&&!near(p,s,s.radius)))return null;
+      // A ranged volunteer should not step into additional enemy fire to
+      // shoot the current attacker. Melee helpers can engage the front rank.
+      const ranged=range>2+t.radius;
+      for(const a of this.entities){
+        if(a===t||!hostile(e.team,a)||!a.damage||a.hp<=0||a.progress<1||
+           !ranged&&!a.building&&!a.wild||!this.visible(e.team,a.x,a.y))continue;
+        const zone=this.attackRange(a)+e.radius;
+        if(!near(origin,a,zone)&&this._onMoonLine(e,p,a,zone)&&(a.wild||this._canHit(a,e)))return null;
+      }
+      return p;
+    }
+
+    // Estimate a short, local exchange from visible basic attacks. Account
+    // for armour, immunity, guard and current health without reading enemy
+    // research, future orders or unseen reinforcements.
+    _evade(e,source){
+      const danger=[],zones=[],friends=[];
+      for(const u of this.entities){
+        if(u.hp<=0||!u.damage||u.progress!==1)continue;
+        if(u.team===e.team){
+          if(u!==e&&u.type!=='worker'&&near(u,e,8)&&u.order.type!=='move'&&
+             u.order.response?.mode!=='evade')friends.push(u);
+          continue;
+        }
+        if(!hostile(e.team,u)||!this.visible(e.team,u.x,u.y)||!u.wild&&!this._canHit(u,e))continue;
+        const range=this.attackRange(u)+e.radius;
+        if(!near(e,u,range+RESPONSE.distance))continue;
+        zones.push({u,range});
+        if(near(e,u,range+(u.wild||u.building?0:1.25)))danger.push(u);
+      }
+      if(!danger.includes(source))return;
+      const hit=(a,b)=>{
+        const d=affinity.unit(a);
+        // Even when estimating a guardian's attack, use our own vision.
+        return this._judgeDamage(e,b,a.damage*(a.weakTime>0?.8:1)*affinity.scale(d,b)*
+          (1+affinity.specialty(d,affinity.unit(b),b.hero)/100));
+      };
+      const power=(a,b)=>Math.sqrt(a.hp*hit(a,b)/a.attackPeriod);
+      const canFight=this._canHit(e,source);
+      if(canFight&&danger.length===1&&e.attackCd<=.2&&!(e.sealUntil>this.time)&&
+         near(e,source,this.attackRange(e)+source.radius)&&hit(e,source)>=source.hp){
+        e.focus=source.id;
+        return;
+      }
+      const pressure=danger.reduce((sum,a)=>sum+power(a,e),0);
+      let cover=canFight?power(e,source):0;
+      for(const a of friends){
+        const t=danger.find(b=>this._canHit(a,b)&&near(a,b,this.attackRange(a)+b.radius+
+          (a.building||a.order.type==='hold'||a.rootTime>0?0:1)));
+        if(t)cover+=power(a,t);
+      }
+      if(pressure<=cover*1.5)return;
+
+      // Prefer opening a gap to the nearest threat. Friendly cover breaks
+      // ties, but never justifies crossing a fresh firing arc or a wall.
+      const clearance=p=>Math.min(...danger.map(a=>Math.sqrt(d2(a,p))-this.attackRange(a)));
+      const start=clearance(e);
+      const shelter=friends.filter(a=>health(a)>=RESPONSE.fit);
+      for(const s of this.war?.sites||[])
+        if(s.kind==='spring'&&s.owner===e.team&&s.claim<0&&!s.contested&&near(e,s,9))shelter.push(s);
+      let goal,score=0;
+      for(const length of [RESPONSE.distance,RESPONSE.distance/2]){
+        for(let i=0;i<16;i++){
+          const angle=i*Math.PI/8;
+          const p={x:e.x+length*Math.cos(angle),y:e.y+length*Math.sin(angle)};
+          if(p.x<0||p.y<0||p.x>this.map.w-1||p.y>this.map.h-1||!e.air&&!this._line(e,p))continue;
+          const gain=clearance(p)-start;
+          if(gain<.75||zones.some(({u,range})=>!near(e,u,range)&&this._onMoonLine(e,p,u,range)))continue;
+          if(danger.some(a=>d2(p,a)<d2(e,a)))continue;
+          let value=gain;
+          for(const a of shelter){
+            const dist=Math.sqrt(d2(p,a));
+            if(dist<(a.radius||0)+e.radius&&!a.kind)continue;
+            value=Math.max(value,gain+Math.max(0,1.5-dist*.25));
+          }
+          if(value>score){score=value;goal=p}
+        }
+      }
+      if(!goal)return;
+      e.order.response={mode:'evade',goal,until:this.tick+3*HZ};
+      e.route=e.home=null;
+      e.focus=0;
+    }
+
+    _responseStep(e){
+      const o=e.order,r=o.response;
+      if(r.mode==='assist'){
+        const t=this.get(r.target),ally=this.get(r.ally);
+        if(ally?.hp>0&&this.time-ally.lastHurt<=RESPONSE.recent&&this._canHit(e,t)&&this.visible(e.team,t.x,t.y)){
+          const range=this.attackRange(e)+t.radius;
+          if(near(e,t,range)){
+            e.focus=t.id;
+            return false;
+          }
+          const p=this.tick<r.until&&health(e)>RESPONSE.low&&this._supportStep(e,t,range,r.origin);
+          if(p&&this._walk(e,p,.02))return true;
+        }
+        e.focus=0;
+        e.route=null;
+        r.mode='return';
+        r.until=this.tick+3*HZ;
+      }
+      if(r.mode==='return'){
+        if(this.tick<r.until&&!near(e,r.origin,.25)&&(e.air||this._line(e,r.origin))&&
+           this._walk(e,r.origin,.25))return true;
+        o.pauseUntil=this.tick+HZ;
+      }else if(health(e)<=RESPONSE.recovered){
+        if(r.mode==='evade'){
+          if(this.tick<r.until&&!near(e,r.goal,.15)&&(e.air||this._line(e,r.goal))&&
+             this._walk(e,r.goal))return true;
+          r.mode='recover';
+          r.until=this.tick+4*HZ;
+        }
+        if(this.tick<r.until)return false;
+      }
+      delete o.response;
+      e.route=null;
+      return false;
+    }
+
     _combat(e, d) {
+      if(e.order.response&&this._responseStep(e))return;
       if(e.air&&this.flights[e.team]&&this._leadVolley(e,d))return;
       const o = e.order;
-      const hold = e.building || o.type === 'hold';
+      const hold = e.building || o.type === 'hold' || o.type==='idle'&&e.autoAid&&
+        (o.pauseUntil>this.tick||health(e)<=RESPONSE.low||o.response?.mode==='recover');
       const reach = this.attackRange(e,d)+(d.attack==='comet'||d.attack==='b_titan'||d.attack==='swords'||d.attack==='verdict'||d.attack==='h_titan'?1e-9:0);
       let t;
       if (o.type === 'attack') {
@@ -7469,8 +7876,9 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
             }
             return;
           }
-          if (o.type === 'idle' && !e.home && !hold) e.home = point(e);
         }
+        // A target acquired while paused can still be in focus on release.
+        if(o.type==='idle'&&!e.home&&!hold&&!o.response)e.home=point(e);
       }
       e.focus = t.id;
       const range = reach + t.radius;
@@ -7560,6 +7968,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       const seal=e.suture&&e.guardTime>0&&fighter(t)&&e.team!==t.team&&this.time<e.suture.until;
       const before=t.hp;
       const dealt = blocked?0:this._hit(e, t, d.basic, damage * scale, penetration);
+      if(dealt&&t.hp<before&&(e.race===0||e.race===1))this._stationHit(e,t);
       if(t.scale&&dealt&&t.hp>0&&t.hp<before&&penetration<1)this._catchScale(e,t);
       if(this.breaches.length&&dealt&&t.hp<before)this._stopRepair(e,t);
       if(this.rivets.length&&dealt&&t.hp<before)this._rivetStrike(e,t);
@@ -7705,7 +8114,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
           const burn = e.burns.find(b => b.power === e.burnPower);
           const source = this.get(burn.source) || { id:burn.source, team: burn.team, hp: 0 };
           // Periodic damage uses the original element, but cannot add stacks.
-          this._damage(source, e, burn.power*affinity.amount(periodic[burn.element],affinity.unit(e)));
+          this._damage(source, e, burn.power*affinity.afterArmor(periodic[burn.element],affinity.unit(e)));
           e.burnNext += HZ;
         }
         e.burnTime = e.burnPower = 0;
@@ -7789,6 +8198,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         if(timers.length && timers[0]<=this.tick){
           do {timers.shift()} while(timers.length && timers[0]<=this.tick);
           this._notice(team,'英雄席位已恢复 · 可用 '+this.openHeroSlots(team)+' 席，按 I 选择其他兵种',{cue:'heroSlot'});
+          this._promotionNotice(team);
         }
       }
       this.effects = this.effects.filter(fx => (fx.age += DT) < fx.duration);
@@ -7801,6 +8211,15 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
       // curse has the same duration on either side of the map.
       for (const e of this.entities) {
         if ((e.team >= 0 || e.wild) && e.hp > 0 && (e.progress === 1 || e.guardTime > 0)) this._status(e);
+      }
+      for(let team=0;team<2;team++)if(this.stations[team].length){
+        for(const b of this.stations[team])if(b.packAt&&this.tick>=b.packAt){
+          const d=this._defs(team).station;
+          this._remove(b);
+          this._funds(team,d.cost,.5);
+          this._notice(team,d.name+'已拔营，返还一半造价',{},b);
+        }
+        if(this.tick%4===0)this._stationStep(team);
       }
       this._resolveTactics();
       if(this.feasts.length)this._resolveFeasts();
@@ -7836,6 +8255,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
         const f=this.flights[team];
         if(f&&(this.time>=f.until||!(this.get(f.source)?.hp>0)||!f.targets.some(id=>this.get(id)?.hp>0)))this.flights[team]=null;
       }
+      if(this.tick%4===0&&this.reactUntil>=this.tick)this._idleResponses();
       for (let i = 0; i < count && this.winner === null; i++) {
         const e = this.entities[i];
         if (e.wild && e.hp > 0) { this._guardCamp(e); continue; }
@@ -7869,6 +8289,7 @@ globalThis.Lands={zoneAt,guides,maps,layout,hunts,grades,herbs,veins};
   }
 
   Sim.beasts = beasts;
+  Sim.footprintRadius = size;
   globalThis.Sim = Sim;
 })();
 

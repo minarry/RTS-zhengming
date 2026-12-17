@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const {$,set,esc,S,show,modal,hide,guide,book,closeLan,listen,pic,renderPics,cost,stats}=UI;
-const races=DATA.races, buildings=['house','barracks','temple','roost','tower','relic','forge','shrine','depot'];
+const races=DATA.races, buildings=['house','barracks','temple','roost','tower','relic','forge','shrine','depot','station'];
 const stamp=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
 const point=e=>({x:e.clientX,y:e.clientY});
 const autoNote={
@@ -151,6 +151,16 @@ function matchups(){
 function toggleAuto(key){
   const units=selected().filter(u=>u.team===g.team&&!u.building);
   if(!g.active() || !units.length)return;
+  if(key==='stop'){
+    const troops=units.filter(u=>u.type!=='worker');
+    if(!troops.length)return;
+    const on=troops.some(u=>!u.autoAid);
+    if(send('autocast',{what:on?'aidOn':'aidOff',ids:troops.map(u=>u.id)})){
+      notify('待命应变 · '+(on?'开':'关')+'　'+troops.length+' 人');
+      hud();
+    }
+    return;
+  }
   const advanced=key==='advanced', flag=advanced?'autoE':'autoQ';
   const on=units.some(u=>!u[flag]);
   if(send('autocast',{what:(advanced?'e':'q')+(on?'On':'Off')})){
@@ -170,7 +180,7 @@ function appointments(){
   let chosen=null;
   resetInput();setAction();g.paused=!g.net;
   modal('英雄晋升',
-    '<div class="appointments readingPane"><p>4 级起可晋升，解锁 E 绝技和号令，普攻攻速提高 10%。'+(sim.war?'晋升后按 L 选天赋。':'')+'</p>'+
+    '<div class="appointments readingPane"><p>4 级起可晋升，生命上限增加基础值的 20% 并回满，常驻减伤 '+Affinity.heroReduction+'%，普攻攻速提高 10%，解锁 E 绝技和号令。'+(sim.war?'晋升后按 L 选天赋。':'')+'</p>'+
     '<p class="warn">每级主城开放 1 席，最多同时在场 3 名。阵亡后该席位冷却 30 秒，限其他兵种补位。每个兵种每局只能晋升一次。</p>'+
     '<p id="heroSlots"></p><p id="heroHistory"></p><div class="candidates" id="candidates"></div>'+
     '<div id="appointmentInfo"></div></div><div class="actions"><button id="holdSeat" class="minor">保留名额</button><button class="primary" id="appoint">确认晋升</button></div>',resume);
@@ -741,7 +751,8 @@ function items(e,list){
     const lock=type==='train'?(list.some(b=>g.sim.canTrain(b,what))?'':g.sim.trainError(e,what)):g.sim.tierError(g.team,d)?g.sim.tierError(g.team,d):missing?'需要先建造'+g.defs[missing].name:d.cost.some((n,i)=>n>g.p.res[i])?'资源不足':g.p.pop+d.pop>g.p.cap&&d.pop?'人口不足':'';
     const profile='<br>'+Affinity.label(d)+'　'+Affinity.hint(d)+(d.attackElement?'<br>'+Affinity.offense(d):'');
     const supply=what==='house'?'<br>当前供给 '+g.p.cap+' / '+g.sim.popLimit+'　'+(g.p.cap===g.sim.popLimit?'已达本局上限':'完工可增加 '+Math.min(d.supply,g.sim.popLimit-g.p.cap)+' 人口'):'';
-    return cmd(type,d.name,key,null,d.desc+supply+profile+'<br>'+stats(d)+'<br><b>'+cost(d)+'</b>',{what,lock})
+    const camp=what==='station'||what==='depot'?'<br><b>营坪</b> · 施工速度 +50%，视野 +2 格。':'';
+    return cmd(type,d.name,key,null,d.desc+camp+supply+profile+'<br>'+stats(d)+'<br><b>'+cost(d)+'</b>',{what,lock})
   }
   if(e.building){
     const a=[];
@@ -752,6 +763,10 @@ function items(e,list){
     if(g.sim.war&&e.type==='base'){
       const cd=Math.max(0,Math.ceil(g.sim.war.ready[g.team]-g.sim.time));
       a.push(cmd('fortify','固守','D','hold','主城受到的伤害降低 60%，7 格内友军每秒恢复 6 生命。持续 20 秒，冷却 150 秒。',{cd,lock:cd?'固守冷却中':''}));
+    }
+    if(e.type==='station'&&e.progress===1&&list.length===1){
+      const cd=Math.max(0,Math.ceil(e.lastHurt+5-g.sim.time));
+      a.push(cmd('pack',e.packAt?'取消拔营':'拔营','R','rally','脱战 5 秒后可拔营。停止运作 5 秒，随后拆除，返还一半造价（各项向下取整）。期间受击或再次按 R 可取消。',{cd,lock:cd?'正在交战':''}));
     }
     if(e.progress===1&&def.trains.length){
       def.trains.forEach((t,i)=>a.push(job('train',t,'QWE'[i])));
@@ -773,6 +788,14 @@ function items(e,list){
     return a;
   }
   const a=[cmd('attackMove','进攻','A','swords','点击目标地点，沿途主动攻击敌人。驻守受击后，出现「可反击」时下令可短时加速。'),cmd('move','移动','M','move','移动至目标，途中不主动交战。'),cmd('hold','驻守','H','hold','留在原地，攻击射程内敌军。战兵按 H 原地驻守满 2 秒，且驻守期间最近 4 秒内受过伤，头顶会出现「可反击」。此时按 A 向前进攻或直接指定攻击目标，下次普攻提前最多 0.6 秒，移速和攻速提高 25%，持续 3 秒。每人冷却 18 秒。移速与妖族残血加速取高，攻速与同类激励取高。移动、停止或继续驻守不会触发。'),cmd('stop','停止','S','stop','放弃当前指令，恢复待命。')];
+  const troops=list.filter(u=>!u.building&&u.type!=='worker');
+  if(troops.length){
+    const stop=a.find(i=>i.type==='stop'),count=troops.filter(u=>u.autoAid).length;
+    stop.auto=count===troops.length?'应变':count?'部分':'常规';
+    stop.desc+='<br><b>右键或 Shift+S 切换待命应变</b>　已开 '+count+'/'+troops.length+
+      '。<br>附近队友遇袭，至多两名待命战兵短距支援，解围后归位。血量不高于 30% 且明显处于劣势时，尝试退到安全处。'+
+      '<br>S 停止后原地警戒 1.5 秒。H 驻守、行军和指定进攻期间不自动离位。';
+  }
   const mixed=new Set(list.map(v=>v.type)).size>1;
   for(const key of ['skill','advanced']){
     const adv=key==='advanced',sk=def[key],cd=adv?'advancedCd':'cd',casters=list.filter(i=>!adv||i.hero);
@@ -788,7 +811,7 @@ function items(e,list){
     const job=a[a.length-1];
     job.auto=state;
     job.desc+='<br><b>右键或 '+(adv?'F':'D')+' 切换自动施放</b>　已开 '+count+'/'+list.length+
-      (adv?'，手动晋升后生效':'')+'。<br>'+(mixed?'各兵种独立判断时机，仍可手动释放。':sk.plume?'追剑占普攻，自动避开孤身工人。':sk.timing||autoNote[sk.kind]);
+      (adv?'，手动晋升后生效':!mixed&&sk.autoDefault?'，招募时默认开启':'')+'。<br>'+(mixed?'各兵种独立判断时机，仍可手动释放。':sk.plume?'追剑占普攻，自动避开孤身工人。':sk.timing||autoNote[sk.kind]);
     if(!mixed&&adv&&sk.kind!=='execute'&&((e.race===2&&(sk.branch==='forge'||g.p.tech.shrine))||
       (e.race===3&&e.type==='seeker')||(e.race===0&&e.type==='sage')))
       job.desc+='<br>双自动通常先尝试 Q，危急或需解禁时优先 E。';
@@ -796,14 +819,37 @@ function items(e,list){
   if(g.sim.war&&list.some(i=>i.type!=='worker')){
     a.push(cmd('fallback','撤伤兵','R','rally','仅让所选半血及以下战兵撤往最近的己方灵泉或主城，其他单位继续作战。',{lock:list.some(i=>i.type!=='worker'&&i.hp*2<=i.maxHp)?'':'当前没有半血及以下战兵'}));
   }
-  if(list.some(u=>!u.hero&&u.level>=4))a.push(cmd('promote','晋升','I','advanced','在场 '+g.p.heroes+' / '+g.p.tier+'，可用 '+g.sim.openHeroSlots(g.team)+' 席。阵亡席位冷却 30 秒。每个兵种每局限一次。'));
-  if(list.some(i=>i.type==='worker'))buildings.forEach((t,i)=>a.push(job('build',t,'BZVCTGJNY'[i])));
+  if(list.some(u=>!u.hero&&u.level>=4))a.push(cmd('promote','晋升','I','advanced','晋升后提高生命上限并回满，获得 '+Affinity.heroReduction+'% 常驻减伤。在场 '+g.p.heroes+' / '+g.p.tier+'，可用 '+g.sim.openHeroSlots(g.team)+' 席。阵亡席位冷却 30 秒。每个兵种每局限一次。'));
+  if(list.some(i=>i.type==='worker'))buildings.forEach((t,i)=>a.push(job('build',t,'BZVCTGJNYW'[i])));
   return a
 }
 function emptyInfo(){
   if(g.mission)return '<div class="brief"><h3>'+g.mission.chapter.title+'</h3><p>'+g.mission.plan.objective+'</p><p>F2 选全军，A 攻击前进。</p></div>';
   if(g.sim.war)return '<div class="brief"><h3>逐鹿山河</h3><p>地面战兵进入据点，控制两处积累威望。</p><p>按 Tab 查看目标，右键下令。</p></div>';
   return '<div class="brief"><h3>摧毁敌方主城</h3><p>框选部队，右键移动或攻击。</p><p>按 F2 选中全军，空格返回主城。</p></div>';
+}
+function stationPanel(b){
+  const {sim,team}=g,d=g.defs.station;
+  const ready=sim.stations[team].filter(p=>p.progress===1&&!p.packAt);
+  const squad=sim.entities.filter(u=>u.team===team&&u.hp>0&&!u.building&&u.type!=='worker'&&
+    Math.hypot(u.x-b.x,u.y-b.y)<=d.radius);
+  const ground=squad.filter(u=>!u.air),front=ground.filter(u=>g.defs[u.type].range<=2).length;
+  const cd=Math.max(0,Math.ceil(b.readyAt-sim.time));
+  const status=[
+    '近战 '+front+'　远射 '+(ground.length-front),
+    '在圈 '+ground.length+'　疾行 '+ground.filter(u=>u.huntUntil>sim.time).length,
+    (ready.length>1?'双枢联通':'就地接力')+'　圈内 '+squad.length,
+    '存魂 '+b.souls.length+'/2　待救 '+squad.filter(u=>!u.hero&&u.hp/u.maxHp<.7&&Math.hypot(u.x-b.x,u.y-b.y)<=4).length
+  ][b.race];
+  const tip=[
+    '两秒内集火同一战兵。近远配合护前排，夹角满 60° 抢攻。',
+    '穿圈疾行 4 秒，首击减速。间隔 16 秒，离圈再入。',
+    '施放 Q，为另一端异种普通战兵省 4 秒。无人可接则传本地。',
+    '外圈阵亡留魂 18 秒。七成血以下普通战兵退进内圈，老兵优先。'
+  ][b.race];
+  return '<div class="stationPanel"><strong>'+d.style+'</strong><span>'+
+    (b.packAt?'拔营中 · 按 R 取消':status+(cd?'　冷却 '+cd+' 秒':''))+
+    '</span><p>'+(b.packAt?'停止支援，遇袭中止。拆除后返还一半造价。':tip)+'</p></div>';
 }
 function hud(){
   const list=selected(),e=list[0],p=g.p;g.ids=list.map(u=>u.id);
@@ -814,8 +860,9 @@ function hud(){
   const arr=g.items=items(e,list);
   $('orders').classList.toggle('double',arr.length>6);
   $('orders').classList.toggle('expanded',arr.length>12);
+  $('orders').classList.toggle('crowded',arr.length>16);
   WarUI.refresh(g);Council.strip(g);g.council?.refresh();g.refreshAppointments?.();
-  set($('orders'),arr.length?arr.map((i,j)=>'<button class="job '+(i.lock?'locked ':'')+i.type+'" data-idx="'+j+'"><span>'+(i.what?pic(g.race,i.what,0,g.team):icon(i.icon))+'</span><label>'+i.name+'</label><kbd>'+i.key+'</kbd>'+(i.auto?'<em class="mode'+(i.auto==='自动'?' autoOn':'')+'">'+i.auto+'</em>':'')+(i.cd?'<strong>'+i.cd+'</strong>':'')+'</button>').join(''):'<p class="quiet">'+(e?'暂无可用指令':'选择单位或建筑以查看指令')+'</p>');
+  set($('orders'),arr.length?arr.map((i,j)=>'<button class="job '+(i.lock?'locked ':'')+i.type+'" data-idx="'+j+'"><span>'+(i.what?pic(g.race,i.what,0,g.team):icon(i.icon))+'</span><label>'+i.name+'</label><kbd>'+i.key+'</kbd>'+(i.auto?'<em class="mode'+(i.auto==='自动'||i.auto==='应变'?' autoOn':'')+'">'+i.auto+'</em>':'')+(i.cd?'<strong>'+i.cd+'</strong>':'')+'</button>').join('')+(arr[0].type==='pack'?stationPanel(e):''):'<p class="quiet">'+(e?'暂无可用指令':'选择单位或建筑以查看指令')+'</p>');
   renderPics($('orders'));
   if(g.tip!==undefined)tip(g.tip);
   const a=own();
@@ -908,7 +955,7 @@ function pause(){
   g.paused=!g.net;resetInput();
   modal(g.net?'联机对战中':'战局暂停','<p class="center">'+esc(g.sim.map.name)+'　'+races[g.race].name+' 对阵 '+races[g.cfg.races[1-g.team]].name+'<br>每方人口上限 '+g.sim.popLimit+(g.net?'<br>联机期间战斗仍在继续':'')+'</p><div class="pausemenu"><button class="primary" id="resume">继续对战</button>'+(!document.fullscreenElement&&document.documentElement?.requestFullscreen?'<button class="minor" id="resumeFull">全屏继续</button>':'')+'<small class="center">'+UI.BattleDisplay.hint()+'</small><button class="minor" id="how">操作指引</button><button class="minor" id="dex">四族图鉴</button>'+(!g.net?'<button class="minor" id="replay">重新开局</button>':'')+'<button id="quit" class="minor warn">'+(g.mission?'返回列传':'认输')+'</button></div>',resume);
   if($('resumeFull'))listen('resumeFull',()=>{resume();UI.BattleDisplay.fullscreen()});
-  listen('resume',resume);listen('how',()=>guide(pause));listen('dex',()=>book(pause));
+  listen('resume',resume);listen('how',()=>guide(pause));listen('dex',()=>book(pause,g.race,false,g.p,g.sim));
   listen('quit',()=>{if(g.mission){const {r,i}=g.mission;leave();Chronicles.show('volume',r,i);return}resume();send('surrender');if(!g.net)finish()});
   if(!g.net)listen('replay',()=>start(g.cfg,0))
 }
@@ -926,7 +973,7 @@ function frame(t,match){
 }
 function start(cfg,team,net=null){
   Inspection.reset();BattleReview.clear();hide();show('arena');Sound.scene('battle',cfg.races[team],true);
-  const sim=new Sim(cfg),race=cfg.races[team];
+  const sim=new Sim({...cfg,humanTeams:net?[0,1]:[team]}),race=cfg.races[team];
   g={cfg,team,sim,p:sim.players[team],race,defs:races[race].defs,net,bot:net||cfg.story?null:new Bot(sim,1,cfg.difficulty,cfg.personality),ids:[],sightings:{},heard:new WeakSet(),groups:{},rate:1,acc:0,lastHud:0,
     reports:[],reportIndex:0,heat:0,dangerUntil:0,
     active:()=>!!g&&!g.ended&&$('shade').hidden};
@@ -1003,7 +1050,7 @@ $('info').onclick=event=>{
   if(button.hasAttribute('data-read')){
     if(list.length!==1||first.team<0)return;
     resetInput();setAction();g.paused=!g.net;
-    return Codex.open(resume,first.race,false,g.p,first);
+    return Codex.open(resume,first.race,false,g.p,first,g.sim);
   }
   if(button.hasAttribute('data-wounded'))return choose(list.filter(u=>u.hp*2<=u.maxHp));
   if(button.dataset.job!==undefined&&list.length===1)return cancelJob(first.id,Number(button.dataset.job));
@@ -1098,6 +1145,7 @@ function key(e){
   if(!e.ctrlKey&&!e.altKey&&!e.metaKey){
     if(k==='I'){appointments();return}
     if(k==='K'){matchups();return}
+    if(k==='S'&&e.shiftKey&&g.items.some(i=>i.type==='stop'&&i.auto)){toggleAuto('stop');return}
     if((k==='D'||k==='F')&&g.items.some(i=>i.auto)){toggleAuto(k==='D'?'skill':'advanced');return}
   }
   if(k==='L'&&g.sim.war&&!e.ctrlKey&&!e.metaKey&&!e.altKey){talents();return}

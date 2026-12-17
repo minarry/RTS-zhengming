@@ -393,7 +393,7 @@ function page(m,idx,live,el){
   el.classList.toggle('hasObjectives',!!layout);
   el.innerHTML='<header class="landTitle"><h3>'+esc(m.name)+'</h3><b>'+m.w+' × '+m.h+'</b><span>'+guide.theme+'</span>'+layers+'</header>'+
     '<div class="landCols"><div class="chartBody"><div class="mapPaper"><canvas id="'+stage+'" width="1400" height="924"></canvas><span class="chartHint" id="chartHint"></span><span id="plotNotice" role="status"></span></div>'+
-    '<div class="plotKey" id="oreKey"><i>◆ 青方</i><i>◆ 红方</i><i>● 金矿</i><i>▲ 灵木</i><i>◆ 地脉</i></div>'+specialKey+'</div>'+
+    '<div class="plotKey" id="oreKey"><i>◆ 青方</i><i>◆ 红方</i><i>● 金矿</i><i>▲ 灵木</i><i>◆ 地脉</i>'+(m.zones?.some(z=>z.kind===3)?'<i>营 营坪</i>':'')+'</div>'+specialKey+'</div>'+
     '<section class="landNotes" id="survey"><p>'+guide.intro+'</p>'+mining+'<div class="siteList">'+sites.map(s=>'<button data-pin="'+s.n+'"><em>'+s.n+'</em><span><b>'+s.label+'</b><small>'+s.tip+'</small></span></button>').join('')+'</div>'+
     '<div class="oreTotal">全图初始储量<div>'+summary+'</div></div></section>'+sidebar+'</div>'+
     (live?'<div class="chartFoot"><div><button class="small" id="plotMove">行军 M</button> <button class="small" id="plotAttack">进攻 A</button></div><span id="plotInfo"></span><button id="returnField" class="minor">回到战场　Tab</button></div>':

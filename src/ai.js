@@ -986,7 +986,23 @@
         if(candidate)this.issue('promote',[candidate]);
       }
       this.tactics();
-      if(this.race===3&&this.level>=2&&!this.tutorial)this.keepPaperGate();
+      if(this.race===3&&this.level>=2&&!this.tutorial){
+        this.keepPaperGate();
+        for(const post of sim.stations[team]){
+          if(!post.souls.length||post.packAt||post.readyAt>sim.time||post.callAfter>sim.time)continue;
+          const veteran=this.army.filter(u=>!u.hero&&hp(u)<.68&&u.id!==this.scoutId&&
+            !this.retreating.has(u.id)&&!['move','hold'].includes(u.order.type)&&
+            dist2(u,post)>16&&dist2(u,post)<81&&(u.air||sim._line(post,u)))
+            .sort((a,b)=>b.level-a.level||hp(a)-hp(b))[0];
+          if(!veteran)continue;
+          const k=2.6/Math.sqrt(dist2(post,veteran));
+          const p={x:post.x+(veteran.x-post.x)*k,y:post.y+(veteran.y-post.y)*k};
+          if((veteran.air||sim.grid.free(p.x,p.y))&&this.issue('move',[veteran],p)){
+            this.retreating.set(veteran.id,sim.time+3);
+            post.callAfter=sim.time+3;
+          }
+        }
+      }
       if(this.race===0&&this.level>=2&&sim.winner===null)this.returnRide();
       if(this.race===3&&this.level>=2&&sim.winner===null)this.usePassage();
       if(this.level>=2&&sim.tactics.length&&sim.winner===null)this.fieldMovement();
@@ -1233,10 +1249,10 @@
       // Attack-speed and healing auras cover defending troops and the
       // frontline tower. Protect the other two global production bonuses.
       const aura = type === 'relic' && (this.race === 1 || this.race === 2);
-      const sites = [], radius=outer?10:7;
+      const sites = [], radius=outer?13:7;
       for (let j=-radius; j<=radius; j++) for (let i=-radius; i<=radius; i++) {
         const r2 = i*i + j*j;
-        if (outer ? r2<=55 || r2>100 : r2<10 || r2>55) continue;
+        if (outer ? r2<=55 || r2>radius*radius : r2<10 || r2>55) continue;
         const x = home.x+i, y = home.y+j;
         if (x < 0 || y < 0 || x >= sim.map.w || y >= sim.map.h) continue;
         const road = sim.map.tiles[y*sim.map.w+x] === 5;
@@ -1270,7 +1286,7 @@
       const structures = this.buildings.concat(nodes);
       if (site) structures.push(site);
       for (const o of structures) {
-        const r = ['tower','house','node'].includes(o.type) ? 0 : 1;
+        const r = Sim.footprintRadius(o.type);
         for (let y=o.y-r; y<=o.y+r; y++)
           for (let x=o.x-r; x<=o.x+r; x++) cells[y*w+x] = 1;
       }
@@ -1306,6 +1322,70 @@
       const connected=o=>cells[Math.round(o.y)*w+Math.round(o.x)]===2;
       return served.length + this.workers.filter(connected).length +
         this.army.filter(u=>!u.air&&connected(u)).length;
+    }
+
+    // Plan around friendly columns and public camp terrain. An engineer must
+    // have vision from our side, a legal route and the same resources as a player.
+    deployStation(reserve) {
+      const {sim,team,home,goal,army,player,buildings,workers,race}=this;
+      const posts=sim.stations[team],d=this.defs.station;
+      if(this.level<2||this.tutorial||this.lesson||player.tier<2||sim.time<115||
+         sim.time<this.nextStation||posts.length>=d.limit||posts.some(b=>b.progress<1)||
+         workers.length<9||army.length<6||!this.affordable('station')||
+         d.cost.some((n,i)=>player.res[i]<n+(reserve?.[i]||0)))return;
+      this.nextStation=sim.time+5;
+      const builders=workers.filter(u=>!u.hero&&!u.carry&&u.id!==this.frontier?.project?.builder&&
+        hp(u)>.7&&['idle','gather'].includes(u.order.type));
+      if(!builders.length)return;
+      const anchors=(sim.map.zones||[]).filter(z=>z.kind===3&&sim.visible(team,z.x,z.y));
+      const objectives=sim.war?.sites||[];
+      const mid={x:(home.x+goal.x)/2,y:(home.y+goal.y)/2};
+      for(const u of army){
+        if(u.air||dist2(u,home)<64||dist2(u,goal)<121)continue;
+        // Put the flag behind the engagement so it can cover a second
+        // volley and a retreat, instead of leading the charge with a worker.
+        const lead=race===1?5:race===2?2:race===0?3:0;
+        const k=lead/Math.sqrt(dist2(u,home));
+        const p={x:Math.round(u.x+k*(home.x-u.x)),y:Math.round(u.y+k*(home.y-u.y))};
+        if(!anchors.some(q=>dist2(q,p)<25))anchors.push(p);
+      }
+      const sites=[];
+      for(const a of anchors){
+        const near=army.filter(u=>dist2(u,a)<81);
+        if(near.length<2||posts.some(p=>dist2(p,a)<225))continue;
+        const front=near.some(u=>!u.air&&this.defs[u.type].range<=2);
+        if(race===0&&(!near.some(u=>!u.air&&this.defs[u.type].range>2)||
+             near.filter(u=>!u.air).length<2))continue;
+        if(race===1&&!front||race===2&&!near.some(u=>!u.hero&&u.type!==near[0].type)||
+            race===3&&!near.some(u=>!u.hero))continue;
+        const w=nearest(a,builders);
+        if(dist2(w,a)>36**2||this.enemies.some(o=>o.damage&&dist2(o,a)<81))continue;
+        const conflict=this.enemies.some(o=>o.damage&&dist2(o,a)<324);
+        const key=objectives.some(o=>dist2(o,a)<100)||dist2(a,mid)<13**2;
+        if(race===0&&!key&&!conflict&&a.kind!==3)continue;
+        // A flag or lamp should still matter once the column has marched on.
+        if((race===0||race===3)&&!key&&!conflict&&!sim.onCamp({...a,type:'station'})&&
+           !buildings.some(b=>b.type==='depot'&&dist2(b,a)<100))continue;
+        if(posts.length&&race!==2&&!key&&!conflict&&a.kind!==3)continue;
+        const score=(key?12:0)+(conflict?8:0)+Math.min(near.length,6)*2-
+          Math.sqrt(dist2(a,mid))*.45-Math.sqrt(dist2(w,a))*.2;
+        for(let y=a.y-2;y<=a.y+2;y++)for(let x=a.x-2;x<=a.x+2;x++){
+          const p={x,y,type:'station'};
+          if(!sim.canBuild(team,p.type,x,y)||this.deposits.some(n=>dist2(n,p)<8)||
+             buildings.some(b=>dist2(b,p)<9)||posts.some(b=>dist2(b,p)<196))continue;
+          sites.push({p,w,rank:score+(sim.onCamp(p)?12:0)-dist2(a,p)});
+        }
+      }
+      if(!sites.length)return;
+      const served=this.supplyLines();
+      sites.sort((a,b)=>b.rank-a.rank);
+      for(const {p,w} of sites.slice(0,8)){
+        if(this.supplyLines(p)<served)continue;
+        if(this.issue('build',[w],{what:'station',x:p.x,y:p.y})){
+          this.nextStation=sim.time+(race===2?35:70);
+          return;
+        }
+      }
     }
 
     economy() {
@@ -1354,10 +1434,11 @@
       // A full garrison can occupy every 3×3 site near the hall. Give
       // passing troops time to clear, then look just beyond the inner ring
       // for a missing production chain. Keep the same visibility/path tests.
-      if(!buildNow || this.build(pending)) this.blockedSite=null;
+      // A slower delivery must not reset the search for a missing school.
+      if(!pending || (buildNow && this.build(pending))) this.blockedSite=null;
       else if(this.level>=2 && !this.tutorial && !count[pending] && defs[pending].trains.length){
         if(this.blockedSite?.type!==pending)this.blockedSite={type:pending,since:sim.time};
-        else if(sim.time-this.blockedSite.since>=8 && this.build(pending,true))this.blockedSite=null;
+        else if(buildNow && sim.time-this.blockedSite.since>=8 && this.build(pending,true))this.blockedSite=null;
       }else this.blockedSite=null;
       const research=this.nextResearch(ready);
       let reserve;
@@ -1378,6 +1459,7 @@
         if(!sim.upgradeError(base))this.issue('upgrade',[base]);
         else reserve=project.cost;
       }
+      if(!emergency&&!pioneer&&!buildNow&&pending!=='house')this.deployStation(reserve);
       if(player.pop>=Math.min(style.pop,player.cap)) return;
       // If the main roster has gaps, leave room for the first specialists.
       // Under attack every available place can go to immediate defence.
@@ -1398,6 +1480,20 @@
           const score=this.weight(type,d,count,emergency)/(1+(count[type]||0)) *
             (room && planned.includes(type) && !this.recruited.has(type)?3:1);
           choices.push({b,type,score});
+        }
+      }
+      // Slower mines can feed a cheap queue every delivery without ever
+      // funding a first elite. Bank one available specialist at a time,
+      // only with a standing army, and release the budget on alarm or drought.
+      if(room && !reserve && player.tier===3 && this.level>=2 && this.army.length>=12){
+        const pick=choices.find(c=>planned.includes(c.type)&&!this.recruited.has(c.type)&&
+          defs[c.type].pop+player.pop<=style.pop&&canSave(defs[c.type].cost));
+        if(pick){
+          if(this.savingUnit?.type!==pick.type)this.savingUnit={type:pick.type,since:sim.time};
+          if(sim.time-this.savingUnit.since<32){
+            if(!this.affordable(pick.type))return;
+            pick.score=Infinity;
+          }
         }
       }
       choices.sort((a,b)=>b.score-a.score);

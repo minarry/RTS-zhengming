@@ -9,7 +9,7 @@ const distance2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
 const combat=()=>({kills:0,buildings:0,wild:0,assists:0,damage:0,healing:0,score:0});
 const casualties=()=>({lost:0,buildings:0,heroes:0,damage:0,types:{},star:null});
 const account=p=>({
-  race:p.race,samples:[],units:[],heroes:[],types:[],best:null,
+  race:p.race,samples:[],charges:[],units:[],heroes:[],types:[],best:null,
   economy:{
     initial:p.res.slice(),gathered:zero(),other:zero(),refund:zero(),spent:zero(),balance:p.res.slice(),
     byUse:{train:zero(),build:zero(),research:zero(),upgrade:zero(),other:zero()}
@@ -24,6 +24,7 @@ class BattleLedger {
     this.opening=sim.players.map((p,t)=>({gathered:p.gathered.slice(),loot:sim.war?.stats[t].loot.slice()||zero()}));
     this.events=[];
     this.records=new Map();
+    this.projects=new Map();
     this.returnedSkills=new Map();
     this.attackers=new Map();
     this.clashes=[];
@@ -85,6 +86,7 @@ class BattleLedger {
   // Listen before the short-lived HUD message queue discards old entries.
   notice(e){
     const r=this.records.get(e.id),t=e.team;
+    if(e.cue==='build'||e.cue==='upgrade')this.closeProject(e.id,'complete');
     switch(e.cue){
       case 'train':case 'build':
         if(r)r.origin='produced';
@@ -123,7 +125,7 @@ class BattleLedger {
     }
   }
 
-  funds(t,cost,fraction,use){
+  funds(t,cost,fraction,use,site){
     const a=this.teams[t].economy;
     for(let i=0;i<3;i++){
       const delta=Math.floor(cost[i]*fraction);
@@ -133,6 +135,28 @@ class BattleLedger {
         a.byUse[use][i]-=delta;
       }
     }
+    if(fraction>=0)return;
+    // Costs are paid when ordered. A cancellation never erases the expense.
+    const charge={time:this.sim.time,spent:a.spent.slice()};
+    this.teams[t].charges.push(charge);
+    if(!site)return;
+    Object.assign(charge,{kind:use,type:site.type,cost:cost.slice(),state:'pending'});
+    if(use==='upgrade')charge.level=this.sim.players[t].tier+1;
+    this.projects.set(site.id,charge);
+  }
+
+  closeProject(id,state){
+    const charge=this.projects.get(id);
+    if(!charge)return;
+    charge.state=state;
+    charge.end=this.sim.time;
+    this.projects.delete(id);
+  }
+
+  removed(e){
+    if(e.building)return this.closeProject(e.id,'destroyed');
+    const r=this.records.get(e.id);
+    if(r)r.left=this.sim.time;
   }
 
   sample(){
@@ -447,6 +471,38 @@ class BattleLedger {
     return out;
   }
 
+  // Sampled resources keep their regular cadence. Spending and roster
+  // changes can happen between samples, even twice in a single tick.
+  static curve(team,field,resource=0){
+    const points=new Map([[0,0]]),marks=[];
+    if(field==='spent'){
+      for(const c of team.charges){
+        points.set(c.time,c.spent[resource]);
+        if(c.kind)marks.push(c);
+      }
+    }else if(field==='army'||field==='workers'){
+      const changes=new Map(),seen=new Set();
+      const change=(time,n)=>changes.set(time,(changes.get(time)||0)+n);
+      for(const u of team.units){
+        if((field==='workers')!==(u.type==='worker'))continue;
+        change(u.born,1);
+        if(u.left!=null)change(u.left,-1);
+        if(field==='army'&&!seen.has(u.type)){
+          seen.add(u.type);
+          marks.push({time:u.born,type:u.type,kind:'debut',origin:u.origin});
+        }
+      }
+      let n=0;
+      for(const [time,delta] of [...changes].sort((a,b)=>a[0]-b[0]))points.set(time,n+=delta);
+    }else{
+      for(const sample of team.samples){
+        const v=sample[field];
+        points.set(sample.time,Array.isArray(v)?v[resource]:v);
+      }
+    }
+    return {points,marks};
+  }
+
   finish(){
     if(this.result)return this.result;
     this.sample();
@@ -488,6 +544,7 @@ class BattleLedger {
     this.result={teams:this.teams,battles:this.battles(),events:this.events,
       duration:this.sim.time,surrender:this.surrender};
     if(this.sim.ledger===this)delete this.sim.ledger;
+    this.projects.clear();
     this.records.clear();
     this.attackers.clear();
     this.clashes.length=this.active.length=0;

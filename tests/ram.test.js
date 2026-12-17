@@ -36,7 +36,7 @@ test('机关人成长、晋升与明光甲、连营拔寨分别计算',()=>{
   add('melee',23);
   assert.equal(s._damage(t,h,100),75);
   hero(h);
-  assert.deepEqual([h.maxHp,h.damage,s.attackInterval(h,d),s.skillCooldown(h,'skill'),s.skillCooldown(h,'advanced')],[654,52,1.87/1.1,19,32]);
+  assert.deepEqual([h.maxHp,h.damage,s.attackInterval(h,d),s.skillCooldown(h,'skill'),s.skillCooldown(h,'advanced')],[796,52,1.87/1.1,19,32]);
 });
 test('承锋只认普通地面远程兵和敌方实际战损。半径含边界，四级前最多两次',()=>{
   const {s,h,add,foe,hero}=field();

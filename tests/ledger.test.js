@@ -99,7 +99,7 @@ test('fallen heroes retain their full progression and combat credit, including c
   issue(s,hero,'promote');
   issue(s,hero,'talent','banner');
   const killer=s._spawn(1,'ranged',{x:hero.x+2,y:hero.y});
-  s._damage(killer,hero,5);
+  assert.equal(s._damage(killer,hero,5),4);
   s._damage(killer,healer,3); // Self-healing is not support for another unit.
   issue(s,healer,'skill');
   assert.equal(hero.hp,hero.maxHp);
@@ -116,7 +116,7 @@ test('fallen heroes retain their full progression and combat credit, including c
   assert.equal(record.damage,damage);
   assert.deepEqual(record.history.filter(e=>e.kind==='level').map(e=>e.level),[2,3,4]);
   assert.deepEqual(record.history.slice(-3).map(e=>e.kind),['promote','talent','death']);
-  assert.equal(row(ours,'mage').healing,5);
+  assert.equal(row(ours,'mage').healing,4);
   assert.equal(row(ours,'ranged').lost,1);
   assert.equal(row(theirs,'melee').lost,4);
   assert.equal(battles[0].teams[0].heroes,1);
