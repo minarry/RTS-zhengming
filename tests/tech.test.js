@@ -230,7 +230,7 @@ test('ghost puppets disrupt attacks and death bursts credit each kill once even 
   assert.ok(!s.get(foe.id)&&!s.get(giant.id));
 });
 
-test('ghost lamps drain on hit and refresh the night hunter on a lethal execution',()=>{
+test('ghost lamps drain on hit and shorten the night hunter cooldown after a lethal execution',()=>{
   const s=arena(3),p=s.players[0],boat=spawn(s,'seeker'),a=spawn(s,'avatar'),ally=spawn(s,'melee');
   const t=spawn(s,'heavy',21,20,1);
   boat.hp-=20;ally.hp=30;
@@ -242,5 +242,10 @@ test('ghost lamps drain on hit and refresh the night hunter on a lethal executio
   assert.equal(hit(s,a,t),Math.round(a.damage*1.6*1.42*.85));
   assert.equal(cmd(s,a,'skill'),'');
   assert.equal(t.hp,0);
-  assert.equal(a.cd,0);
+  assert.equal(a.cd,1.25);
+  const next=spawn(s,'heavy',24,20,1);
+  for(const u of [a,boat,ally,next]){u.autoQ=false;u.attackCd=10}
+  ticks(s,24);assert.match(cmd(s,a,'skill'),/冷却/);
+  ticks(s,1);assert.equal(cmd(s,a,'skill'),'');
+  assert.ok(next.hp<next.maxHp);assert.equal(a.cd,19);
 });

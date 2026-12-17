@@ -149,7 +149,8 @@ function open(n){
   const {r,type}=group[index],d=DATA.races[r].defs[type],s=d.advanced;
   $('title').textContent=d.heroTitle+'　·　'+d.name;
   const {baseDesc:base,callDesc:call}=s;
-  $('detail').innerHTML='<p><b>E　'+s.name+'　/　'+s.cd+' 秒</b>'+base+'</p><p class="extra"><b>'+s.signature.name+'</b>'+s.signature.desc+'</p><p><b>'+DATA.races[r].paths[s.branch].name+'号令</b>'+call+'</p>';
+  const field=s.tactic?'<p class="extra"><b>阵法 · '+s.tactic.name+'</b>'+s.tactic.desc+' 阵亡撤阵。<br>施放　'+s.tactic.advice+'。<br>应对　'+s.tactic.counter+'。</p>':'';
+  $('detail').innerHTML='<p><b>E　'+s.name+'　/　'+s.cd+' 秒</b>'+base+'</p>'+field+'<p class="extra"><b>'+s.signature.name+'</b>'+s.signature.desc+'</p><p><b>'+DATA.races[r].paths[s.branch].name+'号令</b>'+call+'</p>';
   $('detail').scrollTop=0;
   phase=still?1.59:.48;paused=still;preview();
   if(!modal.open)modal.showModal()

@@ -115,11 +115,12 @@ test('sword Q uses cover or slow to enter, pierces guard and respects manual foc
   assert.equal(sword.attackCd,.5);assert(near.hp<near.maxHp);
   sword.cd=0;near.slowTime=2;cast(s,sword);assert.equal(sword.attackCd,0);
 });
-test('dream reduces Q only for wounded ranged or flying units actually gaining protection',()=>{
+test('dream helps wounded ranged and flying troops without replacing a stronger shield',()=>{
   const s=arena(2),a=unit(s,'seeker'),b=unit(s,'seeker'),front=unit(s,'melee'),fly=unit(s,'flyer'),d=unit(s,'mage'),e=unit(s,'ranged');
   for(const t of [b,front,fly,d,e]){t.cd=9;t.advancedCd=11;t.hp--}
   d.guard=.6;d.guardTime=4;fly.cd=2;cast(s,a);
-  assert.deepEqual([b,front,fly,d,e].map(t=>t.cd),[9,9,0,9,6]);
+  assert.deepEqual([b,front,fly,d,e].map(t=>t.cd),[9,9,0,6,6]);
+  assert.equal(d.guard,.6);assert.equal(d.guardTime,4);
   assert.equal(e.advancedCd,11);
 });
 test('a pact death advances only nearby puppet cooldowns and never fires on worker deaths',()=>{

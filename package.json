@@ -17,5 +17,8 @@
     "@napi-rs/canvas": "0.1.100",
     "jszip": "3.10.1",
     "playwright": "1.62.1"
+  },
+  "dependencies": {
+    "three": "0.187.0"
   }
 }

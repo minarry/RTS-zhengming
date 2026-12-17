@@ -400,7 +400,7 @@
 
     talents(){
       const {b}=this;
-      for(const u of b.army){
+      for(const u of [...b.army,...b.workers.filter(w=>w.hero)]){
         if(!u.hero || u.talent)continue;
         const allies=b.army.filter(v=>v!==u && dist2(u,v)<36);
         const lead=allies.length>=3 && !allies.some(v=>v.talent==='banner');
@@ -505,7 +505,9 @@
         const losing=p.claim===1-team || p.contested;
         const threatened=losing || danger>.7;
         if(!able && !threatened)continue;
-        const trench=safe && style!=='rush' && style!=='raid' && !urgency;
+        // With the scoring pair in hand, protect the altar instead of
+        // marching the whole raid to a third spring. The wing can still probe.
+        const trench=safe && style!=='rush' && (style!=='raid'||level>=2) && !urgency;
         let score=ours ? (threatened?76:(trench && p.kind==='altar'?53:10)) : star?76:48;
         if(!ours && !star){
           if(p.kind==='altar')score+=style==='tech'?25:10;
@@ -513,7 +515,7 @@
           if(p.owner===1-team)score+=trench?-18:8;
           if(losing)score+=7;
           if(urgency)score+=54;
-          if(style==='raid' && p.kind==='spring')score+=12;
+          if(style==='raid' && p.kind==='spring' && (level<2||size>=10&&!safe))score+=12;
         }
         if(ours && threatened && (safe || style==='fort'))score+=12;
         if(star && distance(p)/2+5>war.until-sim.time)continue;
@@ -574,7 +576,12 @@
     split(units,bids,target){
       const {b}=this;
       if(!b.level || units.length<(b.personality==='raid'?5:7))return units;
-      if(b.level>=2 && (units.length<10 && b.personality!=='raid' || this.danger(target)>.55*power(units)))return units;
+      if(b.level>=2 && (units.length<10 || this.danger(target)>.55*power(units)))return units;
+      // A small spirit column cannot hold the altar and send a second
+      // patrol through ghost archers at the same time. Keep the group
+      // together until reinforced unless we must deny imminent victory.
+      if(b.level>=2 && b.race===2 && b.sim.players[1-b.team].race===3 &&
+         units.length<16 && this.war.score[1-b.team]<this.war.limit-78)return units;
       const alt=bids.find(({p})=>p!==target && p.radius && p.owner!==b.team &&
         !p.contested && this.danger(p)<1.2);
       if(!alt)return units;
@@ -676,7 +683,7 @@
       this.main=target;
       if(!b.alarm)b.status=siege?'反推敌城':bids[0].task;
       if(!siege && !target.alive)units=this.garrison(units,target);
-      if((!target.alive || units.length>=11) && (b.personality==='raid' ||
+      if((!target.alive || units.length>=11) && (b.personality==='raid' && level<2 ||
           war.count(team)<2 && war.count(1-team)<2 || units.length>=15))units=this.split(units,bids,target);
       this.assign(units,target);
       if(siege){
@@ -888,6 +895,29 @@
       if(this.race===2 && type==='seeker' && count.ranged>=3)w*=1.55;
       if(this.race===3 && type==='warden' && front>=3)w*=1.6;
       if(type==='ranged')w*=this.level===3?1.55:this.race===2?1.8:3.4;
+      // Against human formations send the early screen first, then get
+      // reach and sustain from the temple instead of massing short-range shots.
+      if(!this.conquest&&!this.tutorial&&(this.race===1||this.race===3)&&
+         this.sim.players[1-this.team].race===0&&total>=6){
+        if(type==='ranged'&&(count.ranged||0)>=3)w*=.42;
+        if(type==='melee')w*=2;
+        if(type==='mage'||type==='sage'||type==='seeker')w*=1.8;
+      }
+      // In a contest for ground, shield the firing line against the ghost
+      // roster. Use the public matchup, never the contents of unseen armies.
+      if(this.conquest&&!this.tutorial&&this.race===2&&this.sim.players[1-this.team].race===3&&total>=5){
+        if(type==='ranged')w*=2.2;
+        if(type==='sage'||type==='flyer')w*=2;
+        if(type==='vanguard')w*=.7;
+      }
+      // A sustained classic push needs a way through ranged screens. Once
+      // enough lanterns have formed up, support them with cover or flanking
+      // pressure rather than extending the line of short-ranged archers.
+      if(this.race===3&&!this.conquest&&!this.tutorial&&total>=10&&(count.ranged||0)*2>=total){
+        if(type==='ranged')w*=.55;
+        if(type==='melee'||type==='heavy')w*=1.6;
+        if(this.threat.ranged>=3&&(type==='sage'||type==='flyer'))w*=1.7;
+      }
       return w;
     }
 
@@ -902,6 +932,11 @@
       if(d.range>2)value+=.2;
       if(this.threat.towers && d.advanced.kind==='shatter')value+=.55;
       if(nearby.filter(v=>hp(v)<.65).length>=2 && ['heal','aegis'].includes(d.advanced.kind))value+=.75;
+      const field=d.advanced.tactic?.kind;
+      if(field==='cover'&&this.threat.ranged>=3&&nearby.length>=2)value+=.45;
+      if((field==='hunt'||field==='echo')&&nearby.filter(a=>this.defs[a.type].range<=2).length>=2)value+=.4;
+      if(field==='dream'&&nearby.length>=3)value+=.25;
+      if(d.advanced.turn&&nearby.some(a=>!a.hero&&!a.air&&(a.rootTime||a.slowTime||hp(a)<.5)))value+=.4;
       return value;
     }
 
@@ -929,15 +964,58 @@
       this.enemies = sim.entities.filter(o =>
         o.team === 1 - team && sim.visible(team, o.x, o.y));
       this.observe();
+      if(this.race===2)this.resumeLamp();
       // Choose a healthy veteran for an open slot, preferring
       // commanders who can already use our branch's stronger order.
       if(sim.openHeroSlots(team)>0){
-        const candidate=this.army.filter(u=>u.level>=4&&!sim.promoteError(u) &&
+        const pool=this.race===3&&this.level>=2&&!this.tutorial&&!this.player.promoted.includes('worker')?
+          this.army.concat(this.workers.filter(w=>w.level>=4&&w.hp>0&&!w.silenceTime&&
+            sim.paperReady(w,this.defs.worker.advanced,this.enemies,true))):
+          this.race===1&&this.level>=2&&!this.tutorial&&!this.player.promoted.includes('worker')?
+          this.army.concat(this.workers.filter(w=>w.level>=4&&w.hp>0&&!w.silenceTime&&
+            sim.scaleReady(w,this.enemies,true))):
+          this.race===0&&this.level>=2&&!this.tutorial&&!this.player.promoted.includes('worker')?
+          this.army.concat(this.workers.filter(w=>w.level>=4&&w.hp>0&&!w.silenceTime&&
+            sim.rivetReady(w,this.defs.worker.advanced,this.enemies,true,this.buildings))):
+          this.race===2&&this.level>=2&&!this.tutorial&&!this.player.promoted.includes('worker')?
+          this.army.concat(this.workers.filter(w=>w.level>=4&&!w.hero&&
+            sim.lampReady(w,this.defs.worker.advanced,this.enemies,true))):this.army;
+        const candidate=pool.filter(u=>u.level>=4&&!sim.promoteError(u) &&
           (this.level<2 || hp(u)>.36 || this.alarm || this.enemies.some(v=>dist2(u,v)<25)))
           .sort((a,b)=>this.candidateScore(b)-this.candidateScore(a)||a.id-b.id)[0];
         if(candidate)this.issue('promote',[candidate]);
       }
       this.tactics();
+      if(this.race===3&&this.level>=2&&!this.tutorial)this.keepPaperGate();
+      if(this.race===0&&this.level>=2&&sim.winner===null)this.returnRide();
+      if(this.race===3&&this.level>=2&&sim.winner===null)this.usePassage();
+      if(this.level>=2&&sim.tactics.length&&sim.winner===null)this.fieldMovement();
+      if(this.level>=2&&sim.feasts.length&&sim.winner===null)this.feastMovement();
+      if(this.level>=2&&this.race===0&&sim.winner===null)this.revisitMedic();
+      if(this.level>=2&&sim.moons[1-team]&&sim.winner===null)this.dodgeMoon(sim.moons[1-team]);
+      if(this.level>=2&&sim.winner===null)for(const f of sim.bolts)if(f.team!==team)this.dodgeBolt(f);
+      if(this.level>=2&&sim.winner===null)for(const f of sim.thunders)if(f.team!==team)this.dodgeThunder(f);
+      if(this.level>=2&&sim.winner===null){
+        if(this.race===3)for(const u of this.army)if(u.watch)this.returnLamp(u);
+        if(this.race===0)this.withdrawCarrier();
+        for(const f of sim.rivets)if(!f.done){
+          if(f.team===team)this.guardRivet(f);
+          else for(const shot of f.shots)this.dodgeBolt(shot,true);
+        }
+        if(this.race===1)this.saveMiners();
+        if(sim.players[1-team].race===1)this.dodgeScale();
+        for(const f of sim.floods)if(f.team!==team&&!f.done)this.dodgeFlood(f);
+        for(const f of sim.zeniths)if(f.team!==team&&!f.done)this.guardStar(f);
+        for(const f of sim.wingcuts)if(!f.done){
+          if(f.team===team)this.turnFromWing(f);
+          else this.splitWing(f);
+        }
+      }
+      if(this.level>=2&&sim.winner===null)for(const h of this.enemies)if(h.ram)this.dodgeRam(h);
+      if(this.level>=2&&sim.winner===null)for(const f of sim.lavaCuts)if(f.team!==team)this.dodgeLava(f);
+      if(this.level>=2&&sim.winner===null)for(const f of sim.edicts)if(f.team!==team)this.evadeEdict(f);
+      if(this.level>=2&&sim.winner===null)for(const f of sim.blades)if(f.team!==team)this.guardBlades(f);
+      if(this.level>=2&&sim.winner===null)for(const f of sim.finales)this.finaleMovement(f);
       if (sim.winner===null && sim.tick >= this.nextPlan) {
         this.nextPlan = sim.tick + this.style.think*this.style.plan;
         this.economy();
@@ -946,6 +1024,26 @@
 
     // Concede only after losing the means to rebuild. An in-flight delivery
     // or queued unit always postpones the decision, even on a depleted map.
+    // Reissuing an unreachable march used to restart the existing surrender
+    // timer forever. Track displacement only after all means of rebuilding
+    // are lost. Any combat, new unit, delivery or path out resets the check.
+    stalledColumn(){
+      const a=this.army,t=this.sim.time;
+      if(this.conquest||this.tutorial||t<900||this.workers.length||a.length<2||
+        this.player.res[0]>=this.defs.worker.cost[0]||this.buildings.some(b=>b.queue.length)||
+        !a.every(u=>this.raiders.has(u.id)&&!u.focus&&['idle','attackMove'].includes(u.order.type)&&
+          t-Math.max(u.lastStrike,u.lastHurt)>6)){
+        this.columnWatch=null;
+        return false;
+      }
+      const old=this.columnWatch;
+      if(!old||old.origins.size!==a.length||a.some(u=>!old.origins.has(u.id)||dist2(old.origins.get(u.id),u)>2.25)){
+        this.columnWatch={since:t,origins:new Map(a.map(u=>[u.id,{x:u.x,y:u.y}]))};
+        return false;
+      }
+      return t-old.since>=24;
+    }
+
     exhausted() {
       // A mine remembered in fog can have been emptied by the enemy.
       // Use our own deliveries to identify a prolonged economic deadlock.
@@ -959,7 +1057,7 @@
       // A narrow lane may get sealed off by completed buildings. If every
       // soldier in our assault stays idle without the means to recruit or
       // rebuild, apply the same 24-second grace period as the last survivor.
-      const stranded = this.raiders.size && this.army.every(u=>this.raiders.has(u.id) &&
+      const stranded = this.stalledColumn() || this.raiders.size && this.army.every(u=>this.raiders.has(u.id) &&
         u.order.type==='idle' && !u.focus && !u.moving && this.sim.time-u.lastHurt>6);
       if ((this.army.length >= 2 && !stranded) || this.player.res[0] >= this.defs.worker.cost[0] ||
           this.buildings.some(b => b.queue.length)) return false;
@@ -968,7 +1066,64 @@
         this.sim.time-this.lastGoldAt>180 && !this.army.length));
     }
 
+    // A long mining trip would close the gate. Only stop when another
+    // courier can pay. Never override a replacement order to resume mining.
+    keepPaperGate(){
+      const w=this.workers.find(u=>u.hero&&u.hp>0);
+      if(!w){this.paperTrip=null;return;}
+      if(this.paperTrip){
+        if(w.order.type!=='hold')this.paperTrip=null;
+        else if(!w.paperGate){
+          const target=this.paperTrip.target;
+          this.paperTrip=null;
+          if(!this.deposits.some(n=>n.id===target&&n.amount>0)||!this.issue('gather',[w],{target}))
+            this.issue('stop',[w]);
+        }
+      }
+      if(!w.paperGate||w.carry||w.order.type!=='gather')return;
+      const b=this.sim.get(w.paperGate.fort),node=this.deposits.find(n=>n.id===w.order.target);
+      if(b&&node&&dist2(node,b)>(this.defs.worker.advanced.radius+1)**2&&
+         this.sim.paperIncoming(b,w)&&this.issue('hold',[w]))this.paperTrip={target:node.id};
+    }
+
+    // Use the same H, E and move commands as a player. Never force a held
+    // escort to leave its post. A free miner resumes their actual deposit.
+    guideLamp(w,s,enemies){
+      const plan=this.sim.lampPlan(w,s,enemies);
+      if(!plan)return;
+      const a=plan.target;
+      if(!a||a.order.type==='hold'||a.id===this.scoutId){
+        if(!a||w.order.type!=='hold')this.issue('advanced',[w]);
+        return;
+      }
+      const previous=w.order.type,ore=previous==='gather'?w.order.target:null;
+      if(!this.issue('hold',[w]))return;
+      if(!this.issue('advanced',[w])||!w.guiding){
+        if(previous!=='hold')this.issue('stop',[w]);
+        return;
+      }
+      if(previous!=='hold')this.lampTrip={worker:w.id,ore};
+      if(this.issue('move',[a],{x:w.x,y:w.y})){
+        this.lampRunner=a.id;
+        this.conquest?.orders.delete(a.id);
+      }
+    }
+
+    resumeLamp(){
+      if(this.lampRunner&&!this.sim.guides.some(f=>!f.done&&f.primary===this.lampRunner))this.lampRunner=null;
+      const trip=this.lampTrip;
+      if(!trip)return;
+      const w=this.sim.get(trip.worker);
+      if(w?.guiding)return;
+      this.lampTrip=null;
+      if(!w||w.hp<=0||w.order.type!=='hold')return;
+      if(!trip.ore||!this.issue('gather',[w],{target:trip.ore}))this.issue('stop',[w]);
+    }
+
     issue(type, units, details) {
+      if(this.lampRunner&&['attack','attackMove','move','hold','stop','fallback'].includes(type))
+        units=units.filter(u=>u.id!==this.lampRunner);
+      if(units.some(u=>u.ram))units=units.filter(u=>!u.ram);
       if (!units.length || this.sim.winner!==null) return false;
       return !this.sim.command(this.team, {type, ids:units.map(o => o.id), ...details});
     }
@@ -1068,7 +1223,7 @@
 
     // Prefer two arcs around the starting hall. Towers cover the approach and
     // production buildings stay clear of roads and harvesting lanes.
-    build(type) {
+    build(type, outer=false) {
       const {home, goal, sim, team} = this;
       const workers = this.workers.filter(w => w.id!==this.frontier?.project?.builder && (!w.order || ['idle','gather'].includes(w.order.type)));
       if (!workers.length || !this.affordable(type)) return false;
@@ -1078,10 +1233,10 @@
       // Attack-speed and healing auras cover defending troops and the
       // frontline tower. Protect the other two global production bonuses.
       const aura = type === 'relic' && (this.race === 1 || this.race === 2);
-      const sites = [];
-      for (let j=-7; j<=7; j++) for (let i=-7; i<=7; i++) {
+      const sites = [], radius=outer?10:7;
+      for (let j=-radius; j<=radius; j++) for (let i=-radius; i<=radius; i++) {
         const r2 = i*i + j*j;
-        if (r2 < 10 || r2 > 55) continue;
+        if (outer ? r2<=55 || r2>100 : r2<10 || r2>55) continue;
         const x = home.x+i, y = home.y+j;
         if (x < 0 || y < 0 || x >= sim.map.w || y >= sim.map.h) continue;
         const road = sim.map.tiles[y*sim.map.w+x] === 5;
@@ -1146,7 +1301,11 @@
         }
         if(!access) return -1;
       }
-      return served.length + this.workers.filter(o => cells[Math.round(o.y)*w+Math.round(o.x)] === 2).length;
+      // A workshop can close the only exit behind a newly trained column.
+      // Count friendly ground troops on the same public terrain as workers.
+      const connected=o=>cells[Math.round(o.y)*w+Math.round(o.x)]===2;
+      return served.length + this.workers.filter(connected).length +
+        this.army.filter(u=>!u.air&&connected(u)).length;
     }
 
     economy() {
@@ -1163,7 +1322,15 @@
       for (const b of buildings) for (const q of b.queue || []) add(q);
       const ready = type => buildings.some(b => b.type === type && b.progress >= 1);
       const train = (b, what) => this.affordable(what) && this.issue('train', [b], {what});
-      if (workers.length < style.workers && !base.queue?.length &&
+      // In a depleted classic match workers can consume every small gold
+      // delivery before the barracks can replace the last soldier.
+      // Rebuild a whole column before repeatedly replacing workers on a long,
+      // exposed haul. Keep three gatherers and never reserve unusable supply.
+      const saveEscort=this.level>=2&&!this.conquest&&!this.tutorial&&sim.time>=900&&workers.length>=3&&
+        this.army.length<7&&ready('barracks')&&player.pop+defs.melee.pop<=Math.min(player.cap,style.pop)&&
+        player.res[0]<defs.worker.cost[0]+defs.melee.cost[0]&&
+        defs.melee.cost.every((price,i)=>!i||player.res[i]>=price);
+      if (!saveEscort && workers.length < style.workers && !base.queue?.length &&
           (!this.alarm || workers.length < 4) && player.pop < player.cap) train(base, 'worker');
 
       // If a builder died, another can resume the project. Repair a damaged
@@ -1184,7 +1351,14 @@
         this.deposits.some(o=>o.kind===i && o.amount>0));
       const pioneer=this.frontier?.project && !this.alarm && pending!=='house';
       const buildNow=pending && !pioneer && this.affordable(pending);
-      if(buildNow) this.build(pending);
+      // A full garrison can occupy every 3×3 site near the hall. Give
+      // passing troops time to clear, then look just beyond the inner ring
+      // for a missing production chain. Keep the same visibility/path tests.
+      if(!buildNow || this.build(pending)) this.blockedSite=null;
+      else if(this.level>=2 && !this.tutorial && !count[pending] && defs[pending].trains.length){
+        if(this.blockedSite?.type!==pending)this.blockedSite={type:pending,since:sim.time};
+        else if(sim.time-this.blockedSite.since>=8 && this.build(pending,true))this.blockedSite=null;
+      }else this.blockedSite=null;
       const research=this.nextResearch(ready);
       let reserve;
       const emergency=this.alarm && this.defense>power(this.army)*.55;
@@ -1230,6 +1404,13 @@
       for(const c of choices){
         if(c.b.queue.length || player.pop+defs[c.type].pop>Math.min(style.pop,player.cap))continue;
         if(reserve && !emergency && defs[c.type].cost.some((n,i)=>n && reserve[i] && n+reserve[i]>player.res[i]))continue;
+        // With only a trickle of gold, the cheapest frontliner otherwise
+        // consumes every delivery. Save for one affordable ranged escort.
+        if(saveEscort&&!emergency&&this.line.front>=2&&this.line.front===this.line.total&&
+           sim.time-this.lastGoldAt<90&&this.deposits.some(o=>o.kind===0&&o.amount>0)&&
+           !defs[c.type].air&&defs[c.type].range<=2&&defs.ranged.requires.every(ready)&&
+           defs.ranged.pop+player.pop<=Math.min(style.pop,player.cap)&&
+           defs.ranged.cost.every((n,k)=>!k||player.res[k]>=n)&&player.res[0]<defs.ranged.cost[0])continue;
         if(train(c.b,c.type)){
           this.recruited.add(c.type);
           if(this.level<2 || !emergency && player.res[0]<140)break;
@@ -1324,9 +1505,12 @@
       if(!count.barracks) return 'barracks';
       if(!ready('barracks')) return null;
       const fort=personality==='fort';
+      // On contested maps, let the hard spirit garrison field its first
+      // column before routine defence. An observed attack still takes priority.
+      const fortTower=this.race===2&&this.conquest&&level===2?42:20;
       if(this.frontier)count.tower=this.buildings.filter(o=>o.type==='tower' && dist2(o,this.home)<64).length;
       if(!this.tutorial && !count.tower && (this.alarm || this.airThreat ||
-        time>=(fort?20:[111,76,62,54][level]))) return 'tower';
+        time>=(fort?fortTower:[111,76,62,54][level]))) return 'tower';
       const gate=style.path+this.bias.tech;
       if(this.paths && time>=gate && priority(doctrine)) return doctrine;
       if(level>=2 && count.barracks===1 && time>=(level===3 && personality!=='rush'?46:18) && time<125) return 'barracks';
@@ -1354,10 +1538,136 @@
     useful(u, spell, enemies=this.enemies) {
       const {radius:r, kind, power} = spell;
       const {army, buildings, alarm} = this;
-      const near = v => v.hp > 0 && dist2(u,v) <= r*r;
+      const near = v => v.hp > 0 && dist2(u,v) <= (r+(spell.cinders||spell.firewing||spell.shell||spell.gong||spell.starfall||spell.devour||spell.blade||spell.swordRain?1e-9:0))**2;
       const threat = () => enemies.some(v => v.hp > 0 && dist2(u,v) <= 36);
+      if(spell.dew)return this.sim.dewReady(u,spell);
+      if(spell.lamp)return this.sim.lampReady(u,spell,enemies);
+      if(spell.rivet)return this.sim.rivetReady(u,spell,enemies,false,buildings);
+      if(spell.craft)return buildings.some(t=>t.progress===1&&dist2(u,t)<=(r+1e-9)**2&&
+        (t.maxHp-t.hp>=spell.craft.patch||hp(t)<.5));
+      if(spell.recoil)return this.sim.scaleReady(u,enemies);
+      if(spell.school)return !u.guardTime&&enemies.some(v=>v.hp>0&&v.damage&&v.progress===1&&
+        this.sim.visible(u.team,v.x,v.y)&&dist2(u,v)<=(this.sim.attackRange(v)+.6)**2&&this.sim._canHit(v,u));
+      if(spell.patch)return !u.guardTime&&(this.sim.paperPatchReady(u)||
+        enemies.some(v=>v.hp>0&&v.damage&&v.progress===1&&this.sim.visible(u.team,v.x,v.y)&&
+          dist2(u,v)<=(this.sim.attackRange(v)+.7)**2&&this.sim._canHit(v,u)));
+      if(spell.draft&&this.sim.wingcuts.some(f=>!f.done&&f.source===u.id))return false;
+      if(spell.watchfire)return !!this.watchPlan(u,spell,enemies);
+      if(spell.reap){
+        if(this.sim.holdLamp(u)||u.order.type==='move')return false;
+        const t=this.sim.reapTarget(u,spell);
+        return !!t&&enemies.includes(t)&&(hp(t)<.4||t.hp<=Affinity.amount(spell.parts,Affinity.unit(t),t));
+      }
+      if(spell.flood)return !!this.floodPlan(u,spell,enemies);
+      if(spell.zenith)return !!this.starPlan(u,spell,enemies);
+      if(spell.cinders&&this.sim.holdStarfire(u))return false;
+      if(spell.wingcut)return !!this.wingPlan(u,spell,enemies);
+      if(spell.paper)return this.sim.paperReady(u,spell,enemies);
+      if(spell.lotus)return this.sim.lotusReady(u,spell,enemies);
+      if(spell.eclipse)return this.sim.eclipseReady(u,spell,enemies);
+      if(spell.devour)return u.order.type!=='move'&&this.sim.devourReady(u,spell,enemies.filter(t=>!t.building&&near(t)&&
+        this.sim.visible(u.team,t.x,t.y)&&!Affinity.immune(spell.parts,Affinity.unit(t))));
+      if(spell.sidereal)return this.sim.siderealReady(u,spell,enemies);
+      if(spell.starfall||spell.swordRain)return enemies.some(v=>near(v)&&this.sim.visible(u.team,v.x,v.y)&&!Affinity.immune(spell.parts,Affinity.unit(v)));
+      if(spell.finale){
+        const best=this.sim.finaleTarget(u,spell,true,enemies);
+        return !!best&&(this.canAimSky(u)&&this.sim._canHit(u,best)||best===this.sim.finaleTarget(u,spell));
+      }
+      if(spell.bulwark)return this.sim.bulwarkReady(u,spell,enemies);
+      if(spell.swoop){
+        const aim=this.canAimSky(u)&&!(u.smokeUntil>this.sim.time);
+        if(aim&&this.sim.swoopTarget(u,spell,true,enemies,true))return true;
+        const t=this.sim.swoopTarget(u,spell);
+        return !!t&&enemies.includes(t)&&t===this.sim.swoopTarget(u,spell,true,enemies);
+      }
+      if(spell.breach){
+        const aim=this.canAimSky(u);
+        if(aim&&this.sim.breachTarget(u,spell,true,enemies,true))return true;
+        const t=this.sim.breachTarget(u,spell);
+        return !!t&&enemies.includes(t)&&t===this.sim.breachTarget(u,spell,true,enemies);
+      }
+      if(spell.batter)return enemies.some(t=>t.hp>0&&dist2(u,t)<=(r+1e-9)**2&&this.sim.visible(this.team,t.x,t.y)&&
+        (t.building||alarm||t.hp<=Affinity.amount(spell.parts,Affinity.unit(t),t)*.5));
+      if(spell.eye){
+        const foes=enemies.filter(t=>t.hp>0&&!t.building&&dist2(t,u)<=(r+1e-9)**2&&
+          this.sim.visible(this.team,t.x,t.y)&&!Affinity.immune(spell.parts,Affinity.unit(t)));
+        return this.sim.eyeReady(u,spell,foes);
+      }
+      if(spell.pursuit){
+        if(this.canAimSky(u))return !!this.sim.pursuitTarget(u,spell,true,enemies,true);
+        const target=this.sim.pursuitTarget(u,spell);
+        return !!target&&enemies.includes(target)&&this.sim.pursuitReady(u,target,spell);
+      }
+      if(spell.song&&u.wake)return this.sim.songReady(u,spell);
+      if(spell.wake){
+        const steer=this.canAimSky(u);
+        const target=this.sim.wakeTarget(u,spell,true,enemies,steer);
+        return !!target&&(steer||target===this.sim.wakeTarget(u,spell));
+      }
+      if(spell.thunder)return this.sim.thunderReady(u,spell,enemies);
+      if(u.ram)return false;
+      if(spell.lava){
+        if(this.retreating.has(u.id)||u.id===this.scoutId)return false;
+        return !!this.sim.lavaChoice(u,spell,enemies,this.level>=2&&u.order.type!=='hold');
+      }
+      if(spell.ram&&this.sim._ramEnabled(spell)){
+        if(this.retreating.has(u.id)||u.id===this.scoutId)return false;
+        return !!this.sim.ramChoice(u,spell,enemies,this.level>=2&&u.order.type!=='hold');
+      }
+      if(spell.chisel){
+        if(u.order.type==='move'||this.retreating.has(u.id)||u.id===this.scoutId)return false;
+        const t=this.sim.chiselTarget(u,spell);
+        return !!t&&enemies.includes(t)&&(t===this.sim.chiselTarget(u,spell,true)||alarm&&isFighter(t));
+      }
+      if(spell.docket){
+        if(u.order.type==='move'||this.retreating.has(u.id)||u.id===this.scoutId)return false;
+        const t=this.sim.docketTarget(u,spell,true);
+        return !!t&&enemies.includes(t)&&t===this.sim.docketTarget(u,spell);
+      }
+      if(spell.edict&&this.sim._edictEnabled(spell)){
+        if(u.order.type==='move'||this.retreating.has(u.id)||u.id===this.scoutId)return false;
+        const steer=this.canAimSky(u),t=this.sim.edictTarget(u,spell,true,enemies,steer);
+        return !!t&&(steer&&this.sim._canHit(u,t)||t===this.sim.edictTarget(u,spell));
+      }
+      if(spell.blade&&this.sim._bladeEnabled(spell)){
+        if(u.order.type==='move'||this.retreating.has(u.id)||u.id===this.scoutId)return false;
+        const steer=this.canAimSky(u),best=this.sim.bladeTarget(u,spell,true,enemies,steer);
+        return !!best&&(steer&&this.sim._canHit(u,best)||best===this.sim.bladeTarget(u,spell));
+      }
+      if(spell.skyway)return !!this.sim.skyTarget(u,spell,true,enemies,this.canAimSky(u));
+      if(spell.plume)return enemies.some(t=>near(t)&&this.sim.visible(this.team,t.x,t.y)&&
+        this.sim.plumeReady(u,t,spell,enemies));
+      if(spell.lure)return this.sim.foxReady(u,spell,enemies);
+      if(spell.bar)return this.sim.barReady(u,spell,enemies);
+      if(spell.forget)return enemies.some(t=>near(t)&&this.sim.visible(this.team,t.x,t.y)&&this.sim.forgetReady(u,spell,t));
+      if(spell.closeThreat)return this.sim.quillReady(u,spell,enemies.filter(t=>!t.building&&near(t)&&
+        this.sim.visible(this.team,t.x,t.y)&&!Affinity.immune(spell.parts,Affinity.unit(t))));
+      if(spell.thorn)return enemies.some(t=>near(t)&&this.sim.visible(this.team,t.x,t.y)&&
+        (t.hero||t.building||t.hp<=Affinity.amount(spell.parts,Affinity.unit(t),t)||this.sim.thornValue(u,t,spell)>0||
+         enemies.some(a=>a!==t&&a.hp>0&&dist2(a,t)<=spell.spread**2&&this.sim.visible(this.team,a.x,a.y))));
+      if(spell.volley||spell.combo==='beacon'){
+        const foes=enemies.filter(t=>near(t)&&this.sim.visible(this.team,t.x,t.y)&&
+          !Affinity.immune(spell.parts,Affinity.unit(t)));
+        if(spell.volley)return foes.some(t=>hp(u)<=.4||t.hero||t.building||t.hp>u.damage||
+          enemies.some(a=>a!==t&&a.hp>0&&dist2(a,t)<=spell.spread**2&&this.sim.visible(this.team,a.x,a.y)));
+        return foes.some(t=>t.beaconTime<4||t.hp<=Affinity.amount(spell.parts,Affinity.unit(t),t));
+      }
       switch (kind) {
         case 'heal': {
+          if(spell.alms){
+            const hurt=army.filter(a=>a.hp>0&&a.hp<a.maxHp&&dist2(a,u)<=(r+1e-9)**2);
+            return hurt.some(a=>hp(a)<=.45)||hurt.reduce((n,a)=>n+Math.min(power,a.maxHp-a.hp),0)>=power*(enemies.length?.8:1.4);
+          }
+          if(spell.song){
+            const missing=army.reduce((n,t)=>n+(t.hp>0&&dist2(u,t)<=(r+1e-9)**2?t.maxHp-t.hp:0),0);
+            return missing>=power*(enemies.length?.8:1.4);
+          }
+          if(spell.mist&&this.sim.mistPatient(u,spell)?.peak===2)return true;
+          if(spell.suture)return this.sim.medicReady(u,spell,true);
+          if(spell.aidXp){
+            const hurt=this.sim._medicAllies(u,spell).filter(a=>a.hp<a.maxHp);
+            return hurt.some(a=>hp(a)<=.45)||hurt.reduce((n,a)=>n+Math.min(power,a.maxHp-a.hp),0)>=power*.8;
+          }
           if(spell.combo==='ferry')return this.sim._rescueReady(army.filter(near));
           let missing = 0;
           for (const v of army) if (near(v)) missing += v.maxHp - v.hp;
@@ -1368,12 +1678,68 @@
           (u.hp < u.maxHp * .92 && threat()));
         case 'aegis':
         case 'fury': {
+          if(spell.convoy)return this.sim.convoyReady(u,spell,enemies);
+          if(spell.passage)return this.sim.passageReady(u,spell);
+          if(spell.combo==='dream'&&army.some(v=>near(v)&&this.sim._canDream(v)))return true;
           const timer = kind === 'aegis' ? 'guardTime' : 'furyTime';
           return threat() && army.some(v => near(v) && !v[timer] && (v.focus || dist2(u,v) < 9));
         }
-        case 'snare': return enemies.some(v => !v.building && near(v) && (v.slowTime<=.3 || (spell.combo==='hunt' && hp(v)<.5)));
-        case 'execute': return enemies.some(v => !v.building && near(v) &&
+        case 'snare': {
+          if(spell.bolt&&this.sim.boltPlan(u,spell))return true;
+          if(spell.fang){
+            const t=this.sim.fangTarget(u,spell);
+            if(t&&t.slowTime<=.5)return true;
+          }
+          if(spell.relay){
+            const targets=enemies.filter(t=>!t.building&&t.hp>0&&dist2(t,u)<=(spell.relay.reach+spell.relay.radius)**2&&
+              this.sim.visible(this.team,t.x,t.y)&&!Affinity.immune(spell.parts,Affinity.unit(t)));
+            const link=this.sim._puppetRelay(u,spell,targets);
+            if(link)return link.targets.some(t=>t.slowTime<=.5);
+          }
+          const echo=spell.tactic?.kind==='echo'&&this.sim.fallen.some(t=>t.team===this.team&&dist2(t,u)<=spell.tactic.radius**2);
+          return enemies.some(v => !v.building && near(v) && (echo||v.slowTime<=.3 || (spell.combo==='hunt' && hp(v)<.5)));
+        }
+        case 'drain':
+          if(spell.feast)return this.sim.feastReady(u,spell,enemies.filter(t=>!t.building&&near(t)&&
+            this.sim.visible(this.team,t.x,t.y)));
+          if(spell.transfer){
+            const foes=enemies.filter(t=>!t.building&&near(t)&&this.sim.visible(this.team,t.x,t.y)&&
+              !Affinity.immune(spell.parts,Affinity.unit(t)));
+            return foes.length>0&&this.sim._transferPlan(u,spell,foes)!=='wait';
+          }
+          return enemies.some(v=>!v.building&&near(v));
+        case 'execute': {
+          if(spell.coil){
+            const t=this.sim.coilTarget(u,spell);
+            return !!t&&enemies.includes(t)&&this.sim.coilReady(u,spell,t);
+          }
+          if(spell.scrap){
+            const visible=t=>near(t)&&enemies.includes(t)&&this.sim.visible(this.team,t.x,t.y);
+            const chosen=this.sim.scrapTarget(u,spell,visible,true);
+            return !!chosen&&chosen===this.sim.scrapTarget(u,spell,visible);
+          }
+          if(spell.rainbow){
+            const valid=t=>near(t)&&enemies.includes(t)&&this.sim.visible(this.team,t.x,t.y)&&
+              !Affinity.immune(spell.parts,Affinity.unit(t));
+            // A manual command must pick the same target as the preview.
+            const intended=this.sim.rainbowTarget(u,spell,valid,true);
+            return !!intended&&intended===this.sim.rainbowTarget(u,spell,valid);
+          }
+          if(spell.ride){
+            const visible=t=>near(t)&&t.team!==this.team&&enemies.includes(t)&&
+              this.sim.visible(this.team,t.x,t.y)&&!Affinity.immune(spell.parts,Affinity.unit(t));
+            return this.sim.rideReady(u,spell,this.sim.rideTarget(u,spell,visible));
+          }
+          if(spell.turn){
+            let first=null;
+            for(const t of enemies)if(!t.building&&near(t)&&this.sim.visible(this.team,t.x,t.y)&&
+              (!first||hp(t)<hp(first)))first=t;
+            return !!first&&(hp(first)<.4||first.hp<=Affinity.amount(spell.parts,Affinity.unit(first),first)||
+              (isFighter(first)&&!!this.sim._turnThreat(u,first.id,spell.turn)));
+          }
+          return enemies.some(v => !v.building && near(v) &&
           (v.hp < v.maxHp * .4 || v.hp <= power || (alarm && v.hero)));
+        }
         case 'shatter': return enemies.some(v => near(v) && (v.building || alarm || v.hp <= power/2));
         case 'shot':
         case 'chain':
@@ -1382,23 +1748,624 @@
       }
     }
 
+    // Leave the edge of a visible sand warning if there is time to escape.
+    // A wounded lamp escort instead peels back across its own field boundary.
+    revisitMedic(){
+      const {sim}=this;
+      for(const a of this.army){
+        const f=a.suture;
+        if(!f||a.hp<=0||a.hero||a.rootTime||a.order.type==='move'||a.id===this.scoutId||
+           this.retreating.has(a.id)||this.flank.has(a.id)||this.frontier?.guards.has(a.id))continue;
+        const h=sim.get(f.source);
+        if(!h||h.hp<=0||hp(a)>.58||a.guardTime>.6&&hp(a)>.32)continue;
+        const d=Math.sqrt(dist2(a,h));
+        if(d<f.travel+.25||d-f.reach>sim.moveSpeed(a)*(f.until-sim.time)||!sim._line(a,h))continue;
+        const threats=this.enemies.filter(t=>t.hp>0&&isFighter(t)&&dist2(t,a)<36);
+        if(threats.some(t=>dist2(t,h)<dist2(t,a)))continue;
+        const k=Math.min(d,Math.max(f.travel+.25,d-1.5))/d;
+        const goal={x:a.x+(h.x-a.x)*k,y:a.y+(h.y-a.y)*k};
+        if(sim.grid.free(goal.x,goal.y))this.issue('move',[a],goal);
+      }
+    }
+
+    feastMovement(){
+      const {sim,team,army}=this;
+      for(const f of sim.feasts){
+        if(!sim.visible(team,f.x,f.y)||!sim.grid.free(f.x,f.y))continue;
+        const own=f.team===team;
+        const eligible=u=>sim.canTakeFood(u,f);
+        if(army.some(u=>eligible(u)&&dist2(u,f)<=f.radius**2))continue;
+        let pick=null,best=0;
+        for(const u of army){
+          if(!eligible(u)||u.hero||u.rootTime||u.order.type==='move'||u.id===this.scoutId||
+             this.retreating.has(u.id)||this.flank.has(u.id)||this.frontier?.guards.has(u.id))continue;
+          const d=Math.sqrt(dist2(u,f));
+          if(d>3||d>sim.moveSpeed(u)*(f.until-sim.time)+f.radius||!sim._line(u,f))continue;
+          if(hp(u)<.3||!own&&hp(u)<.65||own&&u.hp===u.maxHp&&!u.cd)continue;
+          if(this.enemies.some(t=>t.hp>0&&isFighter(t)&&dist2(t,f)<d*d&&dist2(t,f)<dist2(t,u)))continue;
+          const value=4-d+(own?(1-hp(u))*3+Math.min(5,u.cd||0)/5:hp(u));
+          if(value>best){best=value;pick=u}
+        }
+        if(pick)this.issue('move',[pick],point(f));
+      }
+    }
+
+    fieldMovement(){
+      const {sim,army,team}=this;
+      for(const f of sim.tactics){
+        const sand=f.team!==team&&f.kind==='sand'&&sim.visible(team,f.x,f.y);
+        const ferry=f.team===team&&f.kind==='ferry';
+        if(!sand&&!ferry)continue;
+        for(const u of army){
+          if(u.hp<=0||u.rootTime||u.id===this.scoutId||this.retreating.has(u.id))continue;
+          if(sand?u.air:hp(u)>.5||f.spent.includes(u.id))continue;
+          const r=Math.sqrt(dist2(f,u));
+          if(r>f.radius)continue;
+          const origin=ferry?this.home:u,from=ferry?u:f;
+          const dx=origin.x-from.x,dy=origin.y-from.y,len=Math.hypot(dx,dy);
+          if(len<.01)continue;
+          const goal={x:f.x+dx/len*(f.radius+.5),y:f.y+dy/len*(f.radius+.5)};
+          if(!sim.grid.free(goal.x,goal.y)||!sim._line(u,goal))continue;
+          if(Math.sqrt(dist2(u,goal))>sim.moveSpeed(u)*(f.until-sim.time)+.2)continue;
+          if(u.order.type!=='move'||dist2(goal,u.order)>.16)this.issue('move',[u],goal);
+        }
+      }
+    }
+
+    // An early E trades the doubled finisher for a route back through
+    // friendly ranks. Never redirect the scout or an ordered withdrawal.
+    returnRide(){
+      const {sim,team}=this;
+      for(const u of this.army){
+        const f=u.ride;
+        if(!f||u.hp<=0||u.rootTime||!u.cd||this.retreating.has(u.id)||
+           u.id===this.scoutId||sim.time>=f.until)continue;
+        let goal=null,best=-Infinity;
+        for(const a of this.army){
+          if(a===u||a.hero||a.air||a.hp<=0)continue;
+          const dist=Math.sqrt(dist2(a,f));
+          if(dist<f.distance-f.radius+.5||dist>9)continue;
+          const r=Math.max(dist,f.distance+.55)/dist;
+          const p={x:f.x+(a.x-f.x)*r,y:f.y+(a.y-f.y)*r};
+          const walk=Math.sqrt(dist2(u,p));
+          if(walk>sim.moveSpeed(u)*(f.until-sim.time)||!sim.grid.free(p.x,p.y)||
+             !sim._line(u,p)||!sim._line(p,a))continue;
+          const risk=this.enemies.filter(t=>t.hp>0&&isFighter(t)&&dist2(t,p)<9&&sim.visible(team,t.x,t.y)).length;
+          const score=-walk+(this.defs[a.type].range>2?1:0)+(risk===1?1:-risk);
+          if(score>best){best=score;goal=p}
+        }
+        if(goal&&(u.order.type!=='move'||dist2(u.order,goal)>.25))this.issue('move',[u],goal);
+      }
+    }
+
+    // Ferry the wounded back line first. The regular retreat planner can
+    // still withdraw frontliners. Don't open a hole just because E is up.
+    usePassage(){
+      const {sim,team}=this;
+      for(const a of this.army){
+        const f=a.passage;
+        if(!f||this.defs[a.type].range<=2||a.hp<=0||a.hero||a.rootTime||f.used||sim.time>=f.until||hp(a)>.65||
+           this.retreating.has(a.id)||a.order.type==='move'||!(sim.get(f.source)?.hp>0))continue;
+        const foes=this.enemies.filter(t=>t.hp>0&&isFighter(t)&&dist2(t,a)<49&&sim.visible(team,t.x,t.y));
+        const threat=nearest(a,foes);
+        if(!threat)continue;
+        const exits=[this.home,...this.army.filter(b=>b!==a&&b.hp>0&&!b.air&&!b.passage&&dist2(a,b)<=25)];
+        let goal=null,best=dist2(a,threat)+1;
+        for(const b of exits){
+          const r=Math.sqrt(dist2(a,b));
+          if(r<.2)continue;
+          const step=Math.min(4,sim.moveSpeed(a)*f.speed*(f.until-sim.time))/r;
+          const p={x:a.x+(b.x-a.x)*step,y:a.y+(b.y-a.y)*step};
+          if(!sim.grid.free(p.x,p.y)||!sim._line(a,p))continue;
+          const safety=dist2(p,nearest(p,foes));
+          if(safety>best){goal=p;best=safety}
+        }
+        if(goal&&this.issue('move',[a],goal))this.retreating.set(a.id,f.until);
+      }
+    }
+
+    // A wounded emperor can fall back under an ordinary screen. Never
+    // divert a human order or a scout. Only react to a visible enemy ring.
+    finaleMovement(f){
+      const {sim,team}=this;
+      if(f.done||sim.time>=f.until||!sim.visible(team,f.x,f.y))return;
+      const exit=(u,away)=>{
+        if(u.rootTime||u.order.type==='move'||this.retreating.has(u.id)||u.id===this.scoutId)return;
+        const dx=u.x-away.x,dy=u.y-away.y,n=Math.hypot(dx,dy);
+        if(n<.01)return;
+        const len=Math.min(3.8,sim.moveSpeed(u)*(f.until-sim.time));
+        const goal={x:u.x+dx*len/n,y:u.y+dy*len/n};
+        if(dist2(goal,f)<(f.radius+.2)**2||!sim.grid.free(goal.x,goal.y)||!sim._line(u,goal))return;
+        if(this.issue('move',[u],goal)){
+          this.retreating.set(u.id,f.until+.3);
+          this.raiders.delete(u.id);this.flank.delete(u.id);
+          this.conquest?.orders.delete(u.id);
+        }
+      };
+      if(f.team===team){
+        const u=sim.get(f.source);
+        if(!u||u.hp<=0||hp(u)>.85||dist2(u,f)>9||!sim.finalePartner(f))return;
+        const foes=this.enemies.filter(t=>t.hp>0&&isFighter(t)&&dist2(t,f)<=9&&sim.visible(team,t.x,t.y));
+        if(foes.length>=2||foes.length&&hp(u)<=.5)exit(u,nearest(u,foes));
+      }else{
+        for(const u of this.army)if(u.hp>0&&dist2(u,f)<=9&&this.defs[u.type].range>=3&&
+          u.attackCd>0&&hp(u)<.65)exit(u,f);
+      }
+    }
+
+    // The mark is public on the victim. Retreat only from a visible judge,
+    // with enough time left to break the link and a clear route out.
+    dodgeRam(h){
+      const {sim,team}=this,f=h.ram;
+      if(!f||sim.time<f.started+.25||sim.time>=f.ready||
+         !sim.visible(team,h.x,h.y)||!sim.visible(team,f.x,f.y))return;
+      const len=Math.hypot(f.x-f.from.x,f.y-f.from.y);
+      if(!len)return;
+      const nx=(f.from.y-f.y)/len,ny=(f.x-f.from.x)/len;
+      // A flank may step aside. Leave the melee screen in the lane.
+      for(const t of this.army){
+        if(t.hp<=0||t.air||sim._front(t)||t.rootTime||t.order.type==='move'||t.order.type==='hold'||
+           t.id===this.scoutId||this.retreating.has(t.id)||dist2(t,f)>f.radius**2)continue;
+        const cross=(t.x-f.x)*nx+(t.y-f.y)*ny,step=f.radius+.25-Math.abs(cross);
+        if(step>sim.moveSpeed(t)*(f.ready+len/f.speed-sim.time))continue;
+        const k=cross<0?-step:step,p={x:t.x+nx*k,y:t.y+ny*k};
+        if(sim.grid.free(p.x,p.y)&&sim._line(t,p))this.issue('move',[t],p);
+      }
+    }
+
+    dodgeLava(f){
+      const {sim,team}=this;
+      // React to the same visible crack as the player, never to its caster.
+      if(f.done||sim.time<f.started+.25||sim.time>=f.ready||!sim.visible(team,f.x,f.y))return;
+      for(const t of this.army){
+        if(t.hp<=0||t.air||t.rootTime||t.order.type==='hold'||t.order.type==='move'||
+           this.retreating.has(t.id)||t.id===this.scoutId||!sim.inLava(f,t))continue;
+        const along=(t.x-f.x)*f.nx+(t.y-f.y)*f.ny;
+        // The screen can press through. Shooters prefer to step back.
+        const sign=Math.abs(along)<.3?(sim._front(t)?-1:1):Math.sign(along);
+        const step=sign*(f.depth+.24)-along;
+        if(Math.abs(step)>sim.moveSpeed(t)*(f.ready-sim.time))continue;
+        const p={x:t.x+step*f.nx,y:t.y+step*f.ny};
+        if(sim.grid.free(p.x,p.y)&&sim._line(t,p))this.issue('move',[t],p);
+      }
+    }
+
+    evadeEdict(f){
+      const {sim,team}=this;
+      if(f.done||sim.time-f.started<.25||f.team===team||sim.time>=f.until)return;
+      const a=sim.get(f.primary),h=sim.get(f.source);
+      if(!a||!h||a.team!==team||a.rootTime||a.hp<=0||!sim.visible(team,h.x,h.y)||
+         a.order.type==='move'||a.order.type==='hold'||a.id===this.scoutId||this.retreating.has(a.id))return;
+      if(!a.hero&&hp(a)>.55&&this.defs[a.type].range<=2)return;
+      const r=Math.sqrt(dist2(a,h)),gap=f.limit+.35-r;
+      if(r<.1||gap<=0||sim.moveSpeed(a)*(f.until-sim.time)<gap)return;
+      const goal={x:a.x+(a.x-h.x)*gap/r,y:a.y+(a.y-h.y)*gap/r};
+      if(sim.grid.free(goal.x,goal.y)&&(a.air||sim._line(a,goal)))this.issue('move',[a],goal);
+    }
+
+    // Only the visible warning and friendly positions are needed. Do not
+    // commit retreating troops or leave defenders on permanent hold.
+    guardBlades(f){
+      const {sim,team}=this,left=f.until-sim.time;
+      if(f.done||f.team===team||left<=0||sim.time-f.started<.2||!sim.visible(team,f.x,f.y))return;
+      const fort=sim.get(f.primary);
+      if(!fort||fort.hp<=0||fort.team!==team)return;
+      const key=fort.type==='base'||fort.type==='depot'||fort.damage>0;
+      let guard=null,score=-Infinity;
+      for(const a of this.army){
+        if(a.hp<=0||a.rootTime||a.order.type==='move'||a.order.type==='hold'||
+           this.retreating.has(a.id)||a.id===this.scoutId)continue;
+        const r=Math.sqrt(dist2(a,f));
+        if(r<.1)continue;
+        const retreat=hp(a)<.45||a.hp<=50||!key;
+        if(retreat&&r>f.radius||!retreat&&(a.hero||a.hp<110||r<f.radius-.35))continue;
+        const delta=(retreat?f.radius+.35:f.radius-.35)-r;
+        if(sim.moveSpeed(a)*left<Math.abs(delta))continue;
+        const goal={x:a.x+(a.x-f.x)*delta/r,y:a.y+(a.y-f.y)*delta/r};
+        if(!a.air&&(!sim.grid.free(goal.x,goal.y)||!sim._line(a,goal)))continue;
+        if(retreat)this.issue('move',[a],goal);
+        else if(a.hp-r*15>score){score=a.hp-r*15;guard={a,goal}}
+      }
+      if(guard)this.issue('move',[guard.a],guard.goal);
+    }
+
+    // React to a visible warning, not the target id or the enemy's orders.
+    // Only the AI's endangered gatherers respond. A builder or a worker
+    // on a deliberate move keeps its task; no player orders are rewritten.
+    saveMiners(){
+      const {sim,enemies}=this;
+      for(const w of this.workers){
+        if(w.hp<=0||w.hero||w.surgeTime<3.5||w.rootTime||w.order.type!=='gather'||hp(w)>.75)continue;
+        const t=nearest(w,enemies.filter(t=>t.hp>0&&isFighter(t)&&sim.visible(w.team,t.x,t.y)&&
+          dist2(w,t)<=(sim.attackRange(t)+1.2)**2&&sim._canHit(t,w)));
+        if(!t)continue;
+        const a=Math.atan2(w.y-t.y,w.x-t.x);
+        for(const angle of [a,a+.7,a-.7]){
+          const goal={x:w.x+4.5*Math.cos(angle),y:w.y+4.5*Math.sin(angle)};
+          if(sim.grid.free(goal.x,goal.y)&&sim._line(w,goal)&&this.issue('move',[w],goal))break;
+        }
+      }
+    }
+
+    dodgeScale(){
+      const {sim,team,enemies}=this;
+      for(const w of enemies){
+        if(!w.scale||!sim.visible(team,w.x,w.y))continue;
+        const f=sim.scaleMark(w);
+        if(!f||!sim.visible(team,f.x,f.y)||!enemies.some(u=>u.hp>0&&u.type==='worker'&&u.level>=4&&
+             !u.advancedCd&&dist2(u,w)<=36&&dist2(u,f)>9&&dist2(u,f)<=64&&sim.visible(team,u.x,u.y)))continue;
+        const a=sim.get(f.primary);
+        if(!a||a.team!==team||a.hp<=0||a.rootTime||a.air||a.attackCd<=.3||a.order.type==='move'||
+            a.order.type==='hold'||this.retreating.has(a.id)||a.id===this.scoutId||this.defs[a.type].range<=2)continue;
+        const r=DATA.races[1].defs.worker.advanced.recoil.radius;
+        if(dist2(a,f)>r*r)continue;
+        const angle=Math.atan2(f.y-w.y,f.x-w.x);
+        for(const d of [0,.9,-.9]){
+          const goal={x:f.x+(r+.3)*Math.cos(angle+d),y:f.y+(r+.3)*Math.sin(angle+d)};
+          if(sim.grid.free(goal.x,goal.y)&&sim._line(a,goal)&&this.issue('move',[a],goal))break;
+        }
+      }
+    }
+
+    // Let the front hold the site. Move reloading backliners only if they
+    // can clear the rim with the time and movement speed they have left.
+    dodgeThunder(f){
+      const {sim,team}=this;
+      if(!sim.visible(team,f.x,f.y)||sim.time-f.started<.2)return;
+      for(const a of this.army){
+        if(a.air||a.hp<=0||a.id===f.primary||a.attackCd<.4||a.rootTime||this.defs[a.type].range<=2||
+           a.order.type==='move'||a.order.type==='hold'||this.retreating.has(a.id)||a.id===this.scoutId)continue;
+        const r=Math.sqrt(dist2(a,f)),step=f.radius+.15-r;
+        if(r<.1||r>f.radius||sim.moveSpeed(a)*(f.until-sim.time)<step)continue;
+        const goal={x:a.x+(a.x-f.x)*step/r,y:a.y+(a.y-f.y)*step/r};
+        if(sim.grid.free(goal.x,goal.y)&&sim._line(a,goal))this.issue('move',[a],goal);
+      }
+    }
+
+    // Avoid undoing the intercept with the flagship's next splash.
+    turnFromWing(f){
+      const {sim,team}=this,a=sim.get(f.source),t=sim.get(f.primary);
+      if(!a||!t||!sim.visible(team,t.x,t.y)||a.order.type==='move'||a.order.type==='hold'||
+         this.retreating.has(a.id)||a.attackCd>f.until-sim.time)return;
+      const splash=this.defs.avatar.splash[0],reach=sim.attackRange(a);
+      const safe=v=>v&&v.hp>0&&sim.visible(team,v.x,v.y)&&dist2(t,v)>(splash+.05)**2&&
+        dist2(a,v)<=(reach+v.radius)**2&&sim._canHit(a,v);
+      if(a.order.type==='attack'&&safe(sim.get(a.order.target)))return;
+      const next=this.enemies.filter(safe).sort((x,y)=>Number(y.building)-Number(x.building)||x.hp-y.hp||x.id-y.id)[0];
+      if(next){this.issue('attack',[a],{target:next.id});return}
+      const d=Math.sqrt(dist2(a,this.home));
+      if(d<2)return;
+      const step=Math.min(2.4,sim.moveSpeed(a)*(f.until-sim.time));
+      if(step>.35)this.issue('move',[a],{x:a.x+step*(this.home.x-a.x)/d,y:a.y+step*(this.home.y-a.y)/d});
+    }
+
+    // The marked soldier can see its own fuse. Peel away from its escorts,
+    // without reading a hidden aircraft or overriding an existing retreat.
+    splitWing(f){
+      const {sim,team}=this,t=sim.get(f.primary);
+      if(!t||t.team!==team||t.hp<=0||t.rootTime||sim.time-f.started<.35||
+        t.order.type==='move'||t.order.type==='hold'||this.retreating.has(t.id))return;
+      const crew=this.army.filter(u=>u!==t&&u.hp>0&&!u.air&&!u.hero&&dist2(t,u)<=f.radius**2);
+      if(!crew.length)return;
+      const span=Math.min(3.7,sim.moveSpeed(t)*(f.until-sim.time));
+      if(span<.7)return;
+      let choice=null,best=crew.length;
+      for(let j=0;j<8;j++){
+        const a=j*Math.PI/4,pos={x:t.x+Math.cos(a)*span,y:t.y+Math.sin(a)*span};
+        if(!sim.grid.free(pos.x,pos.y)||!sim._line(t,pos))continue;
+        const risk=this.army.filter(u=>u!==t&&u.hp>0&&!u.air&&!u.hero&&dist2(pos,u)<=(f.radius+.1)**2).length;
+        if(risk<best){choice=pos;best=risk}
+      }
+      if(choice)this.issue('move',[t],choice);
+    }
+
+    // Return only with a lamp and a wounded ordinary ally in reach. Matching
+    // a player's move is deliberate: no teleport and no control of the patient.
+    returnLamp(u){
+      const {sim,team}=this;
+      if(u.hp<=0||u.rootTime||u.watch?.mode!=='carry'||u.order.type==='move'||u.order.type==='hold'||
+        this.scoutId===u.id||this.retreating.has(u.id))return;
+      const a=sim.lampPatient(u,7,this.army);
+      if(!a)return;
+      const ranged=this.enemies.some(t=>isFighter(t)&&t.hp>0&&sim.visible(team,t.x,t.y)&&
+        dist2(t,a)>9&&dist2(t,a)<=(sim.attackRange(t)+2)**2&&sim._canHit(t,a));
+      if(!ranged&&hp(a)>.4)return;
+      const d=Math.max(.1,Math.sqrt(dist2(a,this.home)));
+      const goal={x:a.x+1.6*(this.home.x-a.x)/d,y:a.y+1.6*(this.home.y-a.y)/d};
+      if(this.issue('move',[u],goal))this.retreating.set(u.id,sim.time+1);
+    }
+
+    watchPlan(u,s,foes){
+      if(u.order.type==='move'||this.retreating.has(u.id)||u.id===this.scoutId)return null;
+      const steer=this.level>=2&&u.order.type!=='hold',sim=this.sim;
+      const t=sim.watchTarget(u,s,true,foes,steer);
+      if(!t)return null;
+      if(sim.watchTarget(u,s)===t)return {t};
+      return steer&&sim._canHit(u,t)?{t,aim:true}:null;
+    }
+
+    withdrawCarrier(){
+      const {sim}=this;
+      for(const a of this.army){
+        if(a.type!=='avatar'||a.hp<=0||hp(a)>.42||!(a.draftUntil>sim.time)||a.rootTime||
+          a.order.type==='move'||a.order.type==='hold'||this.retreating.has(a.id))continue;
+        const danger=this.enemies.some(t=>t.hp>0&&sim._canHit(t,a)&&dist2(t,a)<=(sim.attackRange(t)+1)**2);
+        if(!danger)continue;
+        const d=Math.sqrt(dist2(a,this.home));
+        if(d<4)continue;
+        if(this.issue('move',[a],{x:a.x+4*(this.home.x-a.x)/d,y:a.y+4*(this.home.y-a.y)/d}))
+          this.retreating.set(a.id,a.draftUntil);
+      }
+    }
+
+    // Ask only free ground troops within one short march. The response
+    // uses public commands. A scout, a retreat or an existing hold wins.
+    guardRivet(f){
+      const {sim,team}=this,h=sim.get(f.source),b=sim.get(f.fort);
+      if(!b||!h||f.done||h.hp<=0||b.hp<=0||sim.time>=f.until||f.targets.length===2)return;
+      if(!this.enemies.some(t=>isFighter(t)&&!t.air&&t.hp>0&&dist2(t,b)<=100&&sim.visible(team,t.x,t.y)))return;
+      if(!h.carry&&['gather','idle'].includes(h.order.type)&&b.hp<b.maxHp&&
+          !this.retreating.has(h.id)&&h.id!==this.frontier?.project?.builder)
+        this.issue('gather',[h],{target:b.id});
+      if(this.rivetCall===f)return;
+      this.rivetCall=f;
+      const guards=this.army.filter(a=>a.hp>0&&!a.hero&&!a.air&&!a.rootTime&&dist2(a,b)<=100&&
+        a.id!==this.scoutId&&!this.retreating.has(a.id)&&!['move','hold'].includes(a.order.type))
+        .sort((a,c)=>dist2(a,b)-dist2(c,b)).slice(0,2);
+      for(const a of guards){
+        const d=Math.sqrt(dist2(a,b));
+        if(d<=5&&a.focus)continue;
+        const k=Math.min(1,3.3/Math.max(.1,d));
+        const point={x:b.x+(a.x-b.x)*k,y:b.y+(a.y-b.y)*k};
+        if(sim.grid.free(point.x,point.y))this.issue('attackMove',[a],point);
+      }
+    }
+
+    dodgeBolt(f,ground=false){
+      const {sim,team}=this;
+      if(!sim.visible(team,f.x,f.y)||sim.time-f.started<.2)return;
+      for(const a of this.army){
+        if(ground&&(a.air||a.order.type==='hold'))continue;
+        if(a.hp<=0||a.attackCd<.4||a.rootTime||this.defs[a.type].range<=2||
+           a.order.type==='move'||this.retreating.has(a.id)||a.id===this.scoutId)continue;
+        const r=Math.sqrt(dist2(a,f));
+        if(r<.1||r>f.radius)continue;
+        const step=f.radius+.22-r;
+        if(sim.moveSpeed(a)*(f.until-sim.time)<step)continue;
+        const goal={x:a.x+(a.x-f.x)*step/r,y:a.y+(a.y-f.y)*step/r};
+        if(sim.grid.free(goal.x,goal.y)&&sim._line(a,goal))this.issue('move',[a],goal);
+      }
+    }
+
+    // Same two visible ends and one-tile lane as the on-screen warning.
+    // Sidestep with reloading backliners only. Do not pull the line off a site.
+    dodgeMoon(f){
+      const {sim,team}=this,e=sim.get(f.source);
+      if(!e||!sim.visible(team,e.x,e.y)||!sim.visible(team,f.x,f.y))return;
+      const dx=e.x-f.x,dy=e.y-f.y,len=Math.hypot(dx,dy);
+      if(len<.1||len>f.reach)return;
+      for(const a of this.army){
+        if(a.hp<=0||a.attackCd<.45||a.rootTime||this.defs[a.type].range<=2||a.order.type==='move'||
+           this.retreating.has(a.id)||a.id===this.scoutId||!sim._onMoonLine(f,e,a,f.width))continue;
+        const cross=((a.y-f.y)*dx-(a.x-f.x)*dy)/len;
+        const step=f.width+.25-Math.abs(cross);
+        if(sim.moveSpeed(a)*(f.until-sim.time)<step)continue;
+        const k=(cross<0?-1:1)*step/len;
+        const goal={x:a.x-dy*k,y:a.y+dx*k};
+        if(sim.grid.free(goal.x,goal.y)&&sim._line(a,goal))this.issue('move',[a],goal);
+      }
+    }
+
+    // Save a healthy pack's first cast until contact. The delay is bounded
+    // so a clean opener or emergency cast can never be lost indefinitely.
+    waitForContact(u,s,enemies){
+      const kind=s.tactic?.kind;
+      if(kind!=='hunt'&&kind!=='echo')return false;
+      const r2=s.tactic.radius**2;
+      const ready=hp(u)<.65||this.alarm||
+        enemies.some(t=>t.hp>0&&dist2(t,u)<=r2&&(hp(t)<.55||t.hero))||
+        (kind==='echo'&&this.sim.fallen.some(t=>t.team===this.team&&dist2(t,u)<=r2))||
+        this.army.some(a=>a.hp>0&&dist2(a,u)<=r2&&
+          (kind==='hunt'?this.defs[a.type].range<=2&&a.attackCd>0:hp(a)<.55));
+      if(ready)return false;
+      this.contactWait??=new Map();
+      const now=this.sim.time,last=this.contactWait.get(u.id);
+      if(last==null||now-last>4)this.contactWait.set(u.id,now);
+      return now-this.contactWait.get(u.id)<(kind==='hunt'?1.2:2.5);
+    }
+
     // A direct attack order steers shots through the same target selection as
     // right-clicking before Q/E. No hidden target or out-of-range spell order.
+    canAimSky(u){
+      return this.level>=2&&u.order.type==='attack'&&!this.retreating.has(u.id)&&u.id!==this.scoutId;
+    }
+
+    // One volunteer, never an entire formation. Use the marked unit's
+    // own position and local information even if the caster is in fog.
+    guardStar(f){
+      const {sim,team}=this,t=sim.get(f.primary);
+      if(!t||t.team!==team||t.hp<=0||sim.time-f.started<.2||sim.time>=f.until)return;
+      const c=DATA.races[2].defs.avatar.advanced.zenith;
+      if(sim.zenithCover(t,c,team,this.army)||!t.hero&&hp(t)<.28)return;
+      if(this.starAnswer===f)return;
+      const candidates=this.army.filter(a=>a!==t&&!a.hero&&a.hp>0&&hp(a)>.4&&!a.rootTime&&
+        a.id!==this.scoutId&&!this.retreating.has(a.id)&&!['move','hold'].includes(a.order.type)&&
+        Math.sqrt(dist2(a,t))<=c.guard+sim.moveSpeed(a)*(f.until-sim.time));
+      const a=nearest(t,candidates);
+      if(!a)return;
+      const k=(c.guard-.55)/Math.sqrt(dist2(t,a));
+      const goal={x:t.x+(a.x-t.x)*k,y:t.y+(a.y-t.y)*k};
+      if((a.air||sim.grid.free(goal.x,goal.y)&&sim._line(a,goal))&&this.issue('move',[a],goal))this.starAnswer=f;
+    }
+
+    floodPlan(u,s,enemies){
+      if(u.order.type==='move'||this.retreating.has(u.id)||u.id===this.scoutId)return null;
+      const steer=this.level>=2&&u.order.type!=='hold';
+      const plan=this.sim.floodChoice(u,s,enemies,steer);
+      if(!plan?.t||this.sim.floodPin(u,s)===plan.t)return plan;
+      return steer&&this.sim._canHit(u,plan.t)?{t:plan.t,aim:true}:null;
+    }
+
+    dodgeFlood(f){
+      const {sim,team}=this,e=sim.get(f.source);
+      if(!e||sim.time-f.started<.2||!sim.visible(team,e.x,e.y)||!sim.visible(team,f.x,f.y))return;
+      const c=DATA.races[1].defs.avatar.advanced.flood;
+      for(const a of this.army){
+        if(a.air||a.hp<=0||a.rootTime||a.ram||a.attackCd<.35||this.defs[a.type].range<=2||
+           ['move','hold'].includes(a.order.type)||a.id===this.scoutId||this.retreating.has(a.id))continue;
+        const {gap,nx,ny}=sim.floodOffset(e,f,a);
+        if(gap>c.width)continue;
+        const budget=sim.moveSpeed(a)*(f.until-sim.time);
+        if(budget<=c.width-gap)continue;
+        const step=Math.min(c.width+.28,budget);
+        const goal={x:a.x+nx*step,y:a.y+ny*step};
+        if(sim.floodOffset(e,f,goal).gap>c.width&&sim.grid.free(goal.x,goal.y)&&sim._line(a,goal))
+          this.issue('move',[a],goal);
+      }
+    }
+
+    starPlan(u,s,foes){
+      if(u.order.type==='move'||this.retreating.has(u.id)||u.id===this.scoutId)return null;
+      const steer=this.level>=2&&u.order.type!=='hold',sim=this.sim;
+      const t=sim.zenithTarget(u,s,true,foes,steer);
+      if(!t)return null;
+      if(sim.zenithTarget(u,s)===t)return {t};
+      return steer&&sim._canHit(u,t)?{t,aim:true}:null;
+    }
+
+    wingPlan(u,s,foes){
+      if(u.order.type==='move'||u.id===this.scoutId||this.retreating.has(u.id))return null;
+      const sim=this.sim,steer=this.level>=2&&u.order.type!=='hold';
+      const plan=sim.wingChoice(u,s,true,foes,steer);
+      if(!plan)return null;
+      const {t,tag}=plan,current=sim.wingChoice(u,s);
+      if(current?.t===t&&current.tag===tag)return plan;
+      if(steer&&sim._canHit(u,t)&&(t.building||tag))return {t,tag,aim:true};
+      return null;
+    }
+
     aim(u,s,foes) {
+      if(s.flood){
+        const plan=this.floodPlan(u,s,foes);
+        if(plan?.aim)this.issue('attack',[u],{target:plan.t.id});
+        return;
+      }
+      if(s.watchfire){
+        const plan=this.watchPlan(u,s,foes);
+        if(plan?.aim)this.issue('attack',[u],{target:plan.t.id});
+        return;
+      }
+      if(s.zenith){
+        const plan=this.starPlan(u,s,foes);
+        if(plan?.aim)this.issue('attack',[u],{target:plan.t.id});
+        return;
+      }
+      if(s.wingcut){
+        const plan=this.wingPlan(u,s,foes);
+        if(plan?.aim)this.issue('attack',[u],{target:plan.t.id});
+        return;
+      }
+      if(s.lava){
+        const a=this.sim.lavaChoice(u,s,foes,this.level>=2&&u.order.type!=='hold');
+        if(a?.target&&a.target!==u.order.target)this.issue('attack',[u],{target:a.target});
+        return;
+      }
+      if(s.ram&&this.sim._ramEnabled(s)){
+        const a=this.sim.ramChoice(u,s,foes,this.level>=2&&u.order.type!=='hold');
+        if(a?.target&&a.target!==u.order.target)this.issue('attack',[u],{target:a.target});
+        return;
+      }
+      if(s.chisel)return;
+      if(s.edict&&this.sim._edictEnabled(s)){
+        if(this.canAimSky(u)){
+          const t=this.sim.edictTarget(u,s,true,foes,true);
+          if(t&&t.id!==u.order.target&&this.sim._canHit(u,t))this.issue('attack',[u],{target:t.id});
+        }
+        return;
+      }
+      if(s.finale){
+        const t=this.sim.finaleTarget(u,s,true,foes);
+        if(t&&this.canAimSky(u)&&u.order.target!==t.id&&this.sim._canHit(u,t))this.issue('attack',[u],{target:t.id});
+        return;
+      }
+      if(s.swoop){
+        if(this.canAimSky(u)&&!(u.smokeUntil>this.sim.time)){
+          const pick=this.sim.swoopTarget(u,s,true,foes,true);
+          if(pick&&pick.id!==u.order.target)this.issue('attack',[u],{target:pick.id});
+        }
+        return;
+      }
+      if(s.breach){
+        if(this.canAimSky(u)){
+          const t=this.sim.breachTarget(u,s,true,foes,true);
+          if(t&&t.id!==u.order.target)this.issue('attack',[u],{target:t.id});
+        }
+        return;
+      }
+      if(s.pursuit){
+        if(this.canAimSky(u)){
+          const pick=this.sim.pursuitTarget(u,s,true,foes,true);
+          if(pick&&pick.id!==u.order.target)this.issue('attack',[u],{target:pick.id});
+        }
+        return;
+      }
+      if(s.wake){
+        if(this.canAimSky(u)){
+          const pick=this.sim.wakeTarget(u,s,true,foes,true);
+          if(pick&&pick.id!==u.order.target)this.issue('attack',[u],{target:pick.id});
+        }
+        return;
+      }
+      if(s.thunder&&u.order.type==='attack'&&!this.retreating.has(u.id)&&u.id!==this.scoutId){
+        const pick=this.sim.thunderTarget(u,s,foes,true);
+        if(pick&&pick.id!==u.order.target)this.issue('attack',[u],{target:pick.id});
+        return;
+      }
+      if(s.blade&&this.sim._bladeEnabled(s)){
+        if(this.canAimSky(u)){
+          const pick=this.sim.bladeTarget(u,s,true,foes,true);
+          if(pick&&u.order.target!==pick.id&&this.sim._canHit(u,pick))this.issue('attack',[u],{target:pick.id});
+        }
+        return;
+      }
+      if(s.skyway&&this.canAimSky(u)){
+        const pick=this.sim.skyTarget(u,s,true,foes,true);
+        if(pick&&u.order.target!==pick.id)this.issue('attack',[u],{target:pick.id});
+        return;
+      }
       if(!['shot','blast','chain'].includes(s.kind) || u.type==='worker' ||
          this.retreating.has(u.id) || u.id===this.scoutId || u.order.type==='move')return;
-      const radius=s.spread;
+      const radius=s.spread+(s.cinders||s.starfall||s.swordRain?1e-9:0);
       let best=-Infinity,target=null;
       for(const t of foes){
-        if(t.hp<=0||t.wild||dist2(u,t)>s.radius*s.radius||!this.sim._canHit(u,t))continue;
+        if(t.hp<=0||t.wild||dist2(u,t)>(s.radius+(s.cinders||s.firewing||s.starfall||s.swordRain?1e-9:0))**2||!this.sim._canHit(u,t))continue;
         const profile=Affinity.unit(t);
         const damage=Affinity.amount(s.parts,profile,t)*(t.building?.5:1);
         if(!damage)continue;
         let value=Math.min(damage,t.hp)+(damage>=t.hp?35:0)+(t.hero?12:0);
         if(t.building)value*=t.type==='base'?.75:.35;
-        if(s.combo==='beacon'&&!t.beaconTime&&!t.building)value+=25;
+        if(s.combo==='beacon'){
+          if(t.beaconTime>=4&&t.hp>damage)continue;
+          if(!t.beaconTime&&!t.building)value+=25+this.sim._wingSupport(u,t)*14+(t.air?10:0);
+        }
+        if(s.volley&&!t.building){
+          if(damage<t.hp)value+=this.sim._wingSupport(u,t,s.volley)*24;
+          else if(!t.hero&&t.hp<=u.damage)value-=40;
+        }
+        if(s.plume){
+          if(!this.sim.plumeReady(u,t,s,foes))continue;
+          if(isFighter(t)&&this.sim.plumePartner(u,t,s))value+=20;
+        }
         if(s.combo==='cross' && (t.guardTime||t.slowTime))value+=42;
         if(s.combo==='venom' && t.slowTime)value+=damage*.4;
+        if(s.tactic?.kind==='cross'&&damage<t.hp&&this.sim._flankReady(u,t))value+=42;
+        if(s.tactic?.kind==='sand'&&!t.air&&isFighter(t))value+=28;
+        if(s.forget){
+          if(!this.sim.forgetReady(u,s,t))continue;
+          value+=this.sim.forgetValue(u,s,t)*17;
+        }
+        if(s.moon)value+=this.sim._moonValue(u,t,s)*4;
+        if(s.thorn)value+=this.sim.thornValue(u,t,s)*4;
         if(u.race===0&&u.air&&t.beaconTime)value+=damage*.35;
         if(radius){
           let hits=0;
@@ -1406,6 +2373,11 @@
             if(v===t||v.hp<=0||v.wild||dist2(t,v)>radius*radius)continue;
             value+=Math.min(v.hp,Affinity.amount(s.parts,Affinity.unit(v),v))*(v.building?.5:1)*(s.kind==='chain'?.5:1);
             if(s.kind==='chain' && ++hits===2)break;
+          }
+          if(s.conduct&&hits===1){
+            const [,tail]=this.sim._arcs(t,v=>foes.includes(v)&&v.hp>0&&!v.wild&&
+              !Affinity.immune(s.parts,Affinity.unit(v)),radius,true);
+            if(tail)value+=Math.min(tail.hp,Affinity.amount(s.parts,Affinity.unit(tail),tail)*(tail.building?.25:.5));
           }
         }
         if(value>best){best=value;target=t}
@@ -1420,9 +2392,10 @@
       for(const u of [...army,...this.workers]){
         if(u.hp<=0)continue;
         for(const key of u.hero?['advanced','skill']:['skill']){
-          if(key==='advanced'?u.advancedCd:u.cd)continue;
+          if(key==='advanced'?u.advancedCd&&!u.lotus:u.wake?sim.songDelay(u):u.cd)continue;
           const spell=defs[u.type][key],{kind,combo}=spell;
-          const phase=combo==='beacon'||combo==='sand'||kind==='snare'||kind==='aegis'?0:
+          const phase=spell.flood||spell.zenith?0.5:spell.docket?3.25:key==='advanced'&&sim.setupBeforeUltimate(u)?3.5:
+            combo==='beacon'||combo==='sand'||kind==='snare'||kind==='aegis'?0:
             kind==='execute'?4:combo==='venom'||combo==='cross'||kind==='heal'?3:1;
           orders.push({u,key,spell,phase});
         }
@@ -1431,7 +2404,9 @@
       for(const {u,key,spell} of orders){
         if(sim.winner!==null)return;
         if(u.hp<=0||u.silenceTime||!this.useful(u,spell,enemies))continue;
-        if(spell.parts && !enemies.some(t=>t.hp>0&&dist2(u,t)<=spell.radius**2&&!Affinity.immune(spell.parts,Affinity.unit(t))))continue;
+        if(this.waitForContact(u,spell,enemies))continue;
+        if(spell.lamp){this.guideLamp(u,spell,enemies);continue}
+        if(spell.parts && !spell.flood && !spell.devour && !spell.reap && !spell.watchfire && !spell.zenith && !spell.cinders && !spell.recoil && !spell.wingcut && !spell.finale && !spell.starfall && !spell.swordRain && !spell.blade && !spell.ram && !spell.lava && !spell.chisel && !spell.docket && !spell.edict && !spell.bulwark && !spell.swoop && !spell.firewing && !spell.batter && !spell.breach && !spell.eye && !spell.pursuit && !spell.wake && !spell.thunder && !spell.relay && !spell.fang && !spell.bolt && !enemies.some(t=>t.hp>0&&dist2(u,t)<=spell.radius**2&&!Affinity.immune(spell.parts,Affinity.unit(t))))continue;
         this.aim(u,spell,enemies);
         this.issue(key,[u]);
       }
@@ -1444,15 +2419,89 @@
       const damage=Affinity.amount(d.basic,foe,t)*u.damage*(1+Affinity.specialty(d,foe,t.hero)/100);
       if(n>=t.hp)return -12;
       let score=1.8*(damage/u.damage-1)+2.4*(1-hp(t));
+      if(this.level>=2&&t.lamp&&dist2(u,t)>9&&this.sim.visible(this.team,t.x,t.y))score-=5;
       if(damage>=t.hp-n)score+=7;
       else if(n)score+=1.8;
       if(t.guardTime>0)score-=t.guard*3;
+      if(this.level>=2&&t.lotus&&this.sim.visible(u.team,t.x,t.y)&&d.attack!=='s_warden'&&
+         hp(t)>.28&&damage<t.hp-n)score-=1.8;
       if(t.hero)score+=1.3;
+      if(this.level>=2&&this.sim.wingcuts.some(f=>!f.done&&f.team===u.team&&f.primary===t.id)&&
+         this.sim.visible(u.team,t.x,t.y))score-=13;
+      if(this.level>=2&&t.paperGate&&!t.building&&this.sim.visible(u.team,t.x,t.y))score+=2;
+      if(this.level>=2&&this.sim.bulwarks.length&&this.sim.visible(u.team,t.x,t.y)){
+        for(const f of this.sim.bulwarks){
+          const guard=this.sim.get(f.source);
+          if(f.team===t.team&&f.resolved==null&&this.sim.time<f.until&&guard&&
+             this.sim.visible(u.team,guard.x,guard.y)&&this.sim.bulwarkLine(guard,u,t,f))score-=7;
+        }
+      }
+      if(this.level>=2&&this.sim.breaches.length&&this.sim.visible(u.team,t.x,t.y)){
+        for(const f of this.sim.breaches){
+          if(f.done||!this.sim.visible(u.team,f.x,f.y))continue;
+          if(f.team===u.team&&f.fort&&f.primary===t.id&&!u.hero&&!u.air)score+=3;
+          if(f.team!==u.team&&!f.fort&&!u.air&&dist2(u,f)<=f.radius**2&&(t.hero||t.air))score+=2;
+        }
+      }
+      if(this.level>=2&&this.sim.pursuits.length&&this.sim.visible(u.team,t.x,t.y)){
+        for(const f of this.sim.pursuits){
+          // Chase a marked enemy from the near side. The defender may
+          // instead focus a visible kite or the foot soldier covering its shadow.
+          if(f.team===u.team&&t.id===f.target&&!u.air&&!u.hero&&dist2(f,u)<=(f.radius+1.5)**2)score+=2;
+          if(f.team!==u.team&&this.sim.visible(u.team,f.x,f.y)&&
+             (f.source===t.id||!t.hero&&!t.air&&isFighter(t)&&dist2(t,f)<=f.radius**2))score+=2;
+        }
+      }
+      if(u.forget&&this.sim.tick>=u.forget.ready&&this.sim.time<u.forget.until&&
+        !t.hero&&!t.building&&t.type!=='worker'&&damage<t.hp)score-=3;
+      if(u.turn&&distance<=(d.range+t.radius)**2&&this.sim.visible(u.team,t.x,t.y)&&
+         this.sim._turnThreat(u,u.turn.primary,u.turn)===t)score+=9;
+      if(u.race===0&&this.sim.tactics.length){
+        const f=this.sim._field(this.team,'cross',t);
+        if(f&&!f.spent.includes(t.id)){
+          const first=f.angles[t.id]||[];
+          if(first.some(a=>a.id!==u.id&&this.sim.tick-a.tick<=40&&a.dx*(u.x-t.x)+a.dy*(u.y-t.y)<=0))score+=6;
+          else if(this.sim._flankReady(u,t))score+=2;
+        }
+      }
       if(d.basic.elemental && t.elementMarks?.[d.basic.element]?.hits===2)score+=2;
       if(d.basic.mental&&t.mindHits===2)score+=2;
+      if(this.level>=2&&t.coil?.team===this.team&&!t.coil.done&&u.race===1&&
+         (u.type==='vanguard'||u.type==='avatar')&&!this.sim.snakePoison(u,t)&&this.sim.visible(this.team,t.x,t.y))score+=5;
+      // A visible commander can be interrupted before the second order.
+      if(this.level>=2&&t.hero&&foe.advanced?.sidereal&&score>-12&&
+          distance<=(this.sim.attackRange(u)+t.radius)**2&&this.sim.visible(u.team,t.x,t.y)&&
+          this.sim.sidereals.some(f=>f.source===t.id&&!f.done&&f.until>this.sim.time))score+=4;
+      const thorn=t.thorn;
+      if(this.level>=2&&u.suture&&u.guardTime>0&&this.sim.time>=u.suture.ready&&isFighter(t)&&
+         this.sim.visible(this.team,t.x,t.y)&&t.silenceTime<.5&&(t.hero||!t.cd))score+=3;
+      if(t.feast?.team===this.team&&this.level>=2&&this.sim.time<t.feast.until&&
+          this.sim.visible(this.team,t.x,t.y)&&hp(t)<.5)score+=3;
+      if(u.rainbow&&this.level>=2){
+        const hero=this.sim.get(u.rainbow.source);
+        if(hero&&this.sim.visible(this.team,hero.x,hero.y)&&dist2(hero,u)<=u.rainbow.radius**2){
+          if(t===hero)score+=6;
+          else if(!t.hero&&isFighter(t))score-=5;
+        }
+      }
+      if(thorn&&thorn.team===this.team&&!u.hero&&u.type!=='worker'&&
+          this.sim.time>=thorn.ready&&this.sim.time<thorn.until&&this.sim.visible(this.team,t.x,t.y))
+        score+=this.sim.thornSides(u,t,thorn).length*3;
       if(u.air&&u.race===0&&t.beaconTime)score+=4;
+      if(d.attack==='b_titan'&&this.sim.eclipseCaster(t)&&score>-12&&
+         this.sim.visible(u.team,t.x,t.y)&&distance<=(this.sim.attackRange(u)+t.radius+1e-9)**2&&
+         t.silenceTime<.5&&!(t.biteUntil>this.sim.time))score+=4;
       if(d.attack==='verdict'&&hp(t)<.35)score+=3;
+      if(this.level>=2&&this.sim.edicts.length&&!u.hero&&isFighter(u)&&score>-12&&
+         distance<=(this.sim.attackRange(u)+t.radius)**2&&this.sim.visible(this.team,t.x,t.y)&&
+         this.sim.edicts.some(f=>!f.done&&f.team===this.team&&f.primary===t.id&&
+           f.targets.length<2&&!f.targets.some(v=>v.id===u.id)))score+=6;
       if(foe.skill?.kind==='heal'||foe.attack==='s_seeker')score+=2;
+      // Break a visible life-steal line on a contested site. Never chase
+      // a lantern beyond normal reach or waste fire on a reserved kill.
+      if(this.level>=2&&this.conquest&&this.race===2&&d.range>=3&&foe.attack==='lantern'&&
+         this.sim.visible(u.team,t.x,t.y)&&distance<=(this.sim.attackRange(u)+t.radius)**2&&score>-12)score+=3;
+      if(this.level>=2&&this.sim.wakes.some(f=>f.ally===t.id)&&this.sim.visible(this.team,t.x,t.y))score+=3;
       if(d.range>2 && distance<6 && foe.range<=2)score+=1;
       const spread=d.splash||d.volley;
       if(spread){
@@ -1473,8 +2522,8 @@
         if (u.hp <= 0 || u.silenceTime>0) continue;
         if (level === 0 && (sim.tick + u.id) % 5 !== 0) continue;
         if (level === 1 && (Math.floor(sim.tick/this.style.think) + u.id) % 2 === 0) continue;
-        for (const action of u.hero ? ['advanced','skill'] : ['skill']) {
-          if (action === 'advanced' ? u.advancedCd > 0 : u.cd > 0) continue;
+        for (const action of u.hero ? (sim.setupBeforeUltimate(u)?['skill','advanced']:['advanced','skill']) : ['skill']) {
+          if (action === 'advanced' ? u.advancedCd > 0 && !u.lotus : u.wake?sim.songDelay(u)>0:u.cd>0) continue;
           if (sim.winner!==null) return;
           if (this.useful(u, defs[u.type][action],enemies)) sim.command(team, {type:action, ids:[u.id]});
         }
@@ -1517,7 +2566,9 @@
       }else if(!this.alarm && !this.raiders.size && army.length>=4 &&
         sim.time+14<this.nextWave && !this.assembly){
         const units=this.available().filter(u=>!u.hero && !u.focus && hp(u)>.8);
-        const u=units.find(u=>u.type==='seeker' && u.air) ||
+        const spare=level>=2&&sim.players[this.team].race===3&&army.filter(a=>a.type==='flyer'&&a.hp>0).length>=2&&
+          units.find(a=>a.type==='flyer'&&a.level<4);
+        const u=spare || units.find(u=>u.type==='seeker' && u.air) ||
           units.find(u=>u.type==='melee') || units[0];
         if(!u)return;
         this.scoutId=u.id;
@@ -1592,11 +2643,12 @@
           continue;
         }
         const d=this.defs[u.type];
+        const reach=u.skyUntil>sim.time?sim.attackRange(u,d):d.range;
         // Brace while the archers reload. Take the counterattack as soon
         // as Hold is primed, without leaving the line to chase a target.
-        if(level===3 && d.range>3 && u.attackCd>.4 && !this.raiders.has(u.id) &&
+        if(level===3 && reach>3 && u.attackCd>.4 && !this.raiders.has(u.id) &&
            u.order.type!=='move' && !sim.canCounter(u) &&
-           enemies.some(t=>isFighter(t)&&dist2(u,t)<(d.range+.2)**2 && sim._canHit(u,t))){
+           enemies.some(t=>isFighter(t)&&dist2(u,t)<(reach+.2)**2 && sim._canHit(u,t))){
           if(u.order.type!=='hold')this.issue('hold',[u]);
           if(u.order.type==='hold' && sim.tick-u.order.start<42)continue;
         }
@@ -1604,9 +2656,9 @@
         const hunter=['verdict','swarm','b_warden','g_avatar'].includes(d.attack);
         let mark=null,best=0;
         for(const v of enemies){
-          if(v.hp<=0 || (v.air && !d.antiAir) || Affinity.immune(d.basic,Affinity.unit(v))) continue;
+          if(v.hp<=0 || (v.air && (!d.antiAir||u.smokeUntil>sim.time)) || Affinity.immune(d.basic,Affinity.unit(v))) continue;
           const distance=dist2(u,v);
-          if(distance>(d.range+v.radius+(level===3?1.1:.7))**2) continue;
+          if(distance>(reach+v.radius+(level===3?1.1:.7))**2) continue;
           let score=0;
           if(v.building){
             if((siege || finish) && v.type==='base') score=12;
@@ -1618,9 +2670,10 @@
             if(level>=2){
               if(isFighter(v)) score+=2;
               if(v.hero || v.type==='mage' || v.type==='seeker') score+=d.attack==='b_titan'?6:2;
+              if(d.attack==='b_titan'&&v.type==='sage'&&!v.hero)score+=6;
               score+=3*(1-hp(v))+(u.damage>=v.hp?5:0);
               score+=this.targetValue(u,v,d,assigned,distance);
-              if(distance>(d.range+v.radius)**2) score-=3;
+              if(distance>(reach+v.radius)**2) score-=3;
             }
           }
           if(score>best){mark=v;best=score;}
@@ -1705,6 +2758,12 @@
 
     dispatch() {
       const {sim,style,level,player,threat}=this;
+      // Late classic games with a trickle of gold can send every replacement
+      // alone into the same tower. Keep the survivors together while deliveries
+      // continue. Defending, scouting and exhausted-mine orders remain available.
+      if(level>=2&&!this.conquest&&!this.tutorial&&sim.time>=900&&this.workers.length<=5&&
+         this.workers.length&&sim.time-this.nextWave<900&&sim.time-this.lastGoldAt<120&&
+         this.army.length<7&&this.deposits.some(o=>o.kind===0&&o.amount>0)&&!this.raiders.size)return;
       const units=this.available();
       const mass=units.reduce((n,u)=>n+this.defs[u.type].pop,0);
       const desperate=(player.res[0]<this.defs.melee.cost[0] && (!this.workers.length ||

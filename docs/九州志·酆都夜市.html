@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>酆都夜市 · 九州志</title>
+<style>
+:root{--ink:#29241e;--paper:#f5efdf;--gold:#d4b079;--line:#c7b797;--red:#943826;--night:#151713;--kai:KaiTi,STKaiti,"Kaiti SC",FangSong,serif;--song:"Songti SC",SimSun,"Noto Serif CJK SC",serif;--ui:"Microsoft YaHei",sans-serif;--bar:68px;--pad:clamp(24px,6vw,94px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--bar) + 22px)}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px var(--ui)}
+body.dark{background:var(--night);color:#f9edd5}
+[hidden]{display:none!important}
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+button,select,input{font:inherit}
+button{background:none;border:0;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e89137;outline-offset:3px}
+figure,h1,h2,h3,p{margin:0}
+img{max-width:100%;display:block}
+header{background:#151612;color:#f6ead7;position:sticky;top:0;z-index:8;border-bottom:1px solid #ceb28342}
+.bar,.wrap{width:min(100%,1440px);padding-inline:var(--pad);margin:auto}
+.bar,nav,.brand,.buttons,.tools,.turn,.adjacent,.switch,.dialog-head,.row,.filter{display:flex;align-items:center}
+.bar,.row,.dialog-head,.adjacent{justify-content:space-between}
+.bar{min-height:var(--bar);gap:16px}
+.brand{font:24px var(--kai);letter-spacing:.12em;gap:11px;white-space:nowrap}
+.seal{border:1px solid #e39770;padding:3px 2px 3px 4px;box-shadow:inset 0 0 0 2px #842816;background:#a53621;font:23px var(--kai);line-height:1;color:#ffead1;transform:rotate(-4deg)}
+.brand em{color:#c5b294;border-left:1px solid #68523b;padding-left:14px;font:13px var(--ui)}
+nav{gap:clamp(16px,3.1vw,56px);font-size:15px}
+nav a{position:relative;color:#d8cdb9;line-height:var(--bar);white-space:nowrap}
+nav a:hover,nav a[aria-current]{color:#ffdfa3}
+nav a[aria-current]:after{content:"";position:absolute;bottom:0;height:2px;left:0;right:0;background:var(--gold)}
+.tools{gap:16px;color:#d9c6a5;font-size:15px;white-space:nowrap}
+.dark #font{display:none}
+.intro{position:relative;isolation:isolate;min-height:clamp(465px,41vw,625px);display:flex;align-items:center;background:radial-gradient(ellipse at 29% 78%,#22342d 0,transparent 56%),#171714;overflow:hidden;border-bottom:1px solid #bba4834a}
+.gate{position:absolute;overflow:hidden;z-index:-2;width:min(58vw,870px);right:max(0px,calc((100% - 1510px)/2));top:0;bottom:0;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 85%,transparent)}
+.gate img{max-width:none;width:210%;height:auto;position:absolute;top:50%;transform:translateY(-49%)}
+.intro:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#10151133 27%,transparent 72%),linear-gradient(0deg,#101614bb,transparent 23%,transparent 84%,#14161366)}
+.intro .wrap{padding-top:58px;padding-bottom:60px}
+.kicker,.folio{font:14px var(--ui);letter-spacing:.23em;color:var(--red)}
+.kicker:before,.folio:before{content:"";display:inline-block;width:31px;height:1px;background:currentColor;vertical-align:middle;margin-right:14px}
+.dark .kicker,.intro .kicker{color:var(--gold)}
+.intro h1{font:clamp(74px,7.8vw,122px)/1.22 var(--kai);letter-spacing:.05em;color:#fbebcb;margin:21px 0 13px -6px;text-shadow:0 3px 18px #110f0c}
+.lede{font:clamp(18px,1.62vw,24px)/1.85 var(--song);letter-spacing:.045em;color:#efe0c5;text-shadow:0 1px 4px #151612}
+.buttons{gap:30px;margin-top:36px}
+.primary{background:#993825;color:#fff2da;border:1px solid #cc7851;box-shadow:inset 0 0 0 3px #7c2e1d;padding:13px 25px;letter-spacing:.08em}
+.primary:hover{background:#b6492b}
+.secondary{font-size:15px;color:#f1dcb6;border-bottom:1px solid #bb9369;padding-bottom:6px}
+.colophon{position:absolute;font:12px var(--ui);letter-spacing:.14em;right:var(--pad);bottom:21px;color:#e0c59a}
+.colophon:hover,.tools button:hover,.secondary:hover{color:#fff}
+.row{margin-bottom:26px;gap:18px}
+.row h2,.index h1{font:38px var(--kai);letter-spacing:.08em}
+.row small{font-size:13px;letter-spacing:.13em;color:#cdb590}
+.shelf{padding-block:44px 60px}
+.shelf .row{justify-content:flex-start}
+.shelf .row:after{content:"";height:1px;flex:1;background:#c8a87b55}
+.chapters,.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.chapters a{display:block;border-top:2px solid #af8760;background:#22221d;position:relative;min-height:190px;padding:23px}
+.chapters a:nth-child(2n){background:#1e2722}
+.chapters a:after{content:"↗";position:absolute;right:20px;top:20px;color:var(--gold)}
+.chapters a:hover{background:#32332b;border-color:#d7895c}
+.chapters h3{font:27px var(--kai);margin:15px 0 10px}
+.chapters b{font-weight:400;color:#d2af79;font-size:13px;letter-spacing:.2em}
+.chapters p,.fine,.index>p{font-size:14px;color:#d6c8b1;line-height:1.85}
+.fine{border-top:1px solid #c8a87b42;padding-top:20px;margin-top:34px;color:#b5ab96}
+.reader{display:grid;grid-template-columns:minmax(195px,245px) minmax(0,755px);justify-content:center;gap:clamp(42px,7vw,118px);padding-top:60px;padding-bottom:70px}
+aside,.art{position:sticky;top:calc(var(--bar) + 38px);align-self:start}
+.contents{border-block:1px solid var(--line);margin:24px 0;padding:12px 0}
+.contents a{display:block;font-size:15px;line-height:1.65;padding:9px 0;color:#675a48}
+.contents a[aria-current],.contents a:hover,.top:hover,.adjacent a:hover{color:var(--red);text-decoration:underline;text-underline-offset:5px}
+.top{font-size:13px;color:#6e604d}
+.cast,.scene-link{font:15px/2 var(--ui);color:#755538}
+.cast a,.scene-link{white-space:nowrap;color:var(--red);border-bottom:1px solid #b78265;margin-right:16px}
+.scene-link{white-space:normal}
+.cast a:hover,.scene-link:hover{background:#ebddc9}
+.prose{font:var(--reading,19px)/1.98 var(--song);min-width:0;overflow-wrap:anywhere}
+.prose h1,.index h1{font:clamp(40px,4.6vw,68px)/1.3 var(--kai);margin:12px 0 23px}
+.prose h2{font:1.78em/1.34 var(--kai);border-top:1px solid var(--line);margin:1.65em 0 .7em;padding-top:.92em;color:#5d291e}
+.prose h3{font:1.35em/1.5 var(--kai);font-weight:600;margin:1.4em 0 .55em}
+.prose p{margin:.85em 0;text-align:justify}
+.prose strong{font:.88em/1.8 var(--ui);font-weight:600;color:#803521}
+blockquote{margin:1.32em 0;padding:1px 1.12em;background:#ebe1cc;border-left:3px solid #a4412b;font:1.14em/1.65 var(--kai)}
+blockquote p{margin:.58em 0!important}
+.landscape,.banner{width:100%;height:clamp(220px,23vw,310px);object-fit:cover;object-position:center;overflow:hidden;position:relative}
+.scene{display:block}
+.scene img{position:absolute;width:200%;max-width:none;left:0;top:0}
+#c4 .scene img{width:165%}
+.scene span,.portrait span{position:absolute;bottom:12px;right:12px;padding:7px 12px;background:#181815c9;color:#fff3d8;font:13px var(--ui)}
+.banner{height:auto}
+table{border-collapse:collapse;width:100%;font:.84em/1.76 var(--ui)}
+td,th{border-bottom:1px solid #cebea2;padding:14px 12px;text-align:left;vertical-align:top}
+th{background:#34382f;color:#f9ecd6;font-weight:400}
+td:first-child{color:#7c3020;min-width:6.8em}
+#c2 td:first-child{width:155px}
+.building{text-align:left}
+.building img{width:128px;aspect-ratio:1.75;object-fit:cover;margin-bottom:7px}
+.building small{font-size:.74em;color:#655541}
+.building:hover{text-decoration:underline}
+.turn{justify-content:center;margin-top:38px;padding:19px;background:#34382f;color:#f9ecd6;font:17px var(--ui)}
+.turn:hover{background:#553329}
+.index{padding-block:52px 70px}
+.index .row{margin:0}
+.index>p{max-width:820px;margin:0 0 30px}
+.filter{align-items:stretch;gap:6px}
+.filter input,.filter select{background:#262721;border:1px solid #a78d635e;color:#eee3c8;padding:11px 13px;min-width:0;font-size:15px;border-radius:0}
+.filter input::placeholder{color:#bfb39d}
+.card{background:#26241f;display:block;border:1px solid #8c785440;overflow:hidden}
+.crop{overflow:hidden;position:relative;background:#2e2825}
+.crop img{height:100%;width:100%;object-fit:cover;object-position:left center}
+.card .crop{aspect-ratio:1/.93}
+.card .crop img{object-position:0 0;width:213%;height:auto;max-width:none}
+.card .crop img[data-img="7"]{width:100%}
+.cardtext{position:relative;padding:18px 21px 21px}
+.cardtext:before{content:"";height:60px;position:absolute;left:0;right:0;bottom:100%;background:linear-gradient(0deg,#26241f,transparent)}
+.card small,.card span,.job{font-size:14px;letter-spacing:.1em;color:#dbc092}
+.card h3{font:32px var(--kai);margin:10px 0}
+.card span{color:#c5c8b3}
+.card:hover{border-color:#e0bd81}
+.card:hover span{color:#ffd896}
+.profile{display:grid;grid-template-columns:minmax(250px,400px) minmax(0,670px);gap:clamp(36px,5vw,88px);justify-content:center;margin:10px 0 65px}
+.profile .prose h1{margin:8px 0}
+.profile .prose h3{border-top:1px solid var(--line);padding-top:23px}
+.job{color:#61442e;font-family:var(--ui);font-size:17px}
+.switch{background:#e4d8bd}
+.switch button{flex:1;padding:14px 0;font-size:16px}
+.switch button[aria-pressed=true]{color:#fff3d8;background:#873724}
+.portrait{display:block;width:100%;aspect-ratio:.7}
+.portrait img{position:absolute;top:0;left:0;width:214.2857%;height:100%;max-width:none;object-fit:contain}
+.portrait img[data-img="7"]{width:100%;object-fit:contain}
+.caption{font-size:13px;color:#6d5842;text-align:center;margin:12px 0}
+.adjacent{border-block:1px solid var(--line);margin-top:34px;padding:20px 0;font:16px var(--ui)}
+.choose{display:flex;align-items:center;gap:16px;padding:23px 0;color:#803521;font-size:15px}
+.choose select{background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:6px}
+dialog{padding:0;border:none;color:#eedcbc;background:#1e1d19;width:min(96vw,1540px);max-width:none;max-height:96dvh}
+dialog::backdrop{background:#090a09ed}
+body:has(dialog[open]){overflow:hidden}
+.dialog-head{padding:14px 18px;font-size:15px;gap:15px}
+.dialog-head span{margin-right:auto}
+.dialog-head button{border:1px solid #887858;padding:6px 13px;font-size:14px}
+.viewer{overflow:auto;max-height:calc(95dvh - 75px);background:#100f0e}
+.viewer img{margin:auto;max-height:calc(95dvh - 75px);object-fit:contain;cursor:zoom-in}
+.viewer.full img{max-width:none;max-height:none;cursor:zoom-out}
+#none{padding:18px 0}
+@media(max-width:1080px){
+:root{--pad:4vw}
+.bar{gap:10px}.brand em{display:none}
+.chapters{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(3,1fr)}
+.profile{grid-template-columns:32% minmax(0,1fr)}
+.reader{grid-template-columns:184px minmax(0,1fr);gap:30px}
+.index .row{flex-wrap:wrap;margin-bottom:20px}
+}
+@media(max-width:810px){
+:root{--bar:94px;--pad:5vw}
+.bar{display:grid;grid-template-columns:1fr auto;gap:0;padding-top:8px}.brand{font-size:22px}.brand em{display:block}
+nav{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:6px;font-size:clamp(12px,3.6vw,15px)}
+nav a{line-height:42px}.tools{grid-row:1;grid-column:2}
+.reader{display:block;padding-block:20px 55px}
+aside{position:static}.contents{margin:0 0 28px;border-top:0;display:flex;gap:22px;overflow-x:auto;white-space:nowrap;padding:0 0 5px}
+.top,.folio{display:none}
+.prose{font-size:var(--reading,17px);line-height:1.9}
+.prose h2{font-size:1.55em}
+.profile{grid-template-columns:34% minmax(0,1fr);gap:22px}
+.cards{grid-template-columns:repeat(2,1fr);gap:12px}
+.intro h1{font-size:9vw}.lede{font-size:16px}
+.gate{width:62vw;right:-8%}.intro{min-height:370px}
+.buttons{gap:20px}.primary{padding:11px 16px}
+.intro:after{background:linear-gradient(90deg,#181a15 6%,#1e241dd9 36%,transparent 71%)}
+.landscape{height:37vw}
+}
+@media(max-width:620px){
+.intro{min-height:565px;align-items:end;background:#18241e}
+.gate{width:min(100vw,460px);height:400px;right:50%;transform:translateX(50%);top:-14px;mask-image:none}
+.gate img{top:-10px;transform:none}
+.intro:after{background:linear-gradient(0deg,#141c18 5%,#16231eef 37%,transparent 65%)}
+.intro .wrap{padding-block:0 38px;margin-block:auto 0}
+.intro h1{font-size:clamp(55px,15.5vw,78px);margin-block:11px}
+.kicker{font-size:12px}.lede{font-size:clamp(14px,3.95vw,18px);letter-spacing:0}
+.buttons{margin-top:24px;font-size:15px}.colophon{top:15px;bottom:auto;background:#100e0bc4;padding:6px}
+.chapters{grid-template-columns:1fr;gap:13px}.chapters a{min-height:0;padding:18px 20px}.chapters h3{font-size:24px;display:inline-block;margin:0 0 8px 17px}
+.shelf{padding-block:28px}.row h2{font-size:28px}
+.profile{display:block}.art{position:static;margin:0 auto 30px}
+.portrait{height:auto;max-height:none;aspect-ratio:1.5}
+.portrait img{width:100%;object-fit:contain}
+.portrait:has(img[data-img="7"]){aspect-ratio:1.12}
+.cardtext{padding:12px}.cardtext small,.cardtext span{font-size:12px;letter-spacing:0}.cardtext h3{font-size:25px}
+.filter{width:100%}.filter input{flex:1;width:150px}
+.choose{justify-content:space-between}
+table,tbody,tr,td{display:block}thead{display:none}
+tr{border-top:1px solid var(--line);padding:16px 0}
+td{padding:4px 0;border:none;font-size:15px}
+td:first-child,#c2 td:first-child{font-size:18px;width:auto}
+td+td:before{content:attr(data-label) "　";color:#846443;font-size:13px}
+.building img{width:100%;aspect-ratio:1.5}
+.dialog-head{padding:10px;font-size:13px;gap:7px}.dialog-head button{padding:5px 9px;white-space:nowrap}
+}
+@media(max-width:366px){.brand em{display:none}.tools{font-size:14px;gap:10px}}
+@media(min-height:701px) and (min-width:621px){.art{width:100%;max-width:calc(70dvh - 165px);justify-self:center}}
+@media(max-height:700px) and (min-width:621px){.art,aside{position:static}}
+</style>
+<body class="dark">
+<header><div class="bar">
+<a href="#home" class="brand"><span class="seal">酆</span>九州志<em>九州 · 争鸣</em></a>
+<nav aria-label="分卷"><a href="#c1">九州水土</a><a href="#c2">酆都夜市</a><a href="#c3">十二行人物谱</a><a href="#c4">头一个白天</a></nav>
+<div class="tools"><button id="font" aria-label="切换字号">字号 ＋</button><a href="#home">卷首</a></div>
+</div></header>
+<main>
+<section id="home">
+<div class="intro">
+<div class="gate"><img data-img="12" alt="鬼门关上的倒悬长街"></div>
+<div class="wrap"><div class="kicker">九州 · 争鸣　／　鬼族志</div>
+<h1>酆都夜市</h1>
+<p class="lede">天衡要填一条旧河，换三十年太平。<br>鬼门关上，一条街的人开始往下摘门牌。</p>
+<div class="buttons"><a class="primary" href="#c1">从九州读起　→</a><a class="secondary" href="#c3">翻阅人物谱</a></div>
+<button class="colophon" data-zoom="12">鬼门关　·　百工图录 ↗</button>
+</div></div>
+<div class="wrap shelf"><div class="row"><h2>卷目</h2><small>四卷　·　十二行</small></div>
+<div class="chapters">
+<a href="#c1"><b>卷一</b><h3>九州水土</h3><p>桥拆了三百年，孩子抬起头，在天河里看见了那只缺耳朵的狮子。</p></a>
+<a href="#c2"><b>卷二</b><h3>酆都夜市</h3><p>酆都最老的铺子卖鞋，只卖单只。从门口的石阶开始，走过鬼市十处街坊。</p></a>
+<a href="#c3"><b>卷三</b><h3>十二行人物谱</h3><p>从纸扎小厮到夜游神。听十二位当差的讲讲，接印那晚究竟出了什么事。</p></a>
+<a href="#c4"><b>卷四</b><h3>头一个白天</h3><p>太阳照进酆都的时候，沈四娘已经缝好了七十四只左袖。</p></a>
+</div>
+<p class="fine">世界观设定稿　／　收录《第十三声渡铃》剧透。续篇与人物任务为新作提案。角色及建筑原画取自《九州·争鸣》百工图录与傀儡伶第五版修订稿。</p></div>
+</section>
+<section id="c1" class="reader wrap" hidden><aside><a class="folio" href="#c1">卷一</a><div class="contents"><a href="#c1-1">河为什么记得</a><a href="#c1-2">九州在什么地方</a><a href="#c1-3">四族各想留住什么</a><a href="#c1-4">第十三声渡铃</a></div><a class="top" href="#c1">↑ 回到卷首</a></aside><article class="prose"><div class="kicker">四族总纲</div><h1>九州水土</h1><img class="landscape" data-img="ghost-ferry" alt="灯渡"><blockquote><p>天河倒灌的那一夜，九州所有的渡口，都能看见同一条船。</p></blockquote>
+<p>陆砚站在闸上，看见船上坐了十二户人。烬尾站在泥里，闻见船尾有只正在换牙的幼兽。照微从云上往下看，数出两条船。阿七在水底，听见了师父咳嗽。</p>
+<p>四个人里，只有阿七知道，撑船的那个人去年就死了。</p>
+<h2 id="c1-1">河为什么记得</h2>
+<p>九州的老人管头顶那条亮河叫天河。墨工把玻璃片磨得够薄以后，孩子们头一回看清了河里有什么。上头有一座桥，石狮子缺了半只耳朵。那座桥在他们脚下，已经拆了三百年。</p>
+<p>大地深处的地脉把水送上天。水经过哪里，就带走那里一层极薄的形影。老桥、鲸群、铁匠举锤的手，连同手落下去的声音，都漂在上面。平常落下来的雨只带回几声旧雷。大汛时，整段旧河道会连着两岸一起落下来。</p>
+<p>墨工学会了让车轴记住转过的圈数。兽群顺着骨头里留下的脚步找回祖辈的牧场。昆仑的天女从云里读出还没断裂的山。酆都人做的事最犯忌讳。他们把一只刚松开的手，留到有人能接住它的时候。</p>
+<h3>这一次是谁动了水</h3>
+<p>倒灌前有过三个旱年。天衡凿井，想把天上的水引回九条干河。昆仑借给他们一幅旧星图。图上九条河都入海，地上的第九条早已改道，河床底下住着整整一座夜市。</p>
+<p>兽庭的探路者带着一截湿骨头来报信。酆都也送来了一张退回的开工文书。守工地的官吏见文书落款在三年前，认定是旧影。那是酆都上一次开市的日子。</p>
+<p>开井时，第九道水撞上鬼门关，顺来路翻了回去。先是河水倒流，随后，九州历代用过的河道同时通了水。年年修过的闸一起落，已经拆走的塔重新当值。救人的号令和三百年前用来封城的号令，在同一面鼓上响了起来。</p>
+<p><strong>谁知道真相</strong>　开井的墨工保有施工簿，照微手里有旧星图，兽庭记得河道怎么拐弯，鬼门关门缝里还夹着退件的另一半。四卷列传结束时，四件东西尚未聚齐。开井事故是本卷给创作者的底稿，列传中的人物各自只知道一角。</p>
+<h2 id="c1-2">九州在什么地方</h2>
+<p>旧时以河划州。如今问路，得先问水是往哪一年流。下表按常水时从雪线到海口的顺序记，各处山川沿用战场图的地名。酆都在故河的背面，浓雾把水面翻过来时，别州的渡口也能通鬼门关。</p>
+<table><thead><tr><th>州名</th><th>山川与去处</th><th>当地人眼下的难处</th></tr></thead><tbody><tr><td data-label="州名">昆州</td><td data-label="山川与去处">雪线以上，昆仑悬圃与天镜群岛</td><td data-label="当地人眼下的难处">云鲸驮走半座山，山脚的村子还在等山泉落下来。</td></tr><tr><td data-label="州名">松州</td><td data-label="山川与去处">北流入万松泽、云镜泽</td><td data-label="当地人眼下的难处">采菌的人在水里看见旧村，兽群要沿旧村的路回巢。</td></tr><tr><td data-label="州名">荒州</td><td data-label="山川与去处">西岸的卧龙原，夔鼓召集兽庭</td><td data-label="当地人眼下的难处">幼兽今年第一次迁徙，驿道两边已立起人族的界桩。</td></tr><tr><td data-label="州名">朔州</td><td data-label="山川与去处">玄铁关、千嶂关扼住两条山道</td><td data-label="当地人眼下的难处">守关人每天收到两道同印的军令，一道要放行，一道要封山。</td></tr><tr><td data-label="州名">丹州</td><td data-label="山川与去处">赤霞岭下接丹枫隘</td><td data-label="当地人眼下的难处">军用灵木涨价，纸坊拆了祖祠的梁给难民扎屋。</td></tr><tr><td data-label="州名">衡州</td><td data-label="山川与去处">玉带川绕过木鸢城的旧基，南出长风渡</td><td data-label="当地人眼下的难处">城飞走了，地契还在。寄居城下的船户向谁领粮？</td></tr><tr><td data-label="州名">莲州</td><td data-label="山川与去处">莲华洲与双龙汊，水浅分成两股</td><td data-label="当地人眼下的难处">上游挪一次浮桥，下面一岸得水，另一岸便得走。</td></tr><tr><td data-label="州名">曲州</td><td data-label="山川与去处">九曲川下藏着第九条故河，酆都悬在河背</td><td data-label="当地人眼下的难处">活人要重开故河泄洪，鬼市的门就挂在泄洪口。</td></tr><tr><td data-label="州名">海州</td><td data-label="山川与去处">星落海收九水，鲸道在此升空</td><td data-label="当地人眼下的难处">热星屑能照见两层水面，一块够补一面镜，也够换一家人的冬粮。</td></tr></tbody></table>
+<p><strong>两种距离</strong>　平水时从丹枫隘到星落海要换三趟船。倒灌时一脚跨过桥头，下一步可能已到外岛。列传里的急行借了这场水。平日的商队仍须过关、投宿、纳税，酆都也不能随时把军队送到任一城下。</p>
+<h2 id="c1-3">四族各想留住什么</h2>
+<p>四族都用金矿造器，伐灵木筑城，采地脉供养本族。争执最凶的地方，是一座地脉坛和两眼灵泉夹着的河口。坛能定住主流，两眼泉能带走支流。稳住其中两处，附近村镇才敢把下一季的生计押给你。这便是诸侯口中的威望。</p>
+<h3>天衡王朝 · 城要有明天</h3><img class="banner" data-img="cover" alt="天衡王朝 · 城要有明天">
+<p><strong>民望与百工同作</strong>　木鸢城起飞前，墨工挨门卸掉门槛，给全城做同样榫眼的梁。房子到了下一处落脚地，隔壁的手艺人也能替你修。每趟料运到，墙上就多一枚交工印。官府凭这些印筹人、征粮、调城。</p>
+<p>铁壁主张重铸九闸，让村镇能在同一片地上种完一季稻。天巡要让浮城随汛移，把空中的航线交给御风台。两派都离不开地面上那群系缆的人。城里按门发口粮，系缆的人住在船上，常常一份也领不到。</p>
+<p><strong>与酆都的买卖</strong>　墨工给鬼市烧白瓷，纸匠替飞城糊轻翼。何六能凭榫眼认出自家徒弟的手艺，却不肯在一份写着“工匠死后仍须当值”的契书上盖印。</p>
+<h3>大荒兽庭 · 路要给下一窝</h3><img class="banner" data-img="beast" alt="大荒兽庭 · 路要给下一窝">
+<p><strong>血气与困兽之疾</strong>　兽庭的边界由最后一头走得动的幼兽决定。夜里庞大的队伍靠足音传血气，群兽搏动越密，落在后面的伤兽越能跑。夔鼓一停，各巢就得自己决定，留下来等，还是赶在菌潮前走。</p>
+<p>血猎信鼻子和牙印，追上落单的猎物，也找回落单的孩子。蛮荒让菌伞、毒沼和祖骨长成一段段能歇脚的地。血猎要一条通路，蛮荒有时得封掉整片泽地，才能让明年的草长出来。</p>
+<p><strong>与酆都的买卖</strong>　兽庭让纸铺捡自然脱落的角，换能在浓雾里听见的瓷哨。猎队最恨有人把祖辈的脚步卖给追兵。烬尾认得哪一张酆都货单上写着这笔生意。</p>
+<h3>昆仑悬圃 · 山要记得原来的位置</h3><img class="banner" data-img="spirit" alt="昆仑悬圃 · 山要记得原来的位置">
+<p><strong>灵蕴与餐霞饮露</strong>　昆仑在一场大梦里离地。山峰一旦在梦里被遗忘，就会从鲸背上掉下去。悬圃人轮流守静，让山川在心里长全。阵中只要争得片刻安静，残破的身影就能照着记忆补回来。</p>
+<p>剑宗把实物钉在山河上，断一把剑也要留下能丈量的界标。星宗让鲸群改航，跟着尚未安定的水重画星图。照微这代校图人得学会在一张图上同时画下故道和新家。</p>
+<p><strong>与酆都的买卖</strong>　昆仑用镜片换忘川的水样。天女想把足以乱真的旧影全洗掉。渡口的人问她，若一封家书只剩映在水里的一行字，谁来替收信人按手印？</p>
+<h3>酆都夜市 · 没办完的事得有人接手</h3><img class="banner" data-img="ghost" alt="酆都夜市 · 没办完的事得有人接手">
+<p><strong>魂火与借命还阳</strong>　鬼市能把一口将散的气挪给另一具将倒的身子。杀得越凶，井里越亮。守一场太平，反而要靠纸坊、矿工和摆渡人一趟一趟挣回来。酆都最富的年月，城里家家都挂白。</p>
+<p>冥契让留下的人接完上一班的活。灯渡追着快熄的火跑，先把那个人带回来。两家共用一个锅灶，也会为了一勺灯油打到桥底下。</p>
+<p><strong>最怕的和约</strong>　天衡许诺九闸一成，三十年无大汛。条件是填死第九条故河。鬼门关上有铺面、有戏园、有等人下工的孩子。议和那天，酆都把一条街的门牌卸下来，一块一块摆满了王朝的长案。</p>
+<h2 id="c1-4">第十三声渡铃</h2>
+<p>这场水里，四族第一次合力做成的事很小。他们接回一个生在船上的孩子，和一只还敲不齐鼓点的幼兽。</p>
+<table><thead><tr><th>见证人</th><th>最先相信的事</th><th>改变判断的一瞬</th><th>留给下一代的东西</th></tr></thead><tbody><tr><td data-label="见证人">玄盾校尉陆砚</td><td data-label="最先相信的事">桥头有人冒用军令</td><td data-label="改变判断的一瞬">发令的人同他一样，唯独盾没缺角</td><td data-label="留给下一代的东西">新闸要等两岸都应声才落销</td></tr><tr><td data-label="见证人">赤尾驳烬尾</td><td data-label="最先相信的事">有人盗鼓引走幼兽</td><td data-label="改变判断的一瞬">真船尾传回来三短一长，炭团敲对了</td><td data-label="留给下一代的东西">鼓槌系在小爪子也够得着的地方</td></tr><tr><td data-label="见证人">月轮天女照微</td><td data-label="最先相信的事">重叠的舟里只该有一艘真船</td><td data-label="改变判断的一瞬">大小两舟同时越过镜光</td><td data-label="留给下一代的东西">星图给纸船留了一个大记号</td></tr><tr><td data-label="见证人">锁魂差阿七</td><td data-label="最先相信的事">查到小满的户名就能接到她</td><td data-label="改变判断的一瞬">船户从来没分到岸上的门牌</td><td data-label="留给下一代的东西">一张有手印和爪印的无字船票</td></tr></tbody></table>
+<p>倒影能学人敲铃，学不会小满为什么忽然要跳进水里救一只陌生的小兽。那一跳替四岸争来了一场停战。来年清明，他们在归雁号上吃了顿饭。饭后，四族各自带来一份治水图。翻到第九条河，桌上又没人动筷子了。</p>
+<p><strong>本书边界</strong>　《第十三声渡铃》的四位主角、四件信物、两艘真船和清明相聚沿用现有列传。九州的分区、旱年开井的前因、四族的交易及清明饭后的故事是新增设定。古今河道重叠是叙事规则，不改变战场地图、移动或占点判定。</p><a class="turn" href="#c2">下一卷　酆都夜市　→</a></article></section>
+<section id="c2" class="reader wrap" hidden><aside><a class="folio" href="#c2">卷二</a><div class="contents"><a href="#c2-1">第一家铺子</a><a href="#c2-2">谁能算一个鬼</a><a href="#c2-3">雾来开门，雾散收街</a><a href="#c2-4">从城门走到河边</a><a href="#c2-5">一城三把权</a><a href="#c2-6">认出酆都</a></div><a class="top" href="#c2">↑ 回到卷首</a></aside><article class="prose"><div class="kicker">城志与风俗</div><h1>酆都夜市</h1><button data-zoom="20" class="landscape scene"><img data-img="20" alt="引魂渡　·　3-20"><span>原画 ↗</span></button><blockquote><p>进酆都，有人问贵姓，照实说。有人问你几时死的，叫他先把欠你的钱还了。问到你明儿想吃什么，记得好好答。这一带的厨子认死理。</p></blockquote>
+<h2 id="c2-1">第一家铺子</h2>
+<p>酆都最老的铺子卖鞋，只卖单只。</p>
+<p>九河还没改道的时候，曲州有个替亡人做鞋的女人。她守着渡口摆摊，水里常有一只赤脚从她面前走过，踩上石阶，走到第三阶就散了。她给那只脚做了只鞋。第二天，脚果然穿着鞋来了，走到第三阶，停了停。</p>
+<p>“挤。”水里有人说。</p>
+<p>女人拆了鞋帮，给它放宽半寸。那只脚又站了一会儿，忽然掉过头，朝她摊子后边走去。她这才看见一个瘦高的男人，右脚穿着新鞋，左脚一直有鞋。他往凳上一坐，问她收不收徒弟。</p>
+<p>如今鞋铺门口的石阶磨出了两道沟。一道上来，一道回去。鬼市每回开门，学徒都得把这两道沟里的水擦干，免得客人滑倒。</p>
+<h3>从一张凳子到倒悬长街</h3>
+<p><strong>旧渡年间</strong>　起初都是水边的小买卖。鞋匠给没有脚的缝鞋，船匠给没有岸的扎船。亡人来时带着最后一次动作，走时有些会讨价还价。头一个认他们做邻居的，是要收摊钱的茶博士。</p>
+<p><strong>改河那年</strong>　天衡前朝把河搬走，旧渡见了日头。天一亮，鞋匠的徒弟便从脚尖开始散。各铺把门板翻过来，沿水底的街影重新搭屋。鬼门关从此扛着倒挂的酆都。活人过桥只看见脚下灯火，鬼市抬头，能看见鱼腹和桥上来往的鞋底。</p>
+<p><strong>饥灯冬</strong>　北岸断粮，井里却满是战死者留下的火。井主按交火多少发灯，最会杀的家里日夜通明，照看伤员的汤棚先黑了。一个饿鬼把井绳咬断，三十七户合点一口炉过冬。此后井钥分给判官和街坊各一半。那截全是牙印的绳子还悬在公灶上。</p>
+<p><strong>渡铃年</strong>　大汛把整座城翻到四岸眼前。鬼差能上岸，旧影也能穿差服。阿七救回了小满。当天夜里，寄魂栈收到第一张请愿书，纸上全是指印。有人想看一次早晨。</p>
+<h2 id="c2-2">谁能算一个鬼</h2>
+<p>酆都人问三件事。你拿什么站在这里？靠什么再站一晚？要是我们都走了，你自己想干什么？</p>
+<h3>身 · 借来的东西会坏</h3>
+<p>有人从死后最后一口气里醒来，有人从用了百年的物件里醒来，也有好几道饿念挤进同一件披风。活人死了，多数随水而去。能在岸上留下来的极少。纸木能替他们长出手足，瓷能替他们守住面容。补腿、换袖、重烧面具都是寻常事。</p>
+<p>白瓷面初烧出来没有五官。自己先从里头往外划出一道看东西的缝，匠人才敢替你开第二道。爱漂亮的用金粉勾边，嫌麻烦的索性留一道。没手的就请人代划，眨一次灯算同意。街坊说，千万别替熟人把脸做得太像，容易叫他一辈子只顾着演生前那个人。</p>
+<h3>火 · 一盏灯能借，过完的日子借不回</h3>
+<p>地脉能养出慢火。散去的身形也会留下一阵急火，敌我都有。鬼差借急火补身，井把己方散落的余火收回来，再分给作坊和伤兵。魂火烧起来没有姓名。把灯油倒回去，找不回刚才说话的人。</p>
+<p>身子散了，只要还有一处寄身的灯芯护着那份心意，就能等人来接。灯芯也灭了，哪怕拿原来的纸样扎出一模一样的身体，醒过来的也是另一位。阵中「借魂」能让一记没打完的动作落下去，不能把同袍叫回来吃晚饭。</p>
+<p>老艄公的灯芯还在酆都。轮回井那股青火只够让他隔着水撑一趟纸船。船一折，他得回灯里。来年清明他还能催阿七开锅，往后也不能在阳间陪女儿过完一整年。</p>
+<h3>心 · 给人一次改口的工夫</h3>
+<p>旧影只会把水记住的事再做一遍，常慢一拍。它能学会哭，能喊救命，也能把一句旧笑话讲得满堂彩。活着的鬼会嫌鞋挤，会后悔，会在戏演到一半想换个结尾。</p>
+<p><strong>酆都的规矩</strong>　见到疑似旧影的来客，先给干座位，备两样东西让它选，再把两样都拿开。它若还想要第三样，听它说。若它始终不动，也须替它留一夜。有人怕得说不出话，有人天生只有一双会敲木头的手。慢一拍只能提醒人留心，不能当成定罪的凭据。</p>
+<p><strong>鬼也有尽头</strong>　心愿了结，愿走的可以把面具交给鞋铺，沿第三阶下水。愿留下的照付房钱。鬼市里也有还不清的高利贷，有被儿女求着留下却一心想走的老母，有人三十年赖着不走，只因隔壁那盘残局还没赢。</p>
+<h2 id="c2-3">雾来开门，雾散收街</h2>
+<p>酆都平时合在鬼门关背后。雾落到哪一段故河，哪一段街就舒展开来。城里只过了一夜，岸上可能已换过一季。开井工地对岸那间寄魂栈，足足三年没开过窗。鬼市各街往来靠寄信，信封上得写第几回起雾。</p>
+<p><strong>傍晚</strong>　招魂幡试风。屋檐先伸出来，瓦下的灯一盏盏垂正。鬼门关揭开第一个门板，纸扎小厮抬着昨日没卖完的馄饨，问今日是哪一年。</p>
+<p><strong>二更</strong>　街上收铜钱，也收手艺。鬼差的俸钱分两包，一包交公灶，一包买灯时。买得起的人能多醒一会儿。新来的有一夜公灯，第二夜若还没找到活，去戏台领一份拍掌的钱。半妆会听，拍在错处要扣一半。</p>
+<p><strong>四更</strong>　值夜人换班。接差的在朱绳上打结，交差的留两寸活头。活头能从本人这边抽掉。接手旁人的苦差，最体面的问法是“你这边还解得开么？”</p>
+<p><strong>天明</strong>　忘川婆倒掉隔夜汤。各铺把灯芯放进关内，门板合起，整街睡去。要留在阳面多办一桩事，得烧掉好几晚的灯油。门快合时，最常听见的话是“赶紧量，孩子下回还得长”。</p>
+<h3>一家人可以怎么组成</h3>
+<p>鬼市认同灶吃饭的人。一副碗筷在谁家灶边放满七次开市，就有权分到一把钥匙，也得替人守一次灯。生前的夫妻可重新选灶。死去的父亲没有资格替活着的女儿定亲。纸人从哪家作坊出来，也不天然欠那家一辈子工。</p>
+<p>清明有人送纸衣，褶里夹一张量身条。收衣的鬼添一针自己的尺寸，顺河退回。活人摸到那针，就知道那头还有人。没人收的衣服拆了洗净，给新来的裁里子。只有袖口留着原样，方便以后再认。</p>
+<h2 id="c2-4">从城门走到河边</h2>
+<p>沿街走一遍，能看懂酆都如何养一支军队。括号里的编号沿用百工图录。以下是走街的顺序，训练与研究仍依建筑前置关系。</p>
+<table><thead><tr><th>去处</th><th>平日听见、看见的事</th><th>起兵时的职责</th></tr></thead><tbody><tr><td data-label="去处"><button class="building" data-zoom="12"><img data-img="12" alt="">鬼门关 <small>看原画 ↗</small></button></td><td data-label="平日听见、看见的事">城门顶着倒街，进门先换一双不滴水的鞋</td><td data-label="起兵时的职责">主城收料、安置住户、扎制纸扎小厮，幽火护门</td></tr><tr><td data-label="去处"><button class="building" data-zoom="13"><img data-img="13" alt="">纸人坊 <small>看原画 ↗</small></button></td><td data-label="平日听见、看见的事">檐下挂着借身的尺码，师傅教新手把自己的手指折出来</td><td data-label="起兵时的职责">为新增人口准备住处与纸身</td></tr><tr><td data-label="去处"><button class="building" data-zoom="14"><img data-img="14" alt="">阴兵冢 <small>看原画 ↗</small></button></td><td data-label="平日听见、看见的事">冢门内有失物架，差服按上一次交班的姿势挂好</td><td data-label="起兵时的职责">招集锁魂差、挑灯女、饿鬼群</td></tr><tr><td data-label="去处"><button class="building" data-zoom="15"><img data-img="15" alt="">孽镜台 <small>看原画 ↗</small></button></td><td data-label="平日听见、看见的事">黑镜照脚下，挑出跟人回来的第二双脚</td><td data-label="起兵时的职责">守住巷口，以锁链拖慢来犯的空地敌军</td></tr><tr><td data-label="去处"><button class="building" data-zoom="17"><img data-img="17" alt="">寄魂栈 <small>看原画 ↗</small></button></td><td data-label="平日听见、看见的事">三扇窗分收当日、隔世和地址已经没了的信</td><td data-label="起兵时的职责">前哨收取矿、木与地脉，观察远处动静</td></tr><tr><td data-label="去处"><button class="building" data-zoom="18"><img data-img="18" alt="">招魂幡 <small>看原画 ↗</small></button></td><td data-label="平日听见、看见的事">迷路的往上看，幡尾打的结表示哪条街今天醒着</td><td data-label="起兵时的职责">放飞百目纸鸢，通往引魂渡</td></tr><tr><td data-label="去处"><button class="building" data-zoom="16"><img data-img="16" alt="">奈何桥 <small>看原画 ↗</small></button></td><td data-label="平日听见、看见的事">桥只修半截，剩下半截要等人喝完汤肯走才浮起来</td><td data-label="起兵时的职责">迎忘川婆，通往白骨戏台与轮回井</td></tr><tr><td data-label="去处"><button class="building" data-zoom="21"><img data-img="21" alt="">轮回井 <small>看原画 ↗</small></button></td><td data-label="平日听见、看见的事">井口分两队，左边领灯油，右边申诉，排错队也能听堂审</td><td data-label="起兵时的职责">回收己方阵亡余火，出黄泉轿与判官</td></tr><tr><td data-label="去处"><button class="building" data-zoom="19"><img data-img="19" alt="">白骨戏台 <small>看原画 ↗</small></button></td><td data-label="平日听见、看见的事">白骨托台，朱幕开合。活人付钱看祖辈，祖辈付钱改戏文</td><td data-label="起兵时的职责">冥契授课，傀儡伶和无面巨傀在此排演</td></tr><tr><td data-label="去处"><button class="building" data-zoom="20"><img data-img="20" alt="">引魂渡 <small>看原画 ↗</small></button></td><td data-label="平日听见、看见的事">弯栈尽头的青灯一垂，迷途的纸舟就能靠岸</td><td data-label="起兵时的职责">灯渡授课，冥河摆渡人和夜游神由此出巡</td></tr></tbody></table>
+<h2 id="c2-5">一城三把权</h2>
+<p>鬼市没有坐在帝辇里的皇帝。判官管名字和契书，夜游神管更次和开关，街坊各灶选出来的人管公火。议事先问每个当事人愿不愿意，再由各家灶户表决自家能接哪一份活，力气够的也可以两边都接。井钥由判官和灶上人分持。夜巡帝君可以下令收街，动用井底过冬的火却得有人替他开锁。酆都帝辇的帘子后面摆一张空座，审一街人的大事时，留给出不了门的当事人。</p>
+<p><strong>晋升</strong>　官衔和行当都能传。谁接了众人的差事，谁就佩那一夜的印，穿那一身行头。司祝能给城门续命，巡使能封整条街，戏主能动用全班的线。游戏中四级是晋升资格。下卷写的是十二位代表人物各自接印的时刻，横跨多场战事。</p>
+<h3>冥契 · 我做不完，你愿不愿接</h3>
+<p>冥契最早是码头抬货的互保状。扛到肩碎，后一个人接过去，工钱仍给两家。后来戏班把最后一步编成锣点，哪怕前排倒在雾里，后排也听得出空了哪个位置。丧钟震伤近敌，薪尽火传催动同伴，还魂的号令把伤兵留在行列里。</p>
+<p>这门手艺也出过吃绝户钱的班主。巨傀每散一次，班主就卖一次压轴的好座。酆都为此争过一条禁令，凡接差的人，须能亲手解开自己的线。至今还有人嫌那两寸活头多余。</p>
+<h3>灯渡 · 这口气先给谁</h3>
+<p>渡口起雾，看不清伤口，只看得清哪盏灯快灭了。摆渡人把手里借到的火先往暗处送，灯女替伤兵引一条退路。饮魂在交锋里续身，催命灯追上衰弱的对手，引灯令伤兵回气、众人抢得先手。</p>
+<p>灯渡救人快，追人也快。几位船主卖过整本伤员簿，第二天敌船就顺着最暗的灯找上门。如今每次救完人，灯女要当着伤者的面把寻路的纸烧给他看。</p>
+<h3>两家吵得最凶的一夜</h3>
+<p>引魂渡上还剩一瓢油。半妆要点戏台，替每个没回来的人把最后一折唱完。河上的人要拆灯分油，让还没靠岸的船各有一盏。铜瓢在阿七手里。这一夜接回小满的事已经做成，余下的选择决定明年谁还愿意同他搭班。</p>
+<p>冥契收下油，戏台添一出人人能敲锣的新戏。灯渡收下油，河灯里各有两片姜。无论哪一夜，另一家第二天都照样开门做生意。两路可以同学，最贵的那份本事只够供一家传下去。</p>
+<h2 id="c2-6">认出酆都</h2>
+<h3>拆开一盏灯</h3>
+<p>天衡的学徒第一次拆鬼灯，找了半天也没找到灯捻。蒙在外面的纸，每一根纤维里都流着细细的光。纸坊把灵木抽成比发丝细得多的空管，横竖织成纸。灯罩内层能把指腹的纹路传到一里外，拢紧能撑住一艘船，顺纹一撕，十根手指又能各动各的。破了的地方会漏出一点绿，等纸匠顺着光找到它。</p>
+<p>黑漆底下是一层层记着受力方向的薄木。巨傀的关节被打散，还能记住上一位抬梁人把肩膀送到了多高。朱线里捻着细铜丝，能把百双手的动作传上同一根梁。伶人的梭子走一遍，改动其中几根的次序，一排纸偶就能由抬轿改成撑伞。</p>
+<p>这些手艺外族都能买回去。最贵的白瓷却得本人到窑前领。瓷面内侧细密的孔能收住一个声音，二烧时便会把前一个声音赶出去。离家久了的年轻鬼，常把生前没说完的一句道别托人烧在旧面具里。集市上也有人收这些旧面具，卖给想借熟人声音叫开城门的客商。</p>
+<h3>动作和声音</h3>
+<p><strong>黑漆承重，朱绳传力，青火显去处。</strong> 镜头里先让人看清谁在承重、谁牵着谁。牵线紧时袖口先动，手腕随后。换肩时旧轿夫要等新肩顶实才能松劲。一个鬼决定违背旧习，先留给观众一拍空白，再让他做出新的动作。</p>
+<p><strong>听见生活。</strong> 三个街口各有一把声响。纸坊是竹尺刮纸，桥头是瓷碗叠口，引魂渡是篙尖试水。雾散时依次停下，远处阳间早点摊的锅铲声才进来。水影照搬前一拍的响动。真正的船夫会多咳一声。</p><a class="turn" href="#c3">下一卷　十二行人物谱　→</a></article></section>
+<section id="c4" class="reader wrap" hidden><aside><a class="folio" href="#c4">卷四</a><div class="contents"><a href="#c4-1">前卷 · 阿七是怎么走到这里的</a><a href="#c4-2">新卷 · 拿什么换一个早晨</a><a href="#c4-3">第一折 · 把手拿回来</a><a href="#c4-4">第二折 · 谁替北喜按了手</a><a href="#c4-5">第三折 · 一张末排的票</a><a href="#c4-6">第四折 · 灶前的第三票</a><a href="#c4-7">第五折 · 收更</a><a href="#c4-8">尾声 · 早饭</a><a href="#c4-9">写给下一卷的三封信</a></div><a class="top" href="#c4">↑ 回到卷首</a></aside><article class="prose"><div class="kicker">鬼族列传 · 续篇提案</div><h1>头一个白天</h1><button data-zoom="river" class="landscape scene"><img data-img="river" alt="长风渡　·　地标原画"><span>原画 ↗</span></button><blockquote><p>太阳照进酆都的时候，沈四娘已经缝好了七十四只左袖。</p></blockquote>
+<p>一只搭在膝上，六只垂在桌边，其余的全拖在水里，像一群白鹅，伸长了脖子要上岸。</p>
+<p>门外有人轻轻敲了三下。是个高个子姑娘，一手提着喜饼，一手拿着半幅裁好的红缎。她好容易赶上了娘开铺的日子。进门以前，在巷口把“娘”字叫了好几遍，觉得叫得太生，又练了一遍。</p>
+<p>四娘隔窗看了一眼，认得。她想把窗子推高些，再仔细看一眼女儿。左手却把下一截布抻平了。</p>
+<p>“姑娘，帮个忙。”</p>
+<p>“哎。”</p>
+<p>“劳驾把我的手从水里捞上来。”</p>
+<p>姑娘低头看去。母亲的两只手都好好地搁在案上。水里那双手，也在一针一针地缝。针脚快了半拍。</p>
+<h2 id="c4-1">前卷 · 阿七是怎么走到这里的</h2>
+<p>《借灯还人》是《第十三声渡铃》的鬼族卷。下表沿用四关的过关目标与战术挑战，补写阿七当时的心事。自“新卷”起为续篇提案，尚未制作成可玩关卡。</p>
+<table><thead><tr><th>原关卡</th><th>玩家要做的事</th><th>场面里真正改变的事</th></tr></thead><tbody><tr><td data-label="原关卡">灯在桥头 · 丹枫隘</td><td data-label="玩家要做的事">地面战兵接近挑灯女、清掉围兵，用勾魄吸取生命</td><td data-label="场面里真正改变的事">阿七一直等票上的字。自己的气呵上去，冒出小满掌根那颗痣。他认人的本事比认字早了十年。</td></tr><tr><td data-label="原关卡">拆井借火 · 玉带川</td><td data-label="玩家要做的事">让傀儡伶发动牵魂，打破封阵的轮回井</td><td data-label="场面里真正改变的事">“渡船已满”唱的是阿七的旧腔。他要救人，先得容半妆当众拆穿自己。井底的火留给了老艄公。</td></tr><tr><td data-label="原关卡">折船过海 · 星落海</td><td data-label="玩家要做的事">接应小九，护送过桥，用摆渡人施放渡魂</td><td data-label="场面里真正改变的事">小九索要报酬，阿七讲到师父一辈子没给自家摇过铃，才听出这件事有多荒唐。</td></tr><tr><td data-label="原关卡">第十三声 · 九曲川</td><td data-label="玩家要做的事">地面兵到前哨，挡住三批追兵，发动幽都禁足</td><td data-label="场面里真正改变的事">他最想上船摸一次舵。第三批追兵从两边涌来，他把链绕在桥桩上，给师父腾出双手去抱女儿。</td></tr></tbody></table>
+<p><strong>接续两种结局</strong>　若点亮戏台，新戏《第十三声》由台下人敲锣。晏迟在那里学会让一整街动作合拍。若点亮渡口，拆分的河灯把两片姜送到每一户，他看见一盏公灯可以拆给许多家。二者只取其一。两条路都走到清明那锅汤，也都让他生出同一个愿望。</p>
+<h2 id="c4-2">新卷 · 拿什么换一个早晨</h2>
+<p>清明过后，长风渡连营桥的中段被冲走。上游九艘装着春种的船等着过浅滩。若赶不上这一次涨水，下一船种子送到，莲州就过了下种的日子。</p>
+<p>天衡请酆都把引魂渡的浮栈接到断桥上，酬劳是半条东街过冬的灯油。涨水偏在早晨。鬼市得在太阳下撑足一个时辰，才能把九艘船逐一牵过碎桥下的急弯。</p>
+<p>晏迟还了价。他要一条街的活人也能进来，看看各自的亲友。天衡筹划封河的官员也得来。那天长案上摆了四百多块门牌，这些人竟连一块都没翻过来看。他要让他们亲自认一回门。</p>
+<p>他私下给桥上豆花摊留了个位置。纸坊做出大小一百多把遮阳伞，没人知道太阳究竟有多烫。</p>
+<h3>这门手艺哪里出了错</h3>
+<p><strong>原来的做法</strong>　戏班收工前，伶人做一次动作，水影在下一拍照做。朱绳把那一下力气传给卷幕的辘轳，幕一落，伶人自己抽掉活头。一个动作只借一次，省下一盏灯的火。战场上借魂反击也用这个道理。</p>
+<p><strong>新契书</strong>　晏迟请全街各借一个动作。剃头的推一刀，裁衣的引一针，抬轿的耸一次肩。一户一根线，绞成一根总绳，带动牵船轮。省下的灯油刚够东街在日头下撑一个时辰。船过一艘，停一拍，人人都可松手。半妆替他排好九折，亲手在每一折之间画了一道空白。</p>
+<p><strong>坏在第四个指印</strong>　北喜近来肩疼，不肯续班。赶船期的栈吏周秤从水里找出他旧年的按印动作，补上缺额。试过一次，无人发觉。他索性用同一招填满了换班时的空拍。多跑一趟，东街就能多醒一刻。他家也有一个等人来的铺子。</p>
+<p><strong>为什么不能直接剪绳</strong>　朱绳绕成整圈，下一遍的起头接在上一遍的收尾。水里的手先动，反过来牵着真人。每绕一圈，差役便少一次自己决定停手的机会。剪一户的线能救一户，余力全压到相邻两家。骤断总绳，浮栈合拢，正卡在桥下的船就要翻。换班必须先有人或别的东西承住整条街。</p>
+<h2 id="c4-3">第一折 · 把手拿回来</h2><div class="cast">本折人物　<a href="#p2">灯花 ↗</a><a href="#p4">孟留香 ↗</a></div>
+<p><strong>灯花与孟留香，长风渡东街。</strong> 清晨，第一艘船平安过去。灯花在衣铺窗下发现成排的左袖。四娘的女儿阿禾剪断母亲的一根线，隔壁剃头师傅的腕子立刻往下一沉。孟留香拿汤碗接住剃刀。她认得阿禾耳垂上那颗红痣。</p>
+<p><strong>任务</strong>　分开救人。靠灯花引渡两队伤员出巷，孟留香边退边洗去积累的水痕。务必让四娘亲自说出想留下的记忆。若图快先让她忘事，能更早打开桥口，却没人能辨认帕子上那道被缝死的换班空白。</p>
+<p><strong>落幕</strong>　阿禾把两只左袖对在一起。每七针少一针，正是她娘教她给小孩放宽衣服时留的活口。四娘一边哭一边骂她拿反了。母女俩终于说上了头一句家常。</p>
+<h2 id="c4-4">第二折 · 谁替北喜按了手</h2><div class="cast">本折人物　<a href="#p6">缺一 ↗</a><a href="#p5">四喜班 ↗</a><a href="#p9">崔准 ↗</a></div>
+<p><strong>缺一、四喜班与崔准，寄魂栈。</strong> 三个送契的差役从同一扇门出来。北喜认出自己三年前那只旧肩。周秤把旧契扔进水里，旧契却刚好有人在水下接着。</p>
+<p><strong>任务</strong>　让缺一在空中追影，地面普通兵踩影截回假差。四喜班掉头接上两位证人。崔准在井口勾名，两人各自作证。若错失其中一人，改走孽镜台取旧日镜像，第三折开场时少一段准备时间。</p>
+<p><strong>落幕</strong>　晏迟押来周秤。周秤连连磕头，求他们先别停轮。他那个在栈里收信的爹今天值早班，若是此刻收街，老人等了二十年的回信又得躺在窗外。晏迟摘掉栈吏的腰牌，却把停轮令扣在袖中。第五艘船刚转过弯。他曾向全街拍胸口保证，一户要停，九船就等。到了该兑现的时候，他先看了一眼船。</p>
+<h2 id="c4-5">第三折 · 一张末排的票</h2><div class="cast">本折人物　<a href="#p7">半妆 ↗</a><a href="#p10">大梁 ↗</a></div>
+<p><strong>半妆和大梁，白骨戏台。</strong> 牵船轮下方有人唱《山倒》。半妆顺嘴接了一句，大梁的膝盖就往下弯。谙熟这折戏的人都知道，接下去巨傀该碎了。戏台下的旧骨比台板还厚。</p>
+<p><strong>任务</strong>　借前排挂丝，等丝亮后散场，把伤兵接回来。让大梁在轮边留下空骨，普通差役接应，巨傀活着退场。骨架碎开的瞬间，可把轮子垫高一寸，换进撑杆。若大梁阵亡，仍可过关，只是下一折要由四喜班留下抬梁，无法再接慢兵。</p>
+<p><strong>台口</strong></p>
+<blockquote><p>半妆　“你把线递给我。我数三下，一准接得住你。”</p><p>大梁　“前头七十九个，你也这么说？”</p><p>半妆　“……嗯。”</p><p>大梁　“那你下来。”</p><p>半妆　“下来做什么？”</p><p>大梁　“从我这儿，看看那根线有多细。”</p></blockquote>
+<p><strong>落幕</strong>　她第一次站在横梁正下方。日头从破洞里下来，她抬手挡了一下。梁上那只和她一模一样的手，还在把线往上提。</p>
+<h2 id="c4-6">第四折 · 灶前的第三票</h2><div class="cast">本折人物　<a href="#p3">三碗 ↗</a><a href="#p0">小九 ↗</a><a href="#p1">阿七 ↗</a></div>
+<p><strong>三碗、小九与阿七，鬼门关。</strong> 第七艘船的吃水比前六艘深。周秤承认，船底还藏了沿途搭船的脚夫家眷。他怕天衡按人头追回灯油，没敢写。阿七听见自己说了一声“这船已经……”便闭了嘴。</p>
+<p><strong>任务</strong>　小九修复城门和纸人坊，给困在里头的新手开后门。三碗护住公灶，以分宴接济留守的两名普通兵。阿七离开桥心，等两翼的追兵都进入巷口再封街。若只守桥心，船能过，街上的裁缝、脚夫和学徒却到不了公灶。</p>
+<p><strong>落幕</strong>　众人投票要不要动用过冬的公火。大口要动，细牙舍不得。缺耳把算盘推到船户面前，先问坐船的活人肯拿什么来换。何六想了想，在纸上画了一座可以拆掉的桥。缺耳这才把木片投给开井。两案皆有过半的灶户愿意接手，井钥和拆桥的铜销一道送到了船头。</p>
+<h2 id="c4-7">第五折 · 收更</h2><div class="cast">本折人物　<a href="#p8">满仓 ↗</a><a href="#p11">晏迟 ↗</a></div>
+<p><strong>满仓和晏迟，连营桥。</strong> 第八艘船靠岸。满仓先叫徒弟去接最后一艘，自己载着受伤的人穿过挤作一团的船队。天上还有一个晏迟在敲鼓，每敲一下，全街便多做一遍手里的活。</p>
+<p><strong>任务</strong>　两支队伍分别护住白芦泉、碧汀泉，替浮栈稳住两侧水位。满仓掩护接应兵借道，晏迟打断前两处传令，放下对最后一道残影的追逐，回城取鼓。两路都能赶上最后一艘船。开哪一把锁，决定谁付账。</p>
+<h3>结局甲 · 拆桥还工</h3>
+<p><strong>把桥交给冥契。</strong> 何六卸下连营桥剩余的好梁，半妆指挥众人换肩，一段一段接掉水影的力。守住搬梁队伍，等撑杆接实后按街拆线。大梁若在，他会自己选一根最沉的。最后一艘粮船出弯，白昼的鬼市立刻合上。</p>
+<p>东街保住过冬的火。天衡半年得绕行南北浅滩，纸坊按约每月出工替他们修桥。阿禾只来得及把红缎塞进门缝。下一次开市，她收到了一对一长一短的袖子。长的那只拆开来，里面缝了母亲一路学写的她的新住址。</p>
+<h3>结局乙 · 开井续昼</h3>
+<p><strong>把公火交给灯渡。</strong> 两把井钥同时转动。散开的青火逐户顶替绷紧的红线，灯花带最后一队人走出灯圈。护住沿街送灯的人，等满仓把第九艘送到安全水面，再由晏迟亲手敲停自己的更鼓。</p>
+<p>桥梁留给天衡。东街多醒了半个早晨，四娘让女儿站直，替她别好了右袖。井底用空了，算上船资也只够半条街过冬。每家得轮睡一场雾。贴出第一张轮休单时，晏迟把自己的门牌挂在第一排。第二排至今没人肯先挂。</p>
+<h2 id="c4-8">尾声 · 早饭</h2>
+<p>那只从桥上垂下来的碗，总算赶在收街前落到了晏迟手里。</p>
+<p>“怎么是咸的？”他问。</p>
+<p>“不是您年年捎话上来，照旧？”</p>
+<p>“我以为旧的是甜的。”</p>
+<p>桥上小伙子愣了一下，笑得把勺掉进河里。晏迟也笑。水里那个他张了张嘴，又把第一句话说了一遍。</p>
+<p>他蹲下去，替那张嘴舀了一勺。</p>
+<p>“尝尝。下次咱俩要甜的。”</p>
+<h2 id="c4-9">写给下一卷的三封信</h2>
+<p><strong>天衡交给陆砚的工单</strong>　封第九河的图纸已发。那位躲在成衣铺檐下避过一场雨的水官，在封河一栏前加了四个字，“先迁东街”。图上还多出一道能从城内打开的小门，尺寸照抄了小九的纸门。署名的墨工死于开井前一年。</p>
+<p><strong>烬尾从栈吏柜底翻出的货单</strong>　售出的祖兽足音，买家是大荒自己的一支猎队。那支队伍要循迹寻找一处已经被天衡画成空地的旧巢。</p>
+<p><strong>照微收到的退件</strong>　寄出时只画了一条新航线。退回来时旁边多了一行歪歪扭扭的小字。“请把早晨也画上去。”落款是水里那个晏迟。</p>
+<p><strong>创作留白</strong>　若那句话确实出自旧影，它已经做了一件本人没做过的事。下一卷先跟着这一个具体的来客走，别急着替全九州宣布答案。</p><a class="turn" href="#home">回到封面　→</a></article></section>
+<section id="c3" class="index wrap" hidden>
+<div class="kicker">卷三　／　人物与行当</div>
+<div class="row"><h1>十二行人物谱</h1>
+<div class="filter"><input id="find" type="search" aria-label="查找人物" placeholder="姓名、兵种、称号"><select id="house" aria-label="依流派筛选"><option value="">全部流派</option><option>冥契</option><option>灯渡</option></select></div></div>
+<p>每个行当有许多当差的人。这里各取一位，记他平日怎么讨生活，上阵靠什么，接印后又要担起什么责任。阿七、小九和半妆保留列传原名。挑灯女、判官、老艄公沿用列传中的人，补全名号和经历。其余为新写的同城人物。人物任务均为可供编剧和关卡设计使用的新提案。任务中的证物、选择和街景变化只在故事中成立。图录索引依次为普通形态与英雄形态。</p>
+<div class="cards"><a class="card" href="#p0"><div class="crop"><img data-img="0" alt=""></div><div class="cardtext"><small>纸扎小厮　·　冥契</small><h3>小九</h3><span>金纸司祝　↗</span></div></a><a class="card" href="#p1"><div class="crop"><img data-img="1" alt=""></div><div class="cardtext"><small>锁魂差　·　冥契</small><h3>阿七</h3><span>无常巡使　↗</span></div></a><a class="card" href="#p2"><div class="crop"><img data-img="2" alt=""></div><div class="cardtext"><small>挑灯女　·　灯渡</small><h3>灯花</h3><span>百灯灵主　↗</span></div></a><a class="card" href="#p3"><div class="crop"><img data-img="3" alt=""></div><div class="cardtext"><small>饿鬼群　·　冥契</small><h3>三碗</h3><span>饕餮鬼王　↗</span></div></a><a class="card" href="#p4"><div class="crop"><img data-img="4" alt=""></div><div class="cardtext"><small>忘川婆　·　灯渡</small><h3>孟留香</h3><span>忘川河母　↗</span></div></a><a class="card" href="#p5"><div class="crop"><img data-img="5" alt=""></div><div class="cardtext"><small>黄泉轿　·　冥契</small><h3>四喜班</h3><span>酆都帝辇　↗</span></div></a><a class="card" href="#p6"><div class="crop"><img data-img="6" alt=""></div><div class="cardtext"><small>百目纸鸢　·　灯渡</small><h3>缺一</h3><span>千眼天鸢　↗</span></div></a><a class="card" href="#p7"><div class="crop"><img data-img="7" alt=""></div><div class="cardtext"><small>傀儡伶　·　冥契</small><h3>半妆</h3><span>牵丝戏主　↗</span></div></a><a class="card" href="#p8"><div class="crop"><img data-img="8" alt=""></div><div class="cardtext"><small>冥河摆渡人　·　灯渡</small><h3>满仓</h3><span>幽河船主　↗</span></div></a><a class="card" href="#p9"><div class="crop"><img data-img="9" alt=""></div><div class="cardtext"><small>判官　·　灯渡</small><h3>崔准</h3><span>幽冥大判　↗</span></div></a><a class="card" href="#p10"><div class="crop"><img data-img="10" alt=""></div><div class="cardtext"><small>无面巨傀　·　冥契</small><h3>大梁</h3><span>终幕傀皇　↗</span></div></a><a class="card" href="#p11"><div class="crop"><img data-img="11" alt=""></div><div class="cardtext"><small>夜游神　·　灯渡</small><h3>晏迟</h3><span>夜巡帝君　↗</span></div></a></div>
+<p id="none" role="status" hidden>未找到当差的人。<button id="clear">清除筛选</button></p>
+<a class="turn" href="#c4">下一卷　头一个白天　→</a>
+</section>
+<section id="people" class="wrap" hidden><div class="choose"><a href="#c3">← 返回人物谱</a><select aria-label="换一位人物" id="pick"></select></div><article id="p0" class="profile" hidden><div class="art"><div class="switch"><button data-form="0" aria-pressed="true">纸扎小厮</button><button data-form="22" aria-pressed="false">金纸司祝</button></div><button class="portrait crop" data-zoom="0"><img data-img="0" alt="纸扎小厮"><span>看全图 ↗</span></button><div class="caption">纸扎小厮　·　3-0</div></div><div class="prose"><div class="kicker">冥契　／　鬼门关</div><h1>小九</h1><div class="job">纸扎小厮　→　金纸司祝</div><blockquote><p>“你说慢点。我身上能记字的地方，就剩这只袖子了。”</p></blockquote>
+<p><strong>当值</strong>　去矿上背料，扎房，补坏了的门。收街前挨家摸门缝，找被门板夹住的纸人。纸背篓里常有两截短筷子，一把当尺，一把削桨。</p>
+<p><strong>上阵</strong>　受袭时用「纸遁」护住薄身，抢出修门的工夫。升任司祝，腰上展开金纸翼，拿「借纸还魂」同时补起周围建筑，「纸门」替修好的屋子挡住下一轮损伤。</p>
+<p><strong>接印</strong>　金纸司祝保管全城的纸样。小九接印先立了一条规矩，每造一副新身，得留一角白纸给本人改。崔准来催他交名册，他把那一角留了三年。</p>
+<h3>第九张纸样</h3>
+<p>铺里先后扎过八个送信的纸人。每散一个，掌柜就把它记在损耗栏，再照老样扎一张。小九找到前八个留在桌底的字，全是一笔一画练的“九”。原来他们早知道下一个要叫什么。</p>
+<p>他嘴快，手更快。替阿七折出纸船，只讨一段老艄公的故事。回去就把故事抄在自己身上，怕有朝一日桌底下多出一个“十”，还是不知道前面的人干过什么。半妆答应给他留个说书的台口，他却迟迟不上台。肚子上记的全是别人的事。</p>
+<h3>人物任务《门朝哪边开》</h3>
+<p>护送小九从寄魂栈带回旧纸样，赶在两路追兵合围前修好纸人坊和东门。掌柜让他把背篓里最后一张金纸糊死后门。门里却传来刮纸声，有新手还不会折手指。</p>
+<p>把小九调回屋后，单靠前排多撑一轮。让他用自己的金翅折出第一扇能从里面推开的门。新手开门第一句问他叫什么。他低下头，第一次在衣襟正中写自己的名字。此后坊里的损耗栏改放纸屑，另起一本名簿。</p><a class="scene-link" href="#c4-6">《头一个白天》第四折 · 灶前的第三票 ↗</a><div class="adjacent"><a href="#p11">←　晏迟</a><a href="#c3">全谱</a><a href="#p1">阿七　→</a></div></div></article>
+<article id="p1" class="profile" hidden><div class="art"><div class="switch"><button data-form="1" aria-pressed="true">锁魂差</button><button data-form="23" aria-pressed="false">无常巡使</button></div><button class="portrait crop" data-zoom="1"><img data-img="1" alt="锁魂差"><span>看全图 ↗</span></button><div class="caption">锁魂差　·　3-1</div></div><div class="prose"><div class="kicker">冥契　／　阴兵冢</div><h1>阿七</h1><div class="job">锁魂差　→　无常巡使</div><blockquote><p>“满了？劳驾，把行李挪到我脚底下。再数一回。”</p></blockquote>
+<p><strong>当值</strong>　巡桥、查票、给雾里走散的人系一段链。锁扣朝着乘客，能自己打开。爱数人头，一着急就把自己漏掉。</p>
+<p><strong>上阵</strong>　铁索拖慢地面追兵，「勾魄」借近敌的气撑住前排。巡使以「幽都禁足」封街，「缚腕」压住敌人出手的速度。「借魂」让刚倒下的同袍再还一击。黑白两面相背，一面盯住来路，一面数过桥的人。</p>
+<p><strong>接印</strong>　阿七在九曲川领了巡印，第一次有权叫整座渡口停船。满仓送他的贺礼是一副刻着归雁号船名的旧桨。他把桨挂在值房，立誓哪一班停在他手里，哪一班就由他亲自送完。</p>
+<h3>他也喊过客满</h3>
+<p>生前，老艄公许他学掌舵。他偷偷练过好多回开船那一嗓子，拖得又长又威风。真轮到他收票，有位背着大包袱的妇人一路追到水边。他怕船误点，先喊了“渡船已满”。师父把自己的铺盖卷扔上岸，腾了个座。</p>
+<p>那场汛里，师徒先后落水。到了阴兵冢，阿七能背出每条渡规，领到锁链却从不肯把扣子锁死。直到轮回井上，整台纸差用他年轻时的腔调唱起那句客满。他攥着链，头一次明白，水里那些坏东西也有一句是他教的。</p>
+<h3>人物任务《巡使的第一班》</h3>
+<p>《借灯还人》之后，阿七第一次独领巡印。同一条栈道，两队人各有一张同号真票。旧法要扣住后到的一队。先令地面差役护送两队分别过孽镜台，留下一人观察回声。追兵入圈后才发动禁足，把桥头让给乘客。</p>
+<p>查明一张是人票，另一张是沿途接力抬人的脚夫联。阿七要在两张票里销掉一张。他撕掉自己的免查腰牌，给脚夫补成一队正客。往后他每回下值也得排队。排在他前头的，常是给他留着半个热馍的灯花。</p><a class="scene-link" href="#c4-6">《头一个白天》第四折 · 灶前的第三票 ↗</a><div class="adjacent"><a href="#p0">←　小九</a><a href="#c3">全谱</a><a href="#p2">灯花　→</a></div></div></article>
+<article id="p2" class="profile" hidden><div class="art"><div class="switch"><button data-form="2" aria-pressed="true">挑灯女</button><button data-form="24" aria-pressed="false">百灯灵主</button></div><button class="portrait crop" data-zoom="2"><img data-img="2" alt="挑灯女"><span>看全图 ↗</span></button><div class="caption">挑灯女　·　3-2</div></div><div class="prose"><div class="kicker">灯渡　／　阴兵冢</div><h1>灯花</h1><div class="job">挑灯女　→　百灯灵主</div><blockquote><p>“问路不要钱。若是问他还等不等你，自己走过去问。”</p></blockquote>
+<p><strong>当值</strong>　担一盏高过脸的纸灯，给人指路，收半截没用完的蜡。她记得整条街怕黑的人，却说不出自己住哪一间。</p>
+<p><strong>上阵</strong>　隔着前排以幽焰吸取敌兵生气，用「吹灯」点退追来的目标。晋升时百盏灯连成帘。「长街引魂」汲取近敌，「归灯」接济身边伤兵，「引渡」让伤重的同伴走出灯圈时回气脱困。</p>
+<p><strong>接印</strong>　百灯灵主管全城引路的灯号。头一个来借总灯册的是救过她的阿七。她把册子按在凳子底下，自己陪他跑了一夜。天快亮时，两人找到了一个既不愿回家、也用不着他们救的姑娘。</p>
+<h3>背风的那面</h3>
+<p>灯花最会招徕客人。她能叫一对吵了二十年的夫妻同时回头，只要朝巷里喊一句“那位说他错啦”。她也靠卖近路挣过钱。一次把桥洞里借宿的人的灯号卖给了讨债客。第二天，桥下的铺盖卷全没了。</p>
+<p>丹枫隘那盏空灯，是她先掏掉了写有去处的纸芯，才往酆都送的。她把无字船票攥在手里，直到听见阿七的铁链一长两短地撞桥，才敢叫他来接。</p>
+<h3>人物任务《暗巷不挂牌》</h3>
+<p>有人出了三倍灯价，要在退路上点亮所有门牌。先让两队伤兵从相反方向穿出灯圈，再切回灯花，击退循光追来的纸差。若只引最靠近自己的队伍，另一队会被堵在旧桥洞里。</p>
+<p>灯花把所有门牌翻向内侧。外面只见一条亮路，住户从里面却看得见自己的号。她把退回的灯钱赔给旧日的住客。第一晚回家，她还在自家门前来回走了两趟，想看看有没有人跟着。</p><a class="scene-link" href="#c4-3">《头一个白天》第一折 · 把手拿回来 ↗</a><div class="adjacent"><a href="#p1">←　阿七</a><a href="#c3">全谱</a><a href="#p3">三碗　→</a></div></div></article>
+<article id="p3" class="profile" hidden><div class="art"><div class="switch"><button data-form="3" aria-pressed="true">饿鬼群</button><button data-form="25" aria-pressed="false">饕餮鬼王</button></div><button class="portrait crop" data-zoom="3"><img data-img="3" alt="饿鬼群"><span>看全图 ↗</span></button><div class="caption">饿鬼群　·　3-3</div></div><div class="prose"><div class="kicker">冥契　／　阴兵冢</div><h1>三碗</h1><div class="job">饿鬼群　→　饕餮鬼王</div><blockquote><p>“一条命是实话。可那口蒜是它吃的，凭什么我也得刷牙？”</p></blockquote>
+<p><strong>当值</strong>　大口闻变质的粮，细牙试汤，缺耳管账。三只小鬼共披一件破斗篷，共用一条命。夜市开灶前，它们跑遍全街，专找屋里有人、门外没摆碗的穷户。</p>
+<p><strong>上阵</strong>　贴身截路，围住气力将尽的敌人用「抢食」。晋升后三面同瓮，「饕餮」从周围汲取生气，「暴食」催快出手。「分宴」能在被命中的敌兵倒下后留下魂食，得让普通地面同伴及时来吃，敌人也能踩碎。</p>
+<p><strong>接印</strong>　公灶推它们当鬼王，看中的是三张嘴里总有一张敢扫兴。它们管的第一场宴席是井主家的寿酒。账单里有六桌菜报了两次，缺耳追回来五桌。第六桌早进了大口的肚子。</p>
+<h3>散席以后</h3>
+<p>饥灯冬咬断井绳的是细牙。大口当时在拦它，缺耳在算赔得起多少。第二天街坊只给了一块匾，写着“义鬼”。这块匾挂哪边，三张嘴吵到现在。</p>
+<p>分公火那天，三碗领一份油，倒也够暖和。轮到商议要不要开昼市，三只嘴分别喊了“开”“不开”“先看工钱”。灶长只记下最响的一声。细牙一赌气，饿了全身两顿饭。</p>
+<h3>人物任务《三张嘴》</h3>
+<p>护住公灶，挡住来夺存粮的两拨敌兵。第一拨交给大口追，第二拨让细牙留在灶边开宴，把两份魂食让给两名受伤的普通兵。击溃对手后，缺耳得在收街前把三份意见送上井台。</p>
+<p>井台最后挂出三块小木片。三碗仍只领一瓢油。它们把“义鬼”匾翻过来，在背面画了三套碗筷。缺耳按的那一票，后来让白昼上工的人领到一笔预付的钱。</p><a class="scene-link" href="#c4-6">《头一个白天》第四折 · 灶前的第三票 ↗</a><div class="adjacent"><a href="#p2">←　灯花</a><a href="#c3">全谱</a><a href="#p4">孟留香　→</a></div></div></article>
+<article id="p4" class="profile" hidden><div class="art"><div class="switch"><button data-form="4" aria-pressed="true">忘川婆</button><button data-form="26" aria-pressed="false">忘川河母</button></div><button class="portrait crop" data-zoom="4"><img data-img="4" alt="忘川婆"><span>看全图 ↗</span></button><div class="caption">忘川婆　·　3-4</div></div><div class="prose"><div class="kicker">灯渡　／　奈何桥</div><h1>孟留香</h1><div class="job">忘川婆　→　忘川河母</div><blockquote><p>“忘一个人可贵了。先试试忘掉他临走时说的那句？”</p></blockquote>
+<p><strong>当值</strong>　掌汤棚，分拣刚到岸的记忆。来人要什么口味都行，唯独不许旁人代点。她拿碗沿试温，右手小指从来碰不到碗，因为那儿挂着一枚小指套。</p>
+<p><strong>上阵</strong>　借汤雾拖慢追兵，用「忘忧汤」照料一片伤员，兼洗去一名普通战兵尚未发作的积累。河母使「断前尘」沿敌阵跳传，「失念」削弱对手的普攻。「还时」等被点中的对手再次向普通战兵出手，替一位接灯的同伴抢回一次战技。</p>
+<p><strong>接印</strong>　河母掌管每年一次的洗河。她能让整段水路忘掉一场灾难，岸边许多人的最后一面也会一并消失。接印以来，她年年把洗河的日子推到清明之后，让满仓他们再捎一次家信。</p>
+<h3>指套里的一根针</h3>
+<p>她给人留汤底，唯独给自己下手狠。生前做过一回接生婆，没能救回产妇。死后来到桥头，自作主张把同来那个女人最痛的半个时辰一并洗掉。女人醒来问她，孩子落地时哭声响不响。</p>
+<p>她记得，女人不记得了。女人后来开了成衣铺，叫沈四娘。她拿碎布给婆婆做了一枚指套，说：“下回伸手之前，先扎自己一下。”两人如今逢集就斗嘴。婆婆给谁都能编段宽心话，见了四娘只肯说实话。</p>
+<h3>人物任务《只忘半刻》</h3>
+<p>三名染上水影的工人反复做同一件事。先救受创最重的，再把汤留给快要失去自主的那一位。让接过灯的普通战兵再用一次战技，护送四娘走到桥头。</p>
+<p>四娘愿意停手，却不愿忘记今日看见了谁。玩家得等她自己放下针，承受多一轮追击。婆婆撤走整锅汤，只端来一碗清水。四娘把针放进去，两个人一道听它沉底。</p><a class="scene-link" href="#c4-3">《头一个白天》第一折 · 把手拿回来 ↗</a><div class="adjacent"><a href="#p3">←　三碗</a><a href="#c3">全谱</a><a href="#p5">四喜班　→</a></div></div></article>
+<article id="p5" class="profile" hidden><div class="art"><div class="switch"><button data-form="5" aria-pressed="true">黄泉轿</button><button data-form="27" aria-pressed="false">酆都帝辇</button></div><button class="portrait crop" data-zoom="5"><img data-img="5" alt="黄泉轿"><span>看全图 ↗</span></button><div class="caption">黄泉轿　·　3-5</div></div><div class="prose"><div class="kicker">冥契　／　轮回井</div><h1>四喜班</h1><div class="job">黄泉轿　→　酆都帝辇</div><blockquote><p>“起——停！后头那个没答应。再喊一遍。”</p></blockquote>
+<p><strong>当值</strong>　四位抬轿的纸师傅，按站位叫东喜、西喜、南喜、北喜。平日接亲、送殡，替不能见光的人搬家。遇着大水，黑木轿倒过来还能装一窝孩子。</p>
+<p><strong>上阵</strong>　贴近城防用「撞煞」破门，替同行的普通地面兵引开一次守塔的火力。重檐帝辇响起铜铃，「百鬼抬轿」催动友军。以「阴兵借道」加速回身，招来走得最慢的两名同伴「接驾」，靠到肩边才能一齐提速。</p>
+<p><strong>接印</strong>　帝辇出行，官轿也得让道。班里立约，四人里有一个听见路边喊冤，就能叫停。为拦住一宗不肯受理的案子，西喜曾叫全城最宽的一条街堵了两天。崔准亲自走过来送了四张罚单和一张开堂帖。</p>
+<h3>空座的来历</h3>
+<p>前朝有一回急着迎神，班主少叫了一声，北喜没站稳。轿子准时到庙，北喜落在半道。大家拆了神像给他补肩。神像里藏着一封旧状纸，落款的人曾被判终身不得进城。</p>
+<p>四人拿状纸当乘客，绕了三回衙门。判官到底出来接了状。后来冤情洗清，百姓请那人坐轿进城，他说自己晕轿，走着来。空座就这么留了下来。东喜最怕误吉时，如今每回都由他听齐另外三声。</p>
+<h3>人物任务《慢一肩》</h3>
+<p>旱闸落下前，有人催帝辇直取门楼。两名持有旧契的慢兵还在后面。先撞开一座封路的旧塔，掉头与两人换肩，再一起抢入内城。抢先进门可以破城，却会错过堂审。</p>
+<p>两名证人到场，空座上铺开昼市的契书。四喜班发现，落在最后一页的四个指印，只有三个来自自己的肩班。北喜用新补的那只肩，头一回把轿帘挑得老高。</p><a class="scene-link" href="#c4-4">《头一个白天》第二折 · 谁替北喜按了手 ↗</a><div class="adjacent"><a href="#p4">←　孟留香</a><a href="#c3">全谱</a><a href="#p6">缺一　→</a></div></div></article>
+<article id="p6" class="profile" hidden><div class="art"><div class="switch"><button data-form="6" aria-pressed="true">百目纸鸢</button><button data-form="28" aria-pressed="false">千眼天鸢</button></div><button class="portrait crop" data-zoom="6"><img data-img="6" alt="百目纸鸢"><span>看全图 ↗</span></button><div class="caption">百目纸鸢　·　3-6</div></div><div class="prose"><div class="kicker">灯渡　／　招魂幡</div><h1>缺一</h1><div class="job">百目纸鸢　→　千眼天鸢</div><blockquote><p>“我这儿风大，听不清。你要是跟谁说了悄悄话，最好也别朝天看。”</p></blockquote>
+<p><strong>当值</strong>　飞在市檐之上，认路、报汛、替找不着家的新鬼画屋顶。翼下有一只眼蒙着碎花布，那是灯花替它补的。</p>
+<p><strong>上阵</strong>　越水跟踪，以「瞑目」从周围敌军取火。晋升后用「纸鸢索魂」点住要逃的敌兵，「窥魂」压制附近施法。「留影」需要普通地面同伴走到影子旁，才有机会把走远的目标拉回。</p>
+<p><strong>接印</strong>　千眼天鸢替巡夜人画雾图。每漏标一处水眼，过路的整支队伍都要冒险。它和晏迟约定，图上允许有一块留白。为了保住那一小片空地，它每天亲自飞到那儿领船绕行。</p>
+<h3>它把秘密当成礼物</h3>
+<p>缺一小时候，看见什么好事都往下撒纸条。谁家添丁，哪家开锅，哪座屋顶下有人终于等到一封回信。曾有一夜，讨债客拿着灯花卖的路引进巷，挨户问错了门。缺一热心，从天上给他们指准了那间。</p>
+<p>它去赔罪，把自己看见的每件事都说了一遍。灯花说你可闭上一只吧。它乖乖闭上。后来真的长出千只眼睛，也没揭掉那块布。两人约好，报信只报危险在何处，不报谁正躲在那里。</p>
+<h3>人物任务《看漏一眼》</h3>
+<p>沿长风渡的水面追一名送契的差役。三道身影并行，只有一道会绕开晾衣绳。让锁魂差站到另一道影旁，拉回穿墙而过的假差。追着真差走能早些拿到契书，却会把追兵引进藏人的小院。</p>
+<p>缺一留下了假差手里那半页纸。上面的北喜还没长出新肩。作证那天崔准问它，真差最后进了谁家的门。它闭上一千只眼，极痛快地说，没瞧见。灯花在堂下替它拍了头一次好。</p><a class="scene-link" href="#c4-4">《头一个白天》第二折 · 谁替北喜按了手 ↗</a><div class="adjacent"><a href="#p5">←　四喜班</a><a href="#c3">全谱</a><a href="#p7">半妆　→</a></div></div></article>
+<article id="p7" class="profile" hidden><div class="art"><div class="switch"><button data-form="7" aria-pressed="true">傀儡伶</button><button data-form="29" aria-pressed="false">牵丝戏主</button></div><button class="portrait crop" data-zoom="7"><img data-img="7" alt="傀儡伶"><span>看全图 ↗</span></button><div class="caption">傀儡伶　·　3-7　修订稿 v05</div></div><div class="prose"><div class="kicker">冥契　／　白骨戏台</div><h1>半妆</h1><div class="job">傀儡伶　→　牵丝戏主</div><blockquote><p>“这句我唱了六十年。今晚你花了钱，也得容我想想还愿不愿意唱。”</p></blockquote>
+<p><strong>当值</strong>　领戏、教身段，也替来不起的家属把最后一面演给人看。双髻绛花，黑梁双灯，两腕一高一低。指末铜环碰响了，肘下的红白水袖才追过来。</p>
+<p><strong>上阵</strong>　用「牵魂」把对手拖慢，必要时借前方普通地面近战同伴的位置挂丝。接掌戏班后，两具影偶各托一袖。「散场」引出「乱弦」，丝挂足了时候，能借「转魂」把自己汲来的生气分给两名普通伤兵。</p>
+<p><strong>接印</strong>　戏主有权在战时征用全城戏班。半妆接印时给每个班子都送了一盏灯，谁的灯先熄，就换谁下去歇。唯独没给自己的台口留灯。大梁在她的横杆两头各添了一盏，生怕她吹灭一盏还赖着不走。</p>
+<h3>头一次砸场</h3>
+<p>旧班主做她来演一个等丈夫回家的女人。戏到末尾，女人总要投河。第六十一回开演，头排有个老太太骂了一句：“我都改嫁四十年了，还叫我往下跳！”半妆低头，认出那双和自己一样绣着双菱的鞋。</p>
+<p>她把脚从河布上收了回来，朝老太太请教，第二任好不好。台下笑得掀翻两排凳子。班主拽她往下跳，她用另一只手挑起自己的线。两盏灯头一回照见了梁上那双手。</p>
+<p>她成名后抢板、改词、压同行，认定一台戏只能有一个人拿主意。直到大梁把一张歪歪扭扭的退戏条塞进她手里。那张纸比她的脸还大。</p>
+<h3>人物任务《今夜不谢幕》</h3>
+<p>戏台被替工的水影围住。先借台下普通近战兵挂丝，等两袖绷直，再开散场接回伤员。旧戏本要求大梁留下断后。半妆若照唱，能轻松守住戏台，也就失去下次登台的搭档。</p>
+<p>让她把指环交给后排的小伶人，自己退进幕里打杂，给巨傀让出离场的宽门。天亮后，告示上第一次出现“本场末折，由演的人临时定”。她偷偷占了第一排，嫌别人打板慢，忍了一整折才开口。</p><a class="scene-link" href="#c4-5">《头一个白天》第三折 · 一张末排的票 ↗</a><div class="adjacent"><a href="#p6">←　缺一</a><a href="#c3">全谱</a><a href="#p8">满仓　→</a></div></div></article>
+<article id="p8" class="profile" hidden><div class="art"><div class="switch"><button data-form="8" aria-pressed="true">冥河摆渡人</button><button data-form="30" aria-pressed="false">幽河船主</button></div><button class="portrait crop" data-zoom="8"><img data-img="8" alt="冥河摆渡人"><span>看全图 ↗</span></button><div class="caption">冥河摆渡人　·　3-8</div></div><div class="prose"><div class="kicker">灯渡　／　引魂渡</div><h1>满仓</h1><div class="job">冥河摆渡人　→　幽河船主</div><blockquote><p>“今儿你掌舵。别问我往哪边。我要是知道，还能让你掌？”</p></blockquote>
+<p><strong>当值</strong>　归雁号的老艄公，小满的父亲，阿七的师父。死后给鬼市撑一叶窄舟。青穗试水，两盏灯一盏照船头，一盏向后，怕徒弟又没上来。</p>
+<p><strong>上阵</strong>　拿自己从敌兵身上借来的气救附近伤势最重的人，「渡魂」照顾急伤。接过船印后，以「忘川夜渡」护住队伍。「渡厄」替同伴解困，再让两名普通地面战兵「借道」穿过人群。得肯收手往回走才过得去。</p>
+<p><strong>接印</strong>　幽河船主决定封哪条水路，也得在封航前亲自把那条河走完。满仓接印次日就把自家旧渡划给了生手练船。阿七问何时轮到他，老人说，桥上有人来接你这班差的那一日。</p>
+<h3>不肯教的最后一课</h3>
+<p>满仓怕徒弟学会掌舵。他爹交出舵的那天，村里人忽然都叫老人家，连船钱也不许他收了。他知道阿七把手搁在他身后比画，有时故意往反方向打半圈，听见后面的人吸一口凉气就乐。</p>
+<p>去年汛里，他没来得及把手松开。再见时阿七已经在阴兵冢领差。他隔着灯纸问小满长高了多少，没敢问女儿还肯不肯上船。第十三声铃响，他掌心上托着女儿的脚，才知道孩子已经大到能自己选一条船跳下去了。</p>
+<h3>人物任务《空着两只手》</h3>
+<p>两条支流同时退水。船主能亲自赶到一处，另一处交给刚接班的水手。先让被缠住的两名普通兵借道退出，再护送水手把引路灯送到南汊。若回头接管他的船，北汊的伤员便等不到救援。</p>
+<p>满仓在北汊看见南边升起信灯。那小子选了他最不喜欢的一条水路，竟早到半刻。他把双手揣进袖筒，站在岸上向别人打听雇一条船多少钱。下回清明，他托阿七带给小满一只小舵轮，没附走法。</p><a class="scene-link" href="#c4-7">《头一个白天》第五折 · 收更 ↗</a><div class="adjacent"><a href="#p7">←　半妆</a><a href="#c3">全谱</a><a href="#p9">崔准　→</a></div></div></article>
+<article id="p9" class="profile" hidden><div class="art"><div class="switch"><button data-form="9" aria-pressed="true">判官</button><button data-form="31" aria-pressed="false">幽冥大判</button></div><button class="portrait crop" data-zoom="9"><img data-img="9" alt="判官"><span>看全图 ↗</span></button><div class="caption">判官　·　3-9</div></div><div class="prose"><div class="kicker">灯渡　／　轮回井</div><h1>崔准</h1><div class="job">判官　→　幽冥大判</div><blockquote><p>“我说的是‘准你上船’。这位差爷，劳驾给我念念，我哪一笔写了‘准你替他答应’？”</p></blockquote>
+<p><strong>当值</strong>　勘验身份、销账、分开生者的名字与故去的旧影。朱笔大得能倚着打盹。升堂前只问谁还没到，退堂后爱听巷口人如何骂他。</p>
+<p><strong>上阵</strong>　以「点卯」找出最虚弱、能受精神影响的战兵。「生死簿」能收掉残敌，也能先给强敌「勾名」，等两名不同普通战兵各自跟上一次主击，再落重判。冠下五印转动，「朱批」压低周边敌兵的攻势。</p>
+<p><strong>接印</strong>　大判有权翻旧案，包括自己判过的。崔准接印头一晚就翻出鞋铺祖师的入城文书。上面一行大字写着“挤”，底下画了只歪鞋。此后他随身带一盒印泥，给不会写字的证人印脚。</p>
+<h3>两个字的价钱</h3>
+<p>他年轻时准过一桩急案。一村人都指着同一个逃役的背影。三日后真身回来，水里还放着那人走远的样子。全村说的都是实话，合在一起却冤枉了一个人。崔准从此执拗，证人再多，也要查他们是否只看了同一眼。</p>
+<p>阿七来问一只手印能不能立户，他等到船票翻面，见到另一只小兽的爪印，才提笔写下“船户”。那两字给小满开了门，也留下一个麻烦。后来的文书官为了省事，把“手印爪印都可为凭”抄成“有印即肯”。</p>
+<h3>人物任务《第五枚印》</h3>
+<p>带两名来自不同铺子的普通战兵随大判查案。一个见过旧轿，一个换过新肩。先保住两人视野，给假差勾名，等两人先后打中，再去井口比对印样。只让英雄追击，假差会带着半份证据溶进雾里。</p>
+<p>崔准当众承认那份简文末尾盖的是自己的印。他撤回它，先把当夜工钱判给已经上工的人，再把未到场者的名字逐个划出。第五枚印押进公灶，留给下一个想告判官的人。</p><a class="scene-link" href="#c4-4">《头一个白天》第二折 · 谁替北喜按了手 ↗</a><div class="adjacent"><a href="#p8">←　满仓</a><a href="#c3">全谱</a><a href="#p10">大梁　→</a></div></div></article>
+<article id="p10" class="profile" hidden><div class="art"><div class="switch"><button data-form="10" aria-pressed="true">无面巨傀</button><button data-form="32" aria-pressed="false">终幕傀皇</button></div><button class="portrait crop" data-zoom="10"><img data-img="10" alt="无面巨傀"><span>看全图 ↗</span></button><div class="caption">无面巨傀　·　3-10</div></div><div class="prose"><div class="kicker">冥契　／　白骨戏台</div><h1>大梁</h1><div class="job">无面巨傀　→　终幕傀皇</div><blockquote><p>“我想坐台下。最后一排就好。我坐下也高。”</p></blockquote>
+<p><strong>当值</strong>　搬台、扛梁、在暴雨里撑住一整片看棚。白面悬在横梁下，指骨够着地。最爱刻巴掌大的凳子，刻到现在还没有一张经得住他自己坐。</p>
+<p><strong>上阵</strong>　用「开锣」震散近身敌阵，沉重的身躯倒下会「碎骨谢幕」。晋升后用「末场」击开门楼，以「碎面」给同伴创造机会。「留骨」让他在有普通地面兵接应时先脱身，留下的骨架只能响一次。</p>
+<p><strong>接印</strong>　傀皇能召集全城的巨傀搬屋移街。上一任把一张写着“听戏主的”纸条塞在冠里。大梁在后面添了四个字，“我也算人”。半妆看完，亲手把惯用的独角戏改成了对唱。</p>
+<h3>第八十张戏票</h3>
+<p>戏台每演一回《山倒》，就拆掉一个巨傀。新傀沿用旧漆，照旧报同一个名。大梁一直以为自己演过七十九场。小九替他补胸口时，翻出七十九张纸条。字迹有粗有细，有一张背后写着“若有空，替我看一眼台下是什么样”。</p>
+<p>大梁安静了两夜，去找半妆退戏。半妆把退戏条当成涨工钱的意思，价开到三倍。他不会同人争，拿着三倍工钱去票窗买了第八十张票。位置在末排，旁边是根柱子。他挺喜欢。</p>
+<h3>人物任务《空骨响过一回》</h3>
+<p>守住戏台后门，等看客撤离。发动末场后，让一名普通锁魂差留在圈内接应，大梁自己走出三格。三秒到了，空骨在追兵中响过一次。若把接应兵一起撤走，就得另找办法挡住下一波。</p>
+<p>把大梁活着带到末排。他刚坐下，台上换景的两名小工抬不动山。他又站了起来。半妆以为他要回去，没想到他把那根挡视线的柱子往旁边扶了扶，示意后面卖茶的也来看。</p><a class="scene-link" href="#c4-5">《头一个白天》第三折 · 一张末排的票 ↗</a><div class="adjacent"><a href="#p9">←　崔准</a><a href="#c3">全谱</a><a href="#p11">晏迟　→</a></div></div></article>
+<article id="p11" class="profile" hidden><div class="art"><div class="switch"><button data-form="11" aria-pressed="true">夜游神</button><button data-form="33" aria-pressed="false">夜巡帝君</button></div><button class="portrait crop" data-zoom="11"><img data-img="11" alt="夜游神"><span>看全图 ↗</span></button><div class="caption">夜游神　·　3-11</div></div><div class="prose"><div class="kicker">灯渡　／　引魂渡</div><h1>晏迟</h1><div class="job">夜游神　→　夜巡帝君</div><blockquote><p>“我巡了二百年的夜。诸位，有谁见过我们这条街早晨卖什么？”</p></blockquote>
+<p><strong>当值</strong>　巡更、追失灯的船，最后一个收街。乘一艘长着白脸的空中灯舟，舱腹里的剪影是各巷送来的更夫。他曾是其中一个。帝君背负整座倒悬街巷，五面轮转，各听一更。</p>
+<p><strong>上阵</strong>　沿水追上衰弱的敌人，以「拘魄」收尾，击杀后可以再次动用战技。「鬼市巡更」在目标间跳转，「更鼓」令被击中的敌人暂时不能施术。最难教他的命令是停追。</p>
+<p><strong>接印</strong>　当年鬼门关卡在半空，晏迟背着最后一条巷子巡了一整夜，没让它翻进忘川。此后各灶把收街的鼓交给他。要是哪家门里还有人拍门，他就得亲自上去看一眼。这一看，有时会误了全城的时辰。</p>
+<h3>一碗从来没热过的豆花</h3>
+<p>有家活人的豆花摊，天一亮就推到桥上。每回晏迟听见第一声吆喝，街已合了一半。摊主便把一碗豆花吊在桥下。等下次雾开，他总收到一只洗得干干净净的空碗。晏迟从没告诉他，豆花早坏了。</p>
+<p>摊主换过三代，吊碗的钩子没动过。晏迟见过太多这样的交情。他记得全城四百多户各自想赶上的白天，偏偏认定他们肯为那一天出一样的价。他亲手把延长开市的契书送到白骨戏台。第一张按印的是他，最后一个愿意停下来的也是他。</p>
+<h3>人物任务《收更人》</h3>
+<p>沿空中水路截断三处传令的旧影。前两处要追快，第三处却要放走最后一个残影，调头拦住向戏台重复发令的灯舟。若一路追到河外，收街的更鼓就还在别人手里。</p>
+<p>晏迟追上自己的旧影。它仍在一户户敲门，告诉大家明天可以不睡。他没有砸它，向它借了半条街的工夫，挨家更正。他把第一千遍练熟的“天亮了”改成“今儿想歇的，可以先回家”。</p><a class="scene-link" href="#c4-7">《头一个白天》第五折 · 收更 ↗</a><div class="adjacent"><a href="#p10">←　大梁</a><a href="#c3">全谱</a><a href="#p0">小九　→</a></div></div></article></section>
+</main>
+<dialog aria-labelledby="caption"><div class="dialog-head"><span id="caption"></span><button id="zoom">放大</button><button id="close">关闭 ×</button></div><div class="viewer"><img id="picture" alt=""></div></dialog>
+<script>
+const images={"0":"fengdu/0.webp","1":"fengdu/1.webp","2":"fengdu/2.webp","3":"fengdu/3.webp","4":"fengdu/4.webp","5":"fengdu/5.webp","6":"fengdu/6.webp","7":"fengdu/7.webp","8":"fengdu/8.webp","9":"fengdu/9.webp","10":"fengdu/10.webp","11":"fengdu/11.webp","12":"fengdu/12.webp","13":"fengdu/13.webp","14":"fengdu/14.webp","15":"fengdu/15.webp","16":"fengdu/16.webp","17":"fengdu/17.webp","18":"fengdu/18.webp","19":"fengdu/19.webp","20":"fengdu/20.webp","21":"fengdu/21.webp","22":"fengdu/22.webp","23":"fengdu/23.webp","24":"fengdu/24.webp","25":"fengdu/25.webp","26":"fengdu/26.webp","27":"fengdu/27.webp","28":"fengdu/28.webp","29":"fengdu/29.webp","30":"fengdu/30.webp","31":"fengdu/31.webp","32":"fengdu/32.webp","33":"fengdu/33.webp","river":"fengdu/river.webp","cover":"../assets/cover.webp","beast":"../assets/beast.webp","spirit":"../assets/spirit.webp","ghost":"../assets/ghost.webp","ghost-ferry":"../assets/ghost-ferry.webp"}, labels={"0":"纸扎小厮　·　3-0","1":"锁魂差　·　3-1","2":"挑灯女　·　3-2","3":"饿鬼群　·　3-3","4":"忘川婆　·　3-4","5":"黄泉轿　·　3-5","6":"百目纸鸢　·　3-6","7":"傀儡伶　·　3-7　修订稿 v05","8":"冥河摆渡人　·　3-8","9":"判官　·　3-9","10":"无面巨傀　·　3-10","11":"夜游神　·　3-11","12":"鬼门关　·　3-12","13":"纸人坊　·　3-13","14":"阴兵冢　·　3-14","15":"孽镜台　·　3-15","16":"奈何桥　·　3-16","17":"寄魂栈　·　3-17","18":"招魂幡　·　3-18","19":"白骨戏台　·　3-19","20":"引魂渡　·　3-20","21":"轮回井　·　3-21","22":"金纸司祝　·　3-22","23":"无常巡使　·　3-23","24":"百灯灵主　·　3-24","25":"饕餮鬼王　·　3-25","26":"忘川河母　·　3-26","27":"酆都帝辇　·　3-27","28":"千眼天鸢　·　3-28","29":"牵丝戏主　·　3-29","30":"幽河船主　·　3-30","31":"幽冥大判　·　3-31","32":"终幕傀皇　·　3-32","33":"夜巡帝君　·　3-33","river":"长风渡　·　地标原画"};
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+const cards=all('.card'), profiles=all('.profile'), pick=$('#pick'), dialog=$('dialog');
+profiles.forEach((p,i)=>pick.add(new Option(p.querySelector('h1').innerText+' · '+labels[i].split('　')[0],i)));
+pick.onchange=()=>location.hash='p'+pick.value;
+function loadArt(root){
+  for(const img of root.querySelectorAll('img[data-img]')){
+    if(!img.closest('.profile[hidden]')&&!img.hasAttribute('src'))img.src=images[img.dataset.img];
+  }
+}
+function show(){
+  const hash=location.hash.slice(1), target=document.getElementById(hash);
+  const view=target?.closest('main>section')||$('#home'), isPerson=view.id==='people';
+  all('main>section').forEach(s=>s.hidden=s!==view);
+  profiles.forEach(p=>p.hidden=p!==target);
+  if(isPerson)pick.value=hash.slice(1);
+  document.body.classList.toggle('dark',['home','c3'].includes(view.id));
+  const nav=isPerson?'c3':view.id;
+  all('nav a').forEach(a=>{if(a.hash==='#'+nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.title=(isPerson?target:view).querySelector('h1').textContent+' · 九州志';
+  loadArt(view);
+  if(dialog.open)dialog.close();
+  if(target?.tagName==='H2')target.scrollIntoView();else window.scrollTo(0,0);
+  mark();
+}
+function mark(){
+  const hs=all('section.reader:not([hidden]) h2');
+  const here=hs.filter(h=>h.getBoundingClientRect().top<=150).pop();
+  all('.contents a').forEach(a=>{if(here&&a.hash==='#'+here.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+}
+window.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('hashchange',show);
+document.addEventListener('click',e=>{
+  const link=e.target.closest('a');
+  if(link&&link.hash===location.hash){e.preventDefault();show()}
+  const swap=e.target.closest('[data-form]');
+  if(swap){
+    const box=swap.closest('.art'), key=swap.dataset.form, img=box.querySelector('img');
+    box.querySelectorAll('[data-form]').forEach(b=>b.setAttribute('aria-pressed',b===swap));
+    box.querySelector('.portrait').dataset.zoom=key;
+    img.dataset.img=key;img.src=images[key];img.alt=labels[key];box.querySelector('.caption').textContent=labels[key];
+  }
+  const open=e.target.closest('[data-zoom]');
+  if(open){
+    const i=open.dataset.zoom;
+    $('#picture').src=images[i];$('#picture').alt=labels[i];$('#caption').textContent=labels[i];
+    $('.viewer').classList.remove('full');$('#zoom').textContent='放大';
+    dialog.showModal();$('.viewer').scrollTo(0,0);
+  }
+});
+$('#zoom').onclick=$('#picture').onclick=()=>{$('#zoom').textContent=$('.viewer').classList.toggle('full')?'适应窗口':'放大'};
+$('#close').onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+function filter(){
+  cards.forEach(a=>a.hidden=!a.textContent.includes($('#find').value.trim())||!a.textContent.includes($('#house').value));
+  $('#none').hidden=cards.some(a=>!a.hidden);
+}
+$('#clear').onclick=()=>{$('#find').value=$('#house').value='';filter()};
+$('#find').oninput=$('#house').onchange=filter;
+$('#font').onclick=()=>{
+  const enlarged=document.body.style.getPropertyValue('--reading');
+  document.body.style.setProperty('--reading',enlarged?'':'22px');
+  $('#font').textContent=enlarged?'字号 ＋':'字号 −';
+};
+show();
+</script>
+</body>
+</html>

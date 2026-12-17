@@ -134,6 +134,8 @@
 .job strong{position:absolute;top:10%;font-size:1.6em;text-shadow:0 2px 5px #000}
 #tip{position:absolute;right:1.1em;bottom:calc(var(--dock) + 14px);pointer-events:none;background:#071d20f5;padding:1em 1.25em;width:23em;border:1px solid #d0ac6b;box-shadow:0 6px 14px #0005;color:#d3e0d6;line-height:1.8}
 #tip p{font-size:.95em;margin:.4em 0}
+#tip:has(b){width:min(29em,95vw);line-height:1.55}
+#tip b{color:#fae0a0}
 .pausemenu{display:grid;gap:10px;max-width:280px;margin:24px auto 0}
 @media(max-width:1120px),(max-height:640px){
  #arena{--dock:clamp(108px,13.2vw,146px);--bar:47px;font-size:12px}#wallet em{display:none}

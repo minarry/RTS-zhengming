@@ -184,11 +184,22 @@ function appointments(){
     set($('heroSlots'),'在场 '+p.heroes+' / '+p.tier+'　可用 '+sim.openHeroSlots(team)+' 席'+
       (timers.length?'　席位冷却 '+timers.join(' 秒、')+' 秒'+(g.net?'':'<br>单机已暂停，返回战场后继续计时。'):''));
     set($('heroHistory'),p.promoted.length?'本局已晋升　'+p.promoted.map(t=>g.defs[t].name+(units.some(u=>u.type===t&&u.hero)?'':'（阵亡）')).join('、'):'');
-    set($('candidates'),candidates.map(u=>'<button data-appoint="'+u.id+'" class="'+(u===chosen?'chosen':'')+'">'+pic(g.race,u.type,0,g.team,true)+'<span>'+g.defs[u.type].name+' · '+u.level+' 级<br>'+(p.promoted.includes(u.type)?'本局已晋升':'生命 '+Math.ceil(u.hp)+' / '+u.maxHp)+'</span></button>').join(''));
+    set($('candidates'),candidates.map(u=>{
+      const d=g.defs[u.type],field=d.advanced.tactic;
+      const role=field?field.name+' · '+field.tip:d.advanced.lamp?'归灯 · 护矿或接应伤兵':d.advanced.flood?'分潮 · 横切援军或近身留人':d.advanced.rivet?'架弩 · 修楼后地兵引射':d.advanced.watchfire?'回灯 · 追击或回身护送':d.advanced.zenith?'孤星 · 逼退侧翼或诱敌接应':d.advanced.recoil?'返震 · 护矿反击或撤工':d.advanced.wingcut?'衔焰 · 点兵截援或焚城':d.advanced.paper?'买路 · 保矿或掩退':d.advanced.lotus?'还愿 · 护己或救兵':d.advanced.lava?'截流 · 封路或护阵':d.advanced.ram?'冲关 · 突进或回防':d.advanced.edict?'勾名 · 集火或收残':d.advanced.blade?'分锋 · 拆城或拦援':d.advanced.eclipse?'传啸 · 追兵禁法':d.advanced.sidereal?'换阵 · 走位接援':d.advanced.finale?'留骨 · 撤出引爆':d.advanced.bulwark?'担山 · 断后接箭':d.advanced.swoop?'熏目 · 侧飞护空':d.advanced.breach?'断援 · 封垒':d.advanced.pursuit?'留影 · 追击断后':d.advanced.wake?'借歌 · 换线救援':d.advanced.thunder?'分群 · 震开护卫':d.advanced.skyway?'横云 · 侧击压制':d.advanced.convoy?'接驾 · 接援转进':d.advanced.plume?'寄剑 · 退守追击':d.advanced.lure?'离间 · 借毒火反打':d.advanced.bar?'合闸 · 双人封路':d.advanced.forget?'还时 · 战技再用':d.advanced.bolt?'引雷 · 前排接应':d.advanced.coil?'牵猎 · 向队友拖敌':d.advanced.volley?'领射 · 空军远击':d.advanced.transfer?'转魂 · 救普通兵':d.advanced.turn?'回猎 · 换目标断后':d.advanced.moon?'回月 · 横移扫两排':d.advanced.passage?'借道 · 穿阵撤出':d.advanced.ride?'回马 · 接应再踏雪':d.advanced.thorn?'迸棘 · 普攻接力':d.advanced.suture?'留针 · 封脉或复诊':d.advanced.feast?'分宴 · 收残接食':d.advanced.rainbow?'问剑 · 破护挡刀':d.advanced.name;
+      return '<button data-appoint="'+u.id+'" class="'+(u===chosen?'chosen':'')+'">'+pic(g.race,u.type,0,g.team,true)+
+        '<span>'+d.name+' · '+u.level+' 级<br>'+(p.promoted.includes(u.type)?'本局已晋升':'生命 '+Math.ceil(u.hp)+' / '+u.maxHp)+
+        '<br><small class="gilt">'+role+'</small></span></button>';
+    }).join(''));
     renderPics($('candidates'));
-    const lock=chosen?sim.promoteError(chosen):'当前没有达到 4 级的候选者。击杀、助战和围猎可以积累经验。';
+    const lock=chosen?sim.promoteError(chosen):'当前没有达到 4 级的候选者。击杀、助战和围猎可以积累经验。'+(g.race===2?'莲灯灵靠交货和含苞救援积累经验。':g.race===0?'墨工完工、补阙和手修也能升级。':'');
     const d=chosen&&g.defs[chosen.type],e=d?.advanced;
-    set($('appointmentInfo'),(e?'<h3>'+d.heroTitle+' · '+e.name+'　'+races[g.race].paths[e.branch].name+' '+['未研','初阶','专精'][p.tech[e.branch]]+'</h3><p>'+e.desc+'</p>':'')+(lock?'<p class="warn">'+lock+'</p>':''));
+    const mechanic=e?.lamp||e?.flood||e?.rivet||e?.watchfire||e?.zenith||e?.recoil||e?.wingcut||e?.paper||e?.lotus||e?.lava||e?.ram||e?.edict||e?.blade||e?.eclipse||e?.sidereal||e?.finale||e?.bulwark||e?.swoop||e?.breach||e?.pursuit||e?.wake||e?.thunder||e?.skyway||e?.convoy||e?.plume||e?.lure||e?.bar||e?.forget||e?.bolt||e?.coil||e?.tactic||e?.transfer||e?.volley||e?.turn||e?.moon||e?.passage||e?.ride||e?.thorn||e?.rainbow||e?.feast||e?.suture;
+    const play=mechanic?'<p class="gilt">'+mechanic.name+'　'+(e.plume?'让普通御剑客挡在最前接剑，剑灵退回天女身旁。不要让天女顶在前排':mechanic.advice)+'。'+
+      (e.lamp?lampHint(chosen,e):e.flood?floodHint(chosen,e):e.rivet?rivetHint(chosen,e):e.watchfire?watchHint(chosen,e):e.zenith?zenithHint(chosen,e):e.recoil?recoilHint(chosen,e):e.wingcut?wingHint(chosen,e):e.paper?paperHint(chosen,e):e.lotus?lotusHint(chosen,e):e.lava?lavaHint(chosen,e):e.ram?ramHint(chosen,e):e.edict?edictHint(chosen,e):e.blade?bladeHint(chosen,e):e.eclipse?eclipseHint(chosen,e):e.sidereal?siderealHint(chosen,e):e.finale?finaleHint(chosen,e):e.bulwark?bulwarkHint(chosen,e):e.swoop?swoopHint(chosen,e):e.breach?breachHint(chosen,e):e.pursuit?pursuitHint(chosen,e):e.wake?wakeHint(chosen,e):e.thunder?thunderHint(chosen,e):e.skyway?skyHint(chosen,e):e.convoy?convoyHint(chosen,e):e.plume?plumeHint(chosen,e):e.lure?lureHint(chosen,e):e.bar?barHint(chosen,e):e.forget?forgetHint(chosen,e):e.bolt?boltHint(chosen,e):e.coil?coilHint(chosen,e):e.feast?feastHint(chosen,e):sutureHint(chosen,e))+'</p>':'';
+    const carrier=chosen&&sim.wakes.find(f=>f.ally===chosen.id);
+    const warning=carrier?'<p class="warn">♪ 正在接歌　现在晋升会中断借歌。还有 '+Math.max(0,carrier.until-sim.time).toFixed(1)+' 秒，可先让天舟按 Q 接唱。</p>':'';
+    set($('appointmentInfo'),warning+(e?'<h3>'+d.heroTitle+' · '+e.name+'　'+races[g.race].paths[e.branch].name+' '+['未研','初阶','专精'][p.tech[e.branch]]+'</h3>'+play+'<p>'+e.desc+'</p>':'')+(lock?'<p class="warn">'+lock+'</p>':''));
     $('appoint').disabled=!!lock;
   };
   update();
@@ -227,6 +238,499 @@ function trigger(item){
     send(type,{what});
   }
   hud()
+}
+function transferHint(e,sk){
+  if(!sk.transfer||!e.hero)return '';
+  let ready=0,wounded=0,delay=Infinity;
+  for(const t of g.sim.entities){
+    if(t.hp<=0||t.team<0||t.building||t.type==='worker')continue;
+    const distance=Math.hypot(e.x-t.x,e.y-t.y);
+    if(t.team===e.team){
+      if(!t.hero&&t.hp<t.maxHp&&distance<=sk.transfer.radius)wounded++;
+    }else if(distance<=sk.radius&&g.sim.visible(e.team,t.x,t.y)&&!Affinity.immune(sk.parts,Affinity.unit(t))){
+      if(e.soulTime>0||t.threadTime>0&&!t.threadDelay&&t.slowTime>0)ready++;
+      else if(t.threadTime>0&&t.slowTime>0)delay=Math.min(delay,t.threadDelay);
+    }
+  }
+  const next=!ready&&isFinite(delay)?' · 还需 '+(Math.ceil(delay*10)/10)+' 秒':'';
+  return '<br><b>当前可转魂 '+ready+' 敌 · 普通伤兵 '+wounded+next+'</b>';
+}
+function flightHint(e,sk,target){
+  if(!sk.volley||!e.hero)return '';
+  const sim=g.sim,f=sim.flights[e.team];
+  if(f&&f.source===e.id&&sim.time<f.until)
+    return '<br><b>领射已用 '+f.spent.length+'/'+f.limit+' · 剩 '+(f.until-sim.time).toFixed(1)+' 秒</b>';
+  if(!target||target.hp<=0||target.building||target.type==='worker'||!sim.visible(e.team,target.x,target.y)||
+     Math.hypot(target.x-e.x,target.y-e.y)>sk.radius)
+    return '<br><b>右键指认敌兵，预估可跟射的普通空军数。</b>';
+  const n=sim._wingSupport(e,target,sk.volley);
+  return '<br><b>首目标 · 超距待命 '+n+'/'+sk.volley.limit+' 架</b>　按当前站位估计';
+}
+function turnHint(e,sk){
+  if(!sk.turn||!e.turn||!e.hero)return '';
+  const sim=g.sim;
+  const count=sim.entities.filter(t=>sim._canHit(e,t)&&sim.visible(e.team,t.x,t.y)&&
+    Math.hypot(e.x-t.x,e.y-t.y)<=sim.attackRange(e)+t.radius&&
+    sim._turnAllies(e,t,e.turn.primary,e.turn).length).length;
+  return '<br><b>回猎剩 '+(e.turn.until-sim.time).toFixed(1)+' 秒 · 近身可断后 '+count+' 敌</b>';
+}
+function braceHint(e,sk){
+  if(!sk.brace||e.cd&&!e.brace)return '';
+  const t=g.sim.get(e.order.type==='attack'?e.order.target:e.focus);
+  const a=g.sim.braceSupport(e,t,sk.brace);
+  return '<br><b>'+(e.brace?'推拒待发':'推拒准备')+'</b>　'+(a?g.defs[a.type].name+'在身后':'背靠普通弩手或医官，迎击近战');
+}
+function barHint(e,sk){
+  if(!sk.bar||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.bars.find(b=>!b.done&&b.source===e.id);
+  if(!f&&e.advancedCd)return '';
+  const a=f?sim.get(f.ally):sim.barPartner(e,sk);
+  if(!a)return '<br><b>独守</b>　让普通地面战兵站到 2 至 5.5 格处';
+  return '<br><b>'+(f?'合闸中':'预计合闸')+' · '+g.defs[a.type].name+'</b>　'+
+    (f?'还可截停 '+(f.cap-f.spent.length)+' 人，剩 '+Math.max(0,f.until-sim.time).toFixed(1)+' 秒':'横移拦增援，保持两端相距不超过 6.5 格');
+}
+function mistHint(e,sk){
+  if(!sk.mist||e.cd)return '';
+  const m=g.sim.mistPatient(e,sk);
+  return m?'<br><b>洗痕 · '+g.defs[m.patient.type].name+'</b>　最高 '+m.peak+'/3 层':'';
+}
+function rivetHint(e,sk){
+  if(!sk.rivet||e.team!==g.team||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=e.rivet;
+  if(!f&&e.advancedCd)return '';
+  const b=f?sim.get(f.fort):sim.rivetTarget(e,sk,sim.entities,true);
+  const head='<br><b>架弩</b>　';
+  if(!b)return head+'靠近受损的完工建筑，右键抢修可点名';
+  const name=g.defs[b.type].name+' #'+b.id;
+  if(f)return head+name+' · 已引 '+f.targets.length+'/2 · 待落 '+f.shots.length+' 发';
+  return head+name+(b.progress<1?' · 工地只修不架':b.breachUntil>sim.time?' · 封垒中，只修不架':' · 可修 '+Math.ceil(Math.min(sk.power,b.maxHp-b.hp))+'，地兵在楼边 5 格引弩');
+}
+function watchHint(e,sk){
+  if(!sk.watchfire||e.team!==g.team||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=e.watch;
+  if(!f){
+    if(e.advancedCd)return '';
+    const t=sim.watchTarget(e,sk);
+    return '<br><b>回灯</b>　'+(!t||t.building||t.wild||t.type==='worker'?'点名敌方战兵，再按 E。':'点名 '+DATA.races[t.race].defs[t.type].name+' · 留意伤兵位置');
+  }
+  const a=f.ally?sim.get(f.ally):sim.lampPatient(e);
+  const name=a?g.defs[a.type].name+' #'+a.id:'';
+  return '<br><b>回灯 · '+(f.until-sim.time).toFixed(1)+' 秒</b>　'+
+    (f.mode==='hunt'?'亲手击杀一名敌战兵得灯':f.mode==='carry'?'Q 追击 · M 移动交灯'+(a?'给'+name:'，靠近伤兵'):
+      name+' · 还可挡 '+(sk.watchfire.charges-f.extra)+' 次');
+}
+function reapHint(e,sk){
+  if(!sk.reap||e.team!==g.team)return '';
+  const t=g.sim.reapTarget(e,sk);
+  const next=!t?'':'<br><b>拘魄目标</b>　'+(t.wild?'守兽':DATA.races[t.race].defs[t.type].name)+' · '+
+    Math.ceil(t.hp)+' 生命'+(t.hp<t.maxHp*.4?' · 双倍':'');
+  return next+(e.watch?.mode==='carry'?'<br><b>出手会耗灯</b>　按 M 靠近伤兵可改为护送。':
+    e.lampDebt>g.sim.time?'<br>击杀暂不缩时 · 剩 '+(e.lampDebt-g.sim.time).toFixed(1)+' 秒':'');
+}
+function lampHint(e,sk){
+  if(!sk.lamp||e.team!==g.team||!e.hero&&e.level<4)return '';
+  const f=e.guiding,a=f?g.sim.get(f.primary):g.sim.lampTarget(e,sk);
+  if(!a)return '<br><b>护矿</b>　没有可接应的伤兵，E 保护近身友军。';
+  const name=DATA.races[a.race].defs[a.type].name;
+  if(f)return '<br><b>归灯 · '+Math.max(0,f.until-g.sim.time).toFixed(1)+' 秒</b>　移动'+name+'进圈。莲华保持驻守。';
+  return '<br><b>归灯 · '+name+'</b>　'+(e.order.type==='hold'?'按 E 后让伤兵进圈，S 后 E 改为群护。':'按 H 驻守再 E 接应。直接 E 群护。');
+}
+function floodHint(e,sk){
+  if(!sk.flood||e.team!==g.team||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.floods.find(a=>!a.done&&a.source===e.id);
+  if(f)return '<br><b>分潮 · '+Math.max(0,f.until-sim.time).toFixed(1)+' 秒</b>　横移改变推向。离落点超过 10 格会中断。';
+  if(e.advancedCd)return '';
+  const t=sim.floodPin(e,sk);
+  return t?'<br><b>分潮 · '+DATA.races[t.race].defs[t.type].name+'</b>　水道内 '+sim.floodLine(e,t).length+'/3。停止后按 E 改放近身毒雨。':
+    '<br><b>近身毒雨</b>　先让巴蛇或鸣砂蝎出手，再右键点名已减速或中蛇毒的地兵，可改放分潮。';
+}
+function zenithHint(e,sk){
+  if(!sk.zenith||e.team!==g.team||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.zeniths.find(a=>!a.done&&a.source===e.id);
+  if(!f&&e.advancedCd)return '';
+  const t=f?sim.get(f.primary):sim.zenithTarget(e,sk);
+  if(!t||!sim.visible(g.team,t.x,t.y))return '<br><b>孤星</b>　右键点名敌方战兵，再按 E。';
+  if(t.building||t.wild||t.type==='worker')return '<br><b>仅直击与范围伤害</b>　改点战兵才能触发孤星。';
+  const guard=sim.zenithCover(t,sk.zenith,g.team);
+  return '<br><b>孤星 · '+DATA.races[t.race].defs[t.type].name+'</b>　'+(f?'剩 '+(f.until-sim.time).toFixed(1)+' 秒 · ':'')+
+    (guard?'有接应，准备弹射':'未见接应，保持视野与距离');
+}
+function recoilHint(e,sk){
+  if(!sk.recoil||e.team!==g.team||!e.hero&&e.level<4||e.advancedCd)return '';
+  const plan=g.sim.recoilPlan(e);
+  const workers=g.sim.orderTargets(e,sk.branch).troops.filter(t=>t!==e&&t.type==='worker');
+  return (plan?'<br><b>返震 · '+plan.targets.length+' 人</b>　消耗'+(plan.w===e?'自身':'工人 #'+plan.w.id)+
+    '卷鳞 '+plan.w.guardTime.toFixed(1)+' 秒':'<br><b>近震</b>　点名身边敌兵可保留卷鳞')+
+    (workers.length?' · 可撤工 '+workers.length+' 人':'');
+}
+function wingHint(e,sk){
+  if(!sk.wingcut||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.wingcuts.find(a=>!a.done&&a.source===e.id);
+  if(!f&&e.advancedCd)return '';
+  const pick=f?{t:sim.get(f.primary),tag:true}:sim.wingChoice(e,sk);
+  if(!pick?.t||!sim.visible(e.team,pick.t.x,pick.t.y))return '<br><b>衔焰</b>　右键点名地面战兵，随后按 E。';
+  const {t,tag}=pick,name=t.wild?'守兽':DATA.races[t.race].defs[t.type].name;
+  if(!tag)return '<br><b>'+(t.building?'焚城':'半伤直击')+'</b>　'+name;
+  const wing=sim.wingFollowers(e.team,t,sk.wingcut);
+  return '<br><b>衔焰 · '+name+'</b>　'+(f?'余 '+Math.max(0,f.until-sim.time).toFixed(1)+' 秒 · ':'')+
+    (wing.length?'当前可拦 '+wing.map(v=>DATA.races[v.race].defs[v.type].name).join('、'):'附近没有普通地兵');
+}
+function paperHint(e,sk){
+  if(!sk.paper||!e.hero&&e.level<4)return '';
+  const sim=g.sim,b=sim.paperPort(e,sk),f=e.paperGate;
+  if(!b)return '<br><b>买路</b>　靠近完工且未停修的寄魂栈，其他建筑只能修复和护持。';
+  const t=sim.paperTarget(b),left=f?Math.max(0,f.until-sim.time).toFixed(1):0;
+  const tip=f&&sim.time<f.ready?'再等 '+(f.ready-sim.time).toFixed(1)+' 秒':
+    !t?'暂无目标 · 交货不扣':!sim.paperIncoming(b)?'等工人交货':'预计封手 · '+DATA.races[t.race].defs[t.type].name;
+  return '<br><b>买路'+(f?' '+f.targets.length+'/'+sk.paper.limit+' · 余 '+left+' 秒':'')+'</b>　'+tip;
+}
+function lotusHint(e,sk){
+  if(!sk.lotus||!e.hero&&e.level<4)return '';
+  const f=e.lotus,sim=g.sim;
+  if(!f)return '<br><b>蓄莲</b>　自己承伤，第二次按 E 救身边的普通地兵。';
+  const targets=sim.lotusTargets(e).map(x=>g.defs[x.type].name+' +'+x.amount);
+  return '<br><b>蓄莲 '+f.extra+'/'+f.cap+'</b>　余 '+Math.max(0,f.until-sim.time).toFixed(1)+' 秒 · '+
+    (sim.time<f.ready?'起势中':!f.extra?'等待承伤':targets.length?'交盾还愿 · '+targets.join('、'):'靠近普通地面伤兵');
+}
+function lavaHint(e,sk){
+  if(!sk.lava||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.lavaCuts.find(x=>x.source===e.id&&!x.done);
+  if(f)return '<br><b>截流中</b>　'+(sim.time<f.ready?'预警 '+(f.ready-sim.time).toFixed(1)+' 秒':
+    '余 '+(f.until-sim.time).toFixed(1)+' 秒 · 已命中 '+f.targets.length+' 人');
+  const aim=sim.lavaPin(e,sk);
+  return aim?'<br><b>截流</b>　横切目标原位。压阵留在身边，敌人可提前穿过':
+    '<br><b>近身焚天</b>　可打空军。先点远处地兵或建筑再按 E 改为截流';
+}
+
+function ramHint(e,sk){
+  if(!sk.ram||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=e.ram;
+  if(f)return '<br><b>冲关中</b>　'+(f.ready>sim.time?'蓄力 '+(f.ready-sim.time).toFixed(1)+' 秒':'沿原方向突进')+'，移动可取消';
+  const aim=sim.ramPin(e,sk);
+  if(!aim)return '<br><b>原地震击</b>　可打空军。点远处地兵或建筑可改冲关';
+  return '<br><b>冲关</b>　'+(e.rootTime?'定身中':!sim._line(e,aim)?'前方地形或建筑挡路':'预计前进 '+Math.hypot(e.x-aim.x,e.y-aim.y).toFixed(1)+' 格，敌兵可拦截')+'。坚阵留在起步处';
+}
+function edictHint(e,sk){
+  if(!sk.edict||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.edicts.find(a=>!a.done&&a.source===e.id);
+  if(f)return '<br><b>勾名 '+(f.until-sim.time).toFixed(1)+' 秒</b>　已落笔 '+f.targets.length+'/2 · '+
+    (f.targets.length===2?'保持视野':'换未出手的普通兵主击');
+  const t=sim.edictTarget(e,sk);
+  if(!t)return '<br><b>勾名</b>　右键点战兵再按 E，普通兵接力';
+  if(t.hp<t.maxHp*.4)return '<br><b>不足四成</b>　立即双倍伤害，不勾名';
+  if(t.wild||t.type==='worker')return '<br><b>只打直击</b>　此目标不能勾名';
+  const n=sim.edictSupport(e,t).length;
+  return '<br><b>勾名</b>　附近可跟进的普通兵 '+n+' 名，需两人主击';
+}
+function bladeHint(e,sk){
+  if(!sk.blade||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.blades.find(a=>!a.done&&a.source===e.id);
+  if(f)return '<br><b>分锋 '+(f.until-sim.time).toFixed(1)+' 秒</b>　保持视野，护住剑冕';
+  const t=sim.bladeTarget(e,sk);
+  if(!t)return '<br><b>分锋</b>　先右键点兵破甲，或点建筑分剑';
+  const n=sim._bladeGuard(e.team,t,sk.blade).length;
+  return '<br><b>分锋</b>　'+(t.building?'点建筑 · 目前 '+n+' 人能挡剑':'点兵 · 立即破甲，圈内 '+n+' 名战兵');
+}
+function eclipseHint(e,sk){
+  if(!sk.eclipse||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.eclipses.find(a=>!a.done&&a.source===e.id);
+  if(f)return '<br><b>正在传啸 '+(f.until-sim.time).toFixed(1)+' 秒</b>　普通追兵 '+sim.eclipseRiders(f).length+' 人，靠近法师或英雄';
+  const close=sim.eclipseTargets(e,sk);
+  if(close.length)return '<br><b>近身吞声</b>　'+close.map(a=>DATA.races[a.race].defs[a.type].name).join('、');
+  const pack=sim.orderTargets(e,sk.branch).troops.filter(t=>t!==e&&!t.hero);
+  return '<br><b>传啸预备</b>　'+(pack.length?'普通追兵 '+pack.length+' 人，分路接近施法者':'暂无普通追兵，仍可加速');
+}
+function siderealHint(e,sk){
+  if(!sk.sidereal||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.sidereals.find(a=>!a.done&&a.source===e.id);
+  const team=sim.siderealGroup(e,sk);
+  if(!f)return '<br><b>首轮加速</b>　范围内 '+team.length+' 人，普通战兵 '+team.filter(t=>!t.hero&&t!==e).length+' 人';
+  const fresh=team.filter(a=>!f.riders.includes(a.id)).length;
+  const pick=sim.siderealTargets(e,f).filter(a=>a!==e).map(a=>g.defs[a.type].name);
+  return '<br><b>换阵 '+(f.until-sim.time).toFixed(1)+' 秒</b>　'+(e.silenceTime>0?'禁法中':team.length+' 人在场，新到 '+fresh+' 人')+
+    '<br>此刻移星　'+(pick.join('、')||'尚无可接应的普通兵');
+}
+
+function finaleHint(e,sk){
+  if(!sk.finale||!e.hero&&e.level<4)return '';
+  if(e.bonesSpent)return '<br><b>碎骨已用</b>　仍可施放末场、还魂和碎面';
+  const s=g.sim,f=s.finales.find(v=>v.source===e.id&&!v.done);
+  if(f){
+    const a=s.finalePartner(f),out=Math.hypot(e.x-f.x,e.y-f.y)>f.radius+1e-9;
+    return '<br><b>留骨 '+(f.until-s.time).toFixed(1)+' 秒</b>　'+(out?'已撤出':'仍在圈内')+
+      (a?' · '+races[a.race].defs[a.type].name+'接应':' · 缺普通地兵');
+  }
+  if(e.advancedCd)return '';
+  const t=s.finaleTarget(e,sk);
+  return '<br><b>末场目标</b>　'+(t?t.wild?'守兽':races[t.race].defs[t.type].name:'等待敌人进场')+' · 碎骨仅一次';
+}
+
+function bulwarkHint(e,sk){
+  if(!sk.bulwark||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.bulwarks.find(b=>b.resolved==null&&b.source===e.id);
+  if(f)return '<br><b>担山 '+(sim.time<f.ready?'预警 '+(f.ready-sim.time).toFixed(1):'余 '+(f.cap-f.targets.length)+' 次 · '+(f.until-sim.time).toFixed(1))+' 秒</b>　横移跟住射手';
+  if(e.advancedCd)return '';
+  return sim.bulwarkRescue(e,sk.bulwark,false)?'<br><b>可替挡</b>　已有普通地兵在射线上，可直接按 E':
+    '<br><b>接敌或断后</b>　贴身震敌，或站到普通地兵和敌射手之间';
+}
+
+function swoopHint(e,sk){
+  if(!sk.swoop||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.swoops.find(b=>b.source===e.id);
+  if(f)return '<br><b>熏目 '+(f.until-sim.time).toFixed(1)+' 秒</b>　侧飞，与普通地兵夹角至少 60°';
+  if(e.advancedCd)return '';
+  const t=sim.swoopTarget(e,sk);
+  if(!t)return '<br><b>右键点名</b>　等地兵接战，侧飞点射手';
+  const ally=!t.wild&&!t.building&&t.type!=='worker'&&races[t.race].defs[t.type].antiAir&&sim.swoopWing(e,t,sk.swoop);
+  return '<br><b>预计主目标</b>　'+(t.wild?'守兽':races[t.race].defs[t.type].name)+' · '+
+    (ally?'已与'+races[ally.race].defs[ally.type].name+'形成夹角':'可改点射手或侧飞');
+}
+
+function breachHint(e,sk){
+  if(!sk.breach||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.breaches.find(b=>!b.done&&b.source===e.id);
+  if(f)return '<br><b>'+f.name+' '+(f.until-sim.time).toFixed(1)+' 秒</b>　'+
+    (f.fort?'让普通地兵普攻目标建筑':'已延后 '+f.targets.length+' / '+f.cap+' 人');
+  if(e.advancedCd)return '';
+  const t=sim.breachTarget(e,sk);
+  if(!t)return '<br><b>右键点名</b>　点楼封垒，点兵断援';
+  return '<br><b>预计'+(t.building?'封垒':'断援')+'</b>　'+(t.wild?'守兽':races[t.race].defs[t.type].name)+
+    (t.building&&t.progress<1?' · 未完工时不能封垒':' · 右键可改落点');
+}
+
+function pursuitHint(e,sk){
+  if(!sk.pursuit||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.pursuits.find(v=>v.source===e.id);
+  if(f){
+    const a=sim.shadowAlly(e,f,f);
+    return '<br><b>留影 '+(f.until-sim.time).toFixed(1)+' 秒</b>　'+(a?g.defs[a.type].name+'踩影中':'让普通地面战兵踩影');
+  }
+  if(e.advancedCd)return '';
+  const t=sim.pursuitTarget(e,sk);
+  if(!t)return '<br><b>右键点名 6.35 格内的敌人</b>';
+  return '<br><b>索魂目标</b>　'+(t.wild?'守兽':races[t.race].defs[t.type].name)+
+    (t.wild||t.type==='worker'?' · 不能留影':t.hp<t.maxHp*.4?' · 伤害翻倍':' · 右键可换目标');
+}
+
+function wakeHint(e,sk){
+  if(!sk.wake||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=e.wake,a=sim.wakeSinger(e);
+  if(a){
+    const name=g.defs[a.type].name;
+    const delay=sim.songDelay(e),cd=Number((sim.skillCooldown(e,'skill')+e.cd).toFixed(2));
+    return '<br><b>借歌 · '+name+'</b>　'+(delay?delay.toFixed(1)+' 秒后可按 Q':(f.until-sim.time).toFixed(1)+' 秒内可按 Q')+
+      '<br>治疗随接歌兵移动，当前剩余 '+Number(e.cd.toFixed(2))+' 秒会顺延'+(delay?'':'，施放后冷却 '+cd+' 秒');
+  }
+  if(e.advancedCd)return '';
+  const t=sim.wakeTarget(e,sk),p=sim.wakePartner(e,t,sk);
+  return '<br><b>预计借歌</b>　'+(p?g.defs[p.type].name+' · 右键换目标可改接歌者':t?'落点附近没有普通地面战兵':'右键点名 5.8 格内的敌人');
+}
+
+function thunderHint(e,sk){
+  if(!sk.thunder||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.thunders.find(v=>v.source===e.id);
+  if(f)return '<br><b>分群预警</b>　'+Math.max(0,f.until-sim.time).toFixed(1)+' 秒后震离护卫';
+  if(e.advancedCd)return '';
+  const t=sim.thunderTarget(e,sk);
+  if(!t)return '<br><b>预计分群</b>　右键点名 4.55 格内敌方地面战兵';
+  const n=sim._thunderRing(t,e.team,t.id,sk.thunder).length;
+  return '<br><b>预计分群</b>　'+DATA.races[t.race].defs[t.type].name+'原位 · 周围 '+n+' 名可震离';
+}
+function skyHint(e,sk){
+  if(!sk.skyway||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.skyways.find(a=>a.source===e.id);
+  if(f)return '<br><b>横云预警</b>　'+(f.guide?f.guide+'延伸 · ':'')+(f.until-sim.time).toFixed(1)+' 秒';
+  if(e.advancedCd)return '';
+  const t=sim.skyTarget(e,sk);
+  if(!t)return '<br><b>预计横云</b>　右键点名可见敌人，侧飞对准后排';
+  const path=sim.skyLine(e,t,sk.skyway);
+  const n=sim._skyTargets(path,sk.skyway).length;
+  return '<br><b>预计横云</b>　'+(path.guide?path.guide+'延伸 3 格':'可用流火延伸')+' · 当前线上 '+n+' 名远程兵';
+}
+function convoyHint(e,sk){
+  if(!sk.convoy||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.convoys.find(f=>f.source===e.id&&f.riders.some(a=>a.mode==='wait'));
+  if(f)return '<br><b>接驾中</b>　'+f.riders.filter(a=>a.mode==='wait').map(a=>g.defs[a.type].name).join('、')+
+    '　余 '+Math.max(0,f.until-sim.time).toFixed(1)+' 秒';
+  if(e.liftTime>0)return '<br><b>已换肩</b>　移速 +60%　余 '+e.liftTime.toFixed(1)+' 秒';
+  if(e.advancedCd)return '';
+  const riders=sim.convoyTargets(e,sk);
+  return '<br><b>预计接驾</b>　'+(riders.length?riders.map(a=>g.defs[a.type].name).join('、'):'无，留 3 至 9 格给慢兵');
+}
+function plumeHint(e,sk){
+  if(!sk.plume||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.plumes.find(f=>f.source===e.id&&!f.done);
+  if(e.advancedCd&&!f)return '';
+  const a=f?sim.get(f.ally):sim.plumePreview(e,sk);
+  if(!a)return '<br><b>寄剑准备</b>　靠近普通地面战兵，点名敌军战兵';
+  return '<br><b>'+(f?'寄剑中':'预计寄剑')+' · '+g.defs[a.type].name+'</b>　'+
+    (f?'余 '+(f.cap-f.used)+' 剑，剩 '+Math.max(0,f.until-sim.time).toFixed(1)+' 秒':'点名选搭档，退到同伴身后');
+}
+function lureHint(e,sk){
+  if(!sk.lure||!e.hero&&e.level<4)return '';
+  const sim=g.sim,live=sim.entities.find(a=>a.lure?.source===e.id&&sim.visible(e.team,a.x,a.y));
+  if(e.advancedCd&&!live)return '';
+  const t=live||sim.foxTarget(e,sk);
+  if(!t)return '<br><b>离间</b>　等两名非机械战兵靠近，点名重击手';
+  const other=sim.foxNeighbor(e,t,sk.lure),lit=sim.foxFire(e,t);
+  const name=a=>races[a.race].defs[a.type].name;
+  return '<br><b>'+(live?'离间中':'预计离间')+' · '+name(t)+'</b>　'+
+    (lit?'已有毒火':'需补毒火')+(other?' · 可转击'+name(other):' · 暂无旁敌')+
+    (live?' · 剩 '+Math.max(0,t.lure.until-sim.time).toFixed(1)+' 秒':' · 须扛住惑心');
+}
+function forgetHint(e,sk){
+  if(!sk.forget||!e.hero&&e.level<4)return '';
+  const sim=g.sim,f=sim.forgets.find(f=>f.source===e.id&&!f.done);
+  if(e.advancedCd&&!f)return '';
+  const a=f?sim.get(f.ally):sim.forgetPartner(e,sk);
+  if(!a)return '<br><b>暂无接灯兵</b>　先用附近普通战兵的 Q';
+  const name=g.defs[a.type].name+' · '+g.defs[a.type].skill.name;
+  return '<br><b>'+(f?'接灯中':'预计接灯')+' · '+name+'</b>　'+
+    (f?'还剩 '+Math.max(0,f.until-sim.time).toFixed(1)+' 秒':'冷却还剩 '+a.cd.toFixed(1)+' 秒，点名非机械战兵');
+}
+function boltHint(e,sk){
+  if(!sk.bolt||!e.hero&&e.level<4)return '';
+  const sim=g.sim,live=sim.bolts.find(f=>f.source===e.id);
+  if(live)return '<br><b>引雷接应 · '+g.defs[live.partner].name+'</b>　留在落点 4.5 格内';
+  if(e.advancedCd)return '';
+  const plan=sim.boltPlan(e,sk);
+  if(plan)return '<br><b>预计接应 · '+g.defs[plan.relay.type].name+'</b>　远处落雷，近身不再生效';
+  const mark=sim.boltTarget(e,sk);
+  return '<br><b>原地惊蛰</b>　'+(mark?'远放需点名圈外雷印，普通战兵靠前':'先用普攻或春雷命中远处战兵');
+}
+function coilHint(e,sk){
+  if(!sk.coil||!e.hero&&e.level<4)return '';
+  const sim=g.sim;
+  const live=sim.coils.find(f=>f.source===e.id&&!f.done);
+  if(e.advancedCd&&!live)return '';
+  const t=live?sim.get(live.primary):sim.coilTarget(e,sk);
+  const a=live?sim.get(live.anchor):sim.coilAnchor(e,sk);
+  if(!live&&t?.hp>0&&t.hp<t.maxHp*.4)return '<br><b>双倍收残</b>　不触发牵猎';
+  if(!live&&t&&(t.wild||t.type==='worker'||t.air))return '<br><b>目标不是地面战兵</b>　仅打出吞象与号令';
+  if(!a)return '<br><b>缺少接应</b>　靠近一名普通地面战兵';
+  const label=live?'牵猎接应':'预计接应';
+  const state=!t||!sim.visible(e.team,t.x,t.y)?'等待可见目标':live?.distance?'拖行中':
+      sim.snakePoison(e,t)?'猎物已中蛇毒':'还需补蛇毒';
+  return '<br><b>'+label+' · '+g.defs[a.type].name+'</b>　'+state;
+}
+function fangHint(e,sk){
+  if(!sk.fang||e.cd)return '';
+  const t=g.sim.fangTarget(e,sk);
+  return t?'<br><b>循毒绞缠</b>　'+races[t.race].defs[t.type].name+' 在外圈':'';
+}
+function sutureHint(e,sk){
+  if(!sk.suture||!e.hero&&e.level<4)return '';
+  const sim=g.sim;
+  const list=e.advancedCd?sim.entities.filter(a=>a.hp>0&&a.suture?.source===e.id):sim.sutureTargets(e,sk);
+  if(!list.length)return e.advancedCd?'':'<br><b>暂无可留针的普通伤兵</b>　4 格内满血友军也能洗墨解控';
+  const state=e.advancedCd?'留针剩 '+(list[0].suture.until-sim.time).toFixed(1)+' 秒':'预计留针';
+  const names=list.map(a=>g.defs[a.type].name+(a.guardTime>0?'（护体）':'')).join('、');
+  return '<br><b>'+state+'</b>　'+names;
+}
+function feastHint(e,sk){
+  if(!sk.feast||!e.hero&&e.level<4)return '';
+  const s=g.sim,visible=t=>s.visible(e.team,t.x,t.y);
+  const food=s.feasts.filter(f=>f.source===e.id&&visible(f));
+  if(food.length)return '<br><b>可见魂食 '+food.length+' 份</b>　让伤兵靠近，满血且战技就绪也会吃掉';
+  if(e.advancedCd){
+    const t=s.entities.find(a=>a.feast?.source===e.id&&a.hp>0&&visible(a));
+    return t?'<br><b>分宴剩 '+(t.feast.until-s.time).toFixed(1)+' 秒</b>　集火带印敌军':'';
+  }
+  const foes=s.entities.filter(t=>t.team===1-e.team&&t.hp>0&&visible(t)&&Math.hypot(e.x-t.x,e.y-t.y)<=sk.radius);
+  const marked=foes.filter(t=>!t.building&&t.type!=='worker'&&!Affinity.immune(sk.parts,Affinity.unit(t)));
+  if(!marked.length){
+    const immune=foes.length&&foes.every(t=>t.building||Affinity.immune(sk.parts,Affinity.unit(t)));
+    return '<br><b>'+(immune?'圈内只有免疫目标':'圈内无可分宴战兵')+'</b>　'+
+      (e.hero?'机械和建筑免疫，工人不掉魂食':'可先留席，等交战再晋升');
+  }
+  const ready=s.entities.filter(t=>t!==e&&t.team===e.team&&t.hp>0&&!t.air&&!t.hero&&!t.building&&
+    t.type!=='worker'&&marked.some(v=>Math.hypot(t.x-v.x,t.y-v.y)<=sk.feast.radius));
+  return '<br><b>圈内可分宴 '+marked.length+' 敌</b>　'+(ready.length?
+    '敌旁有 '+ready.length+' 兵可接食，满血也会吃掉':'暂无普通地面战兵靠近目标');
+}
+function swordHint(e,sk,target){
+  if(!sk.rainbow||!e.hero)return '';
+  const s=g.sim,dist=t=>Math.hypot(t.x-e.x,t.y-e.y);
+  if(e.advancedCd){
+    const a=s.entities.find(t=>t.rainbow?.source===e.id&&t.hp>0&&s.visible(e.team,t.x,t.y));
+    if(!a)return '';
+    const f=a.rainbow;
+    return '<br><b>问剑剩 '+(f.until-s.time).toFixed(1)+' 秒 · 可挡 '+(f.limit-f.count)+' 次</b>　'+
+      (dist(a)>f.radius?'已离开 4.5 格，靠近才能格挡':s.time<f.ready?'预警中':'贴住对方，替普通兵格挡');
+  }
+  if(!target||target.hp<=0||target.building||!s.visible(e.team,target.x,target.y)||dist(target)>sk.radius)
+    return '<br><b>右键点名地面战兵，再按 E</b>　空军由技能择敌';
+  if(target.hp<target.maxHp*.4)return '<br><b>点名 · 双倍追击</b>　不触发问剑';
+  if(target.wild||target.type==='worker')return '<br><b>点名 · 非战兵，无法问剑</b>';
+  return '<br><b>点名 · '+races[target.race].defs[target.type].name+' · '+(target.guardTime?'破护问剑':'问剑')+'</b>　目标存活时生效';
+}
+function thornHint(e,sk,target){
+  if(!sk.thorn||!e.hero)return '';
+  const s=g.sim;
+  if(e.advancedCd){
+    const t=s.entities.find(u=>u.thorn?.source===e.id&&u.hp>0&&s.visible(e.team,u.x,u.y));
+    if(!t)return '';
+    const f=t.thorn;
+    return '<br><b>迸棘剩 '+(f.until-s.time).toFixed(1)+' 秒</b>　'+(f.ready>s.time?'等倒刺亮起':'普通兵主击')+
+      ' · 旁敌 '+s.thornSides(e,t,f).length+' 人';
+  }
+  if(!target||target.hp<=0||!s.visible(e.team,target.x,target.y)||
+    Math.hypot(e.x-target.x,e.y-target.y)>sk.radius)return '<br><b>可右键点名能扛住第一击的前排</b>';
+  if(target.building||target.wild||target.type==='worker')return '<br><b>当前目标不能留刺</b>';
+  const n=s.thornSides(e,target,sk.thorn).length;
+  return '<br><b>点名 · '+races[target.race].defs[target.type].name+' · 旁敌 '+n+' 人</b>　'+
+    (n?'留普通兵补主击':'等敌人靠拢');
+}
+function rideHint(e,sk){
+  if(!sk.ride||!e.hero)return '';
+  const sim=g.sim,f=e.ride;
+  if(f)return '<br><b>回马剩 '+(f.until-sim.time).toFixed(1)+' 秒</b>　'+(e.cd?'向圈外的普通地面兵靠拢':'先用踏雪，再会合');
+  if(e.advancedCd)return '';
+  const t=sim.rideTarget(e,sk,a=>a.hp>0&&(a.team===1-e.team||a.wild)&&
+    sim.visible(e.team,a.x,a.y)&&Math.hypot(a.x-e.x,a.y-e.y)<=sk.radius);
+  if(!t)return '<br><b>右键点名后进入 3 格再开招</b>';
+  const name=t.wild?t.name:races[t.race].defs[t.type].name;
+  return '<br><b>当前目标 · '+name+' · '+(t.hp/t.maxHp<.4?'双倍追击':t.wild||t.type==='worker'?'无回马':'可回马')+'</b>';
+}
+function passageHint(e,sk){
+  if(!sk.passage||!e.hero)return '';
+  const sim=g.sim;
+  const seats=e.advancedCd?sim.entities.filter(t=>t.passage?.source===e.id&&t.hp>0):sim.passageTargets(e,sk);
+  if(!seats.length)return e.advancedCd?'':'<br><b>暂无普通地面战兵可借道</b>';
+  return '<br><b>'+(e.advancedCd?'借道中':'可借道')+' · '+seats.map(t=>g.defs[t.type].name+' '+Math.ceil(100*t.hp/t.maxHp)+'%').join('、')+'</b>　右键点空地穿阵。';
+}
+function moonHint(e,sk,target){
+  if(!sk.moon||!e.hero)return '';
+  const sim=g.sim,f=sim.moons[e.team],active=f?.source===e.id;
+  if(!active&&(!target||target.hp<=0||!sim.visible(e.team,target.x,target.y)||e.advancedCd||
+     Math.hypot(target.x-e.x,target.y-e.y)>sk.radius))return '';
+  if(active&&Math.hypot(f.x-e.x,f.y-e.y)>f.reach)return '<br><b>即将中断 · 回到落点 9 格内</b>';
+  const lane=sim._moonLine(e,active?f:target,sk.moon);
+  if(!active&&(target.team!==1-e.team||target.type==='worker'||target.building))return '';
+  const state=active?'回月剩 '+(f.until-sim.time).toFixed(1)+' 秒':'点名预估';
+  return '<br><b>'+state+' · 线上 '+lane.targets.length+' 敌 · '+
+    (lane.relay?g.defs[lane.relay.type].name+'接应':'无接应')+'</b>';
+}
+function heroHint(e,sk){
+  const rank=g.p.tech[sk.branch],path=races[e.race].paths[sk.branch],call=path.call;
+  const {radius,cap}=DATA.orderRange(sk,rank);
+  const target=e.order.type==='attack'&&g.sim.get(e.order.target);
+  const aim=sk.atImpact&&target&&target.hp>0&&g.sim.visible(e.team,target.x,target.y)&&
+    Math.hypot(e.x-target.x,e.y-target.y)<=sk.radius&&!Affinity.immune(sk.parts,Affinity.unit(target));
+  let count='';
+  if(e.hero&&(!sk.atImpact||aim)){
+    const v=g.sim.orderTargets(e,sk.branch,aim?target:null);
+    count=' · 当前圈内 '+v.troops.length+'/'+cap;
+  }else if(sk.atImpact)count=' · 可右键指定敌人';
+  const f=sk.plume;
+  const signature=sk.finale?sk.signature.desc.replace('「留骨」','<br><b>留骨</b>　'):sk.bulwark?sk.signature.desc.replace('「担山」','<br><b>担山</b>　')+' 可绕侧、放技能或直接打玄武。':sk.swoop?sk.signature.desc.replace('「熏目」','<br><b>熏目</b>　')+' 对地和施法照常。':sk.breach?sk.signature.desc.replace('「断援」','<br><b>断援 / 封垒</b>　')+' 修复技能仍可用。':sk.pursuit?sk.signature.desc.replace('「留影」','<br><b>留影</b>　'):sk.wake?'命中者普攻伤害降低 20% 共 5 秒。<br><b>借歌</b>　'+sk.wake.desc:sk.thunder?'命中者攻速降低 25% 共 4 秒。<br><b>分群</b>　以点名地面战兵原位为震心。1.1 秒后震开 2.6 格内至多 3 名其他敌方地面战兵，最远 1.8 格。墙和部队可挡。夔王阵亡中断。':sk.skyway?'自身和 4 格内两名战兵减伤 24% 共 4 秒，优先普通兵。<br><b>横云</b>　1.1 秒后沿线 1.2 格内至多 3 名敌战兵普攻射程缩至 3 格，持续 2.6 秒。火引或破云延长航线 3 格。预警时阵亡中断。':sk.convoy?'自身移速 +25% 共 4 秒。<br><b>接驾</b>　3 至 9 格内最慢两名普通地面兵在 0.6 至 6 秒间向轿走时加速 85%。靠到 2.5 格，两者加速 60% 共 3 秒，该兵攻速 +50% 共 4 秒。隔墙或超 10 格即断。':f?sk.signature.desc.split('「寄剑」')[0]+'<br><b>寄剑</b>　伤敌兵后，身边 '+f.reach+' 格内离目标最近的普通地面兵接剑。'+
+    f.delay+' 至 '+f.duration+' 秒内，同伴主击地面兵未杀，剑灵可在近战外 '+f.range+' 格内追两剑。相隔超 '+f.limit+' 格或隔墙即断。':sk.signature.desc;
+  return sk.baseDesc+(sk.parts?'（'+Affinity.describe(sk.parts)+'）':'')+
+    '<br><b>'+call.name+' · '+['基础','初阶','专精'][rank]+'</b>　'+sk.centerLabel+' '+radius+' 格'+count+
+    '<br>最多 '+cap+(e.race===1&&sk.branch==='shrine'?' 名可见敌兵':' 名友方战兵（含自己）')+'，'+sk.orderHint+'。'+
+    sk.orderEffect[rank?1:0]+'。'+
+    '<br><b>'+sk.signature.name+'</b>　'+signature+transferHint(e,sk)+flightHint(e,sk,target)+turnHint(e,sk)+moonHint(e,sk,target)+passageHint(e,sk)+rideHint(e,sk)+thornHint(e,sk,target)+swordHint(e,sk,target)+feastHint(e,sk)+sutureHint(e,sk)+coilHint(e,sk)+boltHint(e,sk)+forgetHint(e,sk)+barHint(e,sk)+lureHint(e,sk)+plumeHint(e,sk)+rivetHint(e,sk)+watchHint(e,sk)+lampHint(e,sk)+floodHint(e,sk)+zenithHint(e,sk)+recoilHint(e,sk)+wingHint(e,sk)+paperHint(e,sk)+lotusHint(e,sk)+lavaHint(e,sk)+ramHint(e,sk)+edictHint(e,sk)+bladeHint(e,sk)+eclipseHint(e,sk)+siderealHint(e,sk)+finaleHint(e,sk)+bulwarkHint(e,sk)+swoopHint(e,sk)+breachHint(e,sk)+pursuitHint(e,sk)+wakeHint(e,sk)+thunderHint(e,sk)+skyHint(e,sk)+convoyHint(e,sk)+
+    (sk.tactic?'<br><b>布阵 · '+sk.tactic.name+'</b>　'+sk.tactic.desc+' 阵亡撤阵。':'');
 }
 function items(e,list){
   if(!e||e.team!==g.team)return [];
@@ -273,14 +777,21 @@ function items(e,list){
   for(const key of ['skill','advanced']){
     const adv=key==='advanced',sk=def[key],cd=adv?'advancedCd':'cd',casters=list.filter(i=>!adv||i.hero);
     const ready=casters.filter(u=>!(u.silenceTime>0));
-    const n=ready.length?Math.ceil(Math.min(...ready.map(u=>u[cd]))):0;
+    const n=ready.length?Math.ceil(Math.min(...ready.map(u=>adv&&u.lotus?0:!adv&&u.wake?g.sim.songDelay(u):u[cd]))):0;
     const count=list.filter(u=>u[adv?'autoE':'autoQ']).length;
     const state=count===list.length?'自动':count?'部分':'手动';
-    a.push(cmd(key,mixed?(adv?'全队绝技':'全队战技'):sk.name,adv?'E':'Q',key,(mixed?(adv?'所有已晋升的英雄各自释放专属绝技。':'所选单位分别施放自己的战技。')+'<br>右键指定敌人可引导直射、爆破和连锁。':sk.desc+(sk.parts?.elemental?'<br>'+Affinity.offense(g.defs[e.type]):'')+'<br>冷却 '+Number(g.sim.skillCooldown(e,key).toFixed(2))+' 秒'),{lock:!casters.length?'4 级起按 I 手动晋升后解锁':!ready.length?'禁法中，暂时无法施放':n?'冷却中 · '+n+' 秒':'',cd:n}));
+    const orders=adv?[...new Set(casters.map(u=>races[u.race].paths[g.defs[u.type].advanced.branch].call.name))]:[];
+    const moves=mixed&&adv?casters.map(u=>g.defs[u.type].advanced).map(s=>s.rivet||s.watchfire||s.zenith||s.recoil||s.wingcut||s.paper||s.lotus||s.lava||s.ram||s.edict||s.blade||s.eclipse||s.sidereal||s.finale||s.bulwark||s.swoop||s.breach||s.pursuit||s.wake||s.thunder||s.skyway||s.convoy||s.plume||s.lure||s.bar||s.forget||s.bolt||s.coil||s.tactic||s.transfer||s.volley||s.turn||s.moon||s.passage||s.ride||s.thorn||s.rainbow||s.feast||s.suture).filter(Boolean).map(t=>'<br><b>'+t.name+'</b>　'+t.advice+'。').join(''):'';
+    const description=mixed?(adv?'全队英雄各自尝试释放，号令随绝技触发。'+orders.join('、')+moves:'所选单位分别施放自己的战技。')+'<br>右键指定敌人可引导直射、爆破、连锁、抢食、生死簿、截流与冲关。':
+      (adv?heroHint(e,sk):sk.desc+(sk.chisel||sk.eye||sk.batter||sk.starfall||sk.swordRain?'<br>'+sk.timing:'')+reapHint(e,sk)+fangHint(e,sk)+mistHint(e,sk)+braceHint(e,sk)+(sk.song&&e.wake?wakeHint(e,def.advanced):''))+(sk.parts?.elemental?'<br>'+Affinity.offense(g.defs[e.type]):'')+'<br>冷却 '+Number(g.sim.skillCooldown(e,key).toFixed(2))+' 秒';
+    a.push(cmd(key,mixed?(adv?'全队绝技':'全队战技'):adv&&e.lotus?'还愿':sk.name,adv?'E':'Q',key,description,{lock:!casters.length?'4 级起按 I 手动晋升后解锁':!ready.length?'禁法中，暂时无法施放':n?'冷却中 · '+n+' 秒':'',cd:n}));
     const job=a[a.length-1];
     job.auto=state;
     job.desc+='<br><b>右键或 '+(adv?'F':'D')+' 切换自动施放</b>　已开 '+count+'/'+list.length+
-      (adv?'，手动晋升后生效':'')+'。<br>'+(mixed?'各兵种独立判断时机，仍可手动释放。':sk.timing||autoNote[sk.kind]);
+      (adv?'，手动晋升后生效':'')+'。<br>'+(mixed?'各兵种独立判断时机，仍可手动释放。':sk.plume?'追剑占普攻，自动避开孤身工人。':sk.timing||autoNote[sk.kind]);
+    if(!mixed&&adv&&sk.kind!=='execute'&&((e.race===2&&(sk.branch==='forge'||g.p.tech.shrine))||
+      (e.race===3&&e.type==='seeker')||(e.race===0&&e.type==='sage')))
+      job.desc+='<br>双自动通常先尝试 Q，危急或需解禁时优先 E。';
   }
   if(g.sim.war&&list.some(i=>i.type!=='worker')){
     a.push(cmd('fallback','撤伤兵','R','rally','仅让所选半血及以下战兵撤往最近的己方灵泉或主城，其他单位继续作战。',{lock:list.some(i=>i.type!=='worker'&&i.hp*2<=i.maxHp)?'':'当前没有半血及以下战兵'}));
@@ -395,7 +906,7 @@ function resume(){g.refreshAppointments=null;hide();g.paused=false;g.scene.keys.
 function pause(){
   if(!g||g.ended)return;
   g.paused=!g.net;resetInput();
-  modal(g.net?'联机对战中':'战局暂停','<p class="center">'+esc(g.sim.map.name)+'　'+races[g.race].name+' 对阵 '+races[g.cfg.races[1-g.team]].name+'<br>每方人口上限 '+g.sim.popLimit+(g.net?'<br>联机期间战斗仍在继续':'')+'</p><div class="pausemenu"><button class="primary" id="resume">继续对战</button>'+(!document.fullscreenElement&&document.documentElement?.requestFullscreen?'<button class="minor" id="resumeFull">全屏继续</button>':'')+'<small class="center">F8 锁定或释放鼠标 · Esc 退出锁定</small><button class="minor" id="how">操作指引</button><button class="minor" id="dex">四族图鉴</button>'+(!g.net?'<button class="minor" id="replay">重新开局</button>':'')+'<button id="quit" class="minor warn">'+(g.mission?'返回列传':'认输')+'</button></div>',resume);
+  modal(g.net?'联机对战中':'战局暂停','<p class="center">'+esc(g.sim.map.name)+'　'+races[g.race].name+' 对阵 '+races[g.cfg.races[1-g.team]].name+'<br>每方人口上限 '+g.sim.popLimit+(g.net?'<br>联机期间战斗仍在继续':'')+'</p><div class="pausemenu"><button class="primary" id="resume">继续对战</button>'+(!document.fullscreenElement&&document.documentElement?.requestFullscreen?'<button class="minor" id="resumeFull">全屏继续</button>':'')+'<small class="center">'+UI.BattleDisplay.hint()+'</small><button class="minor" id="how">操作指引</button><button class="minor" id="dex">四族图鉴</button>'+(!g.net?'<button class="minor" id="replay">重新开局</button>':'')+'<button id="quit" class="minor warn">'+(g.mission?'返回列传':'认输')+'</button></div>',resume);
   if($('resumeFull'))listen('resumeFull',()=>{resume();UI.BattleDisplay.fullscreen()});
   listen('resume',resume);listen('how',()=>guide(pause));listen('dex',()=>book(pause));
   listen('quit',()=>{if(g.mission){const {r,i}=g.mission;leave();Chronicles.show('volume',r,i);return}resume();send('surrender');if(!g.net)finish()});

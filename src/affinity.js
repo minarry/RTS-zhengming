@@ -55,9 +55,9 @@
     春雷:[26], 惊蛰:[23,15], 天海倒悬:[61], 镜锁:[6,8],
     剑雨:[16], 万剑归一:[65], 流星斩:[20], 飞花逐月:[32,16],
     星火:[39], 烛照九天:[49,20],
-    勾魄:[0,31], 幽都禁足:[16,20], 吹灯:[21,12], 长街引魂:[0,38],
+    勾魄:[0,31], 幽都禁足:[16,20], 吹灯:[21,12], 长街引魂:[22,16],
     撞煞:[28], 断前尘:[26,25], 瞑目:[10,14], 纸鸢索魂:[0,38],
-    抢食:[0,8], 饕餮:[0,40], 点卯:[0,42], 生死簿:[30,60],
+    抢食:[0,8], 饕餮:[0,40], 点卯:[0,42], 生死簿:[48,42],
     牵魂:[8,10], 散场:[0,38], 开锣:[20], 末场:[45],
     鬼市巡更:[29,30], 拘魄:[17,22]
   };
@@ -148,7 +148,7 @@
     if(p.mental&&!b.immune)effects.push('精神 +1');
     return effects.join(' · ');
   }
-  const active=(mark,el)=>mark&&!mark.hits&&mark.time>stack.lock-marks[el].duration+1e-8;
+  const active=(mark,el)=>mark&&!mark.hits&&!mark.cleansed&&mark.time>stack.lock-marks[el].duration+1e-8;
   function status(e){
     const labels=[e.mindLock>1?'失神':e.mindHits?'精神 '+e.mindHits+'/3':''];
     for(const el in e.elementMarks){
@@ -157,8 +157,11 @@
       else if(active(mark,el))labels.push(marks[el].name);
     }
     if(e.hexTime>0&&!labels.includes('寒霜'))labels.push('攻速降低');
+    if(e.rootTime>0)labels.push('定身 '+e.rootTime.toFixed(1)+'秒');
+    if(e.threadTime>0)labels.push(e.threadDelay>0?'牵丝 · '+e.threadDelay.toFixed(1)+'秒后可转魂':'可转魂 '+e.threadTime.toFixed(1)+'秒');
+    if(e.soulTime>0)labels.push('丧钟 · 无需挂丝 '+e.soulTime.toFixed(1)+'秒');
     if(e.slowTime>0&&!labels.includes('沉重'))labels.push('减速');
-    if(e.surgeTime>0)labels.push('反击');
+    if(e.surgeTime>0)labels.push('疾行 '+e.surgeTime.toFixed(1)+'秒');
     if(e.beaconTime>0)labels.push('破云标记');
     if(e.silenceTime>0)labels.push('禁法');
     return labels.filter(Boolean).join(' · ');

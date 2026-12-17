@@ -150,7 +150,17 @@ test('all 48 promoted units apply their signature and one call only on a success
     const target=scope==='self'?u:scope==='nearby'?ally:scope==='repairs'?fort:foe;
     switch(action){
       case 'ready':assert.equal(target.attackCd,0);break;
-      case 'focus':assert.ok(u.cd<=10-value);break;
+      case 'focus':
+        if(d.advanced.sidereal){
+          assert.equal(u.cd,10);
+          const wave=s.sidereals[0];
+          assert.equal(wave.until,s.time+3);
+          s.time=wave.until;
+          assert.equal(s._siderealStep(wave),false);
+          assert.equal(wave.mode,'second');
+        }
+        assert.equal(u.cd,10-value);
+        break;
       case 'purify':assert.equal(ally.silenceTime+ally.hexTime+ally.slowTime,0);break;
       case 'cleanse':assert.equal(ally.hexTime+ally.slowTime,0);assert.ok(u.cd<=10-value);break;
       case 'ward':assert.ok(target.guard>=value/100,d.name);break;

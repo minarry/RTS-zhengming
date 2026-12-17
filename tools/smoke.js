@@ -17,7 +17,7 @@ const el=(k='',tag='')=>{
   const attr=n=>tag.match(new RegExp(n+'="([^"]*)"'))?.[1]||'';
   const canvases=[],children=[],fields=[];
   Object.assign(o,{id:k,style:{setProperty(){}},focus(){},children,dataset:dataset(tag),hidden:tag.includes('hidden'),checked:tag.includes('checked'),value:attr('value'),classList:{toggle(){},add(){}},
-    addEventListener(){},replaceChildren(...items){children.splice(0,children.length,...items)},setAttribute(){},setPointerCapture(){},removeAttribute(){},offsetHeight:k==='bar'?57:160,querySelector(){return el('time')},
+    addEventListener(){},replaceChildren(...items){children.splice(0,children.length,...items)},setAttribute(){},setPointerCapture(){},removeAttribute(){},offsetHeight:k==='bar'?57:160,querySelector(s){return s==='[data-field]'?fields[0]||null:el('time')},
     append(n){children.push(n)},remove(){},insertAdjacentHTML(){},click(){this.onclick?.({target:this})},getBoundingClientRect(){return {left:0,top:0,width:k==='drawing'?1024:870,height:660}},
     querySelectorAll(s){return s==='[data-field]'?fields:s==='canvas[data-pic]'?canvases:children.filter(n=>n.dataset.tool!=null)}});
   if(k)elements[k]=o;

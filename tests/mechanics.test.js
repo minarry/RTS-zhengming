@@ -163,10 +163,13 @@ test('conditional melee charges, finishing hits, guard penetration and structure
     s.time = 2.4;
     assert.equal(strike(s,a,t), a.damage);
     s.time = 5;
-    assert.equal(strike(s,a,t), Math.round(a.damage * multiplier));
+    // A horse has to leave the last strike position. Beast pounce
+    // still uses the original 2.5 second recovery.
+    const repeat=type==='vanguard'?a.damage:Math.round(a.damage * multiplier);
+    assert.equal(strike(s,a,t), repeat);
     a.lastStrike=1.6;
     s.time=4.1;
-    assert.equal(strike(s,a,t), Math.round(a.damage * multiplier));
+    assert.equal(strike(s,a,t), repeat);
     s.time=6.55;
     assert.equal(strike(s,a,t), a.damage);
   }
@@ -475,7 +478,7 @@ test('invalid focus falls back to visible enemies, never to a hidden unit', () =
   }
 });
 
-test('focus preserves structure priority and lowest-health execution', () => {
+test('autocast keeps structure priority, manual siege and execution respect direct attack orders', () => {
   const s=arena(0), a=spawn(s,'heavy'), v=spawn(s,'vanguard');
   const wall=target(s,21,20,'tower'), base=target(s,25,20,'house'), u=target(s,22), low=target(s,22,21);
   const focus=(actor,t)=>assert.equal(s.command(0,{type:'attack',ids:[actor.id],target:t.id}),'');
@@ -484,12 +487,23 @@ test('focus preserves structure priority and lowest-health execution', () => {
   assert.equal(base.hp,898);
   a.cd=0;
   focus(a,u);
-  s._cast(a,'skill');
+  assert.equal(s._cast(a,'skill',true),'');
   assert.equal(wall.hp,898);
+  assert.equal(u.hp,1000);
+  a.cd=0;
+  assert.equal(s._cast(a,'skill'),'');
+  assert.equal(wall.hp,898);
+  assert.ok(u.hp<1000);
+  const afterSiege=u.hp;
   {s._xp(v,280);assert.equal(s.command(0,{type:"promote",ids:[v.id]}),"");}
   low.hp=200;
   focus(v,u);
   s._cast(v,'advanced');
+  assert.equal(low.hp,200);
+  assert.equal(u.hp,afterSiege-(42+16));
+  v.advancedCd=0;
+  s.command(0,{type:'hold',ids:[v.id]});
+  s._cast(v,'advanced');
   assert.equal(low.hp,200-Math.round(2*(42+16)));
-  assert.equal(u.hp,1000);
+  assert.equal(u.hp,afterSiege-(42+16));
 });

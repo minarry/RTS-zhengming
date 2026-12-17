@@ -53,13 +53,26 @@ for(const [race,r] of DATA.races.entries()){
         assert.equal(sim._cast(hero,'advanced'),'',label);
         assert.equal(hero.lastUltimate,sim.time);
         assert.equal(hero.advancedCd,sim.skillCooldown(hero,'advanced'));
-        assert.match(sim._cast(hero,'advanced'),/冷却/);
-        const seals=sim.effects.filter(f=>f.type==='signature'&&f.action===action);
-        assert.ok(seals.length>0,label);
+        assert.match(sim._cast(hero,'advanced'),d.advanced.lotus?/金身起势中/:/冷却/);
+        if(d.advanced.lotus){
+          assert.equal(hero.lotus.ready,sim.time+d.advanced.lotus.delay);
+          assert.equal(hero.lotus.extra,0);
+          assert.equal(hero.advancedCd,sim.skillCooldown(hero,'advanced'));
+        }
         assert.ok(sim.effects.some(f=>f.type==='combo'&&f.command),label);
         assert.equal(sim.effects.filter(f=>f.type==='advanced').length,1);
+        if(d.advanced.sidereal){
+          assert.equal(hero.cd,12);
+          assert.ok(!sim.effects.some(f=>f.type==='signature'));
+          for(const t of [...allies,...foes,far]){t.order={type:'hold'};t.attackCd=10}
+          for(let i=0;i<60;i++)sim.step();
+          assert.ok(!sim.effects.some(f=>f.command));
+          assert.ok(Math.abs(allies[3].cd-9)<1e-8);
+        }
+        const seals=sim.effects.filter(f=>f.type==='signature'&&f.action===action);
+        assert.ok(seals.length>0,label);
         const targets=seals.map(f=>sim.get(f.target));
-        const expected={repairs:[house],nearby:allies.slice(0,3),self:[hero],
+        const expected={repairs:[house],nearby:allies.slice(0,3),passage:allies.slice(0,3),self:[hero],
           pulse:foes.slice(0,3),impact:foes.slice(0,3),hits:foes.filter(t=>t.hp<1500)}[scope];
         assert.deepEqual(targets.map(t=>t.id).sort(),expected.map(t=>t.id).sort(),label);
         assert.ok(!targets.includes(far));
@@ -77,7 +90,7 @@ for(const [race,r] of DATA.races.entries()){
               if(action==='purify')assert.equal(t.silenceTime,0,label);
               else assert.ok(t.cd<=12-value,label);
               break;
-            case 'focus':assert.ok(t.cd<=12-value,label);break;
+            case 'focus':assert.ok(Math.abs(t.cd-(12-value-(d.advanced.sidereal?3:0)))<1e-8,label);break;
             default:assert.ok(t[action]>=value,label);
           }
         }

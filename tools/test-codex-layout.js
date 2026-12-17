@@ -52,6 +52,13 @@ const path=require('node:path');
                 const expected=[d.heroTitle,e.name,e.baseDesc,e.callDesc,e.signature.name,e.signature.desc];
                 if(e.parts)expected.push(Affinity.describe(e.parts));
                 if(!expected.every(s=>text.includes(s)))errors.push(name+' missing E');
+                if(e.tactic){
+                  const field=$('entry').querySelector('[data-field]');
+                  field.click();validate('entry',name+'/阵法');
+                  if(![e.tactic.desc,e.tactic.counter,e.tactic.advice].every(s=>$('entry').innerText.includes(s)))errors.push(name+' missing tactic');
+                  field.click();
+                  if(!$('entry').innerText.includes(e.callDesc))errors.push(name+' lost E');
+                }
               }
             }
           }

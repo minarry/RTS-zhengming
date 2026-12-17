@@ -109,6 +109,226 @@ function combat(g,e,d){
 function status(g,e){
   const zone=e.air||e.building||e.wild?null:Lands.zoneAt(g.sim.map,e);
   const a=[Affinity.status(e)];
+  if(e.race===2&&e.type==='worker'&&e.team===g.team&&e.level<4)
+    a.unshift('凝露 · 交货 '+(e.dewLoads||0)+'/10 · 含苞救援 +80 经验');
+  for(const f of g.sim.guides||[]){
+    if(f.done||f.source!==e.id&&f.primary!==e.id)continue;
+    const h=g.sim.get(f.source),t=g.sim.get(f.primary);
+    if(!h||!t||g.team!==f.team&&(!g.sim.visible(g.team,h.x,h.y)||!g.sim.visible(g.team,t.x,t.y)))continue;
+    a.unshift('归灯 '+seconds(Math.max(0,f.until-g.sim.time))+' · '+
+      (g.team!==f.team?'拦截伤兵':e===h?'保持驻守':'撤回圈内'));
+  }
+  if(e.rivet&&g.sim.visible(g.team,e.x,e.y)){
+    const f=e.rivet;
+    a.unshift((e.team===g.team?'架弩 · 引射 '+f.targets.length+'/2':'架弩 · 击退大匠')+' '+seconds(Math.max(0,f.until-g.sim.time)));
+  }
+  if(e.race===0&&e.type==='worker'&&e.team===g.team&&e.level<4&&e.mended)
+    a.unshift('手修 '+Math.floor(e.mended)+'/54 · 满后 +120 经验');
+  if((e.watch||e.lamp)&&g.sim.visible(g.team,e.x,e.y)){
+    const f=e.watch||e.lamp;
+    const tag=f.mode==='ward'?'护送 · 可挡 '+(2-f.extra)+' 次':f.mode==='hunt'?'巡更 · 击杀得灯':
+      e.team===g.team?'得灯 · Q 追击或 M 护送':'已得灯';
+    a.unshift(tag+' '+seconds(f.until-g.sim.time));
+  }
+  if(e.team===g.team&&e.lampDebt>g.sim.time)a.push('击杀不缩时 '+seconds(e.lampDebt-g.sim.time));
+  for(const f of g.sim.floods||[]){
+    const h=g.sim.get(f.source);
+    if(f.done||!h||!g.sim.visible(g.team,h.x,h.y)||!g.sim.visible(g.team,f.x,f.y))continue;
+    if(e===h&&f.team===g.team)a.unshift('分潮 '+seconds(f.until-g.sim.time)+' · 可横移转向');
+    else if(e.team===g.team&&f.team!==g.team&&!e.air&&!e.building&&e.type!=='worker'&&
+        g.sim.floodOffset(h,f,e).gap<=DATA.races[1].defs.avatar.advanced.flood.width+1e-9)
+      a.unshift('分潮 '+seconds(f.until-g.sim.time)+' · 横移躲开');
+  }
+  const star=g.sim.zeniths?.find(f=>!f.done&&f.primary===e.id);
+  if(star&&g.sim.visible(g.team,e.x,e.y)){
+    const guard=g.sim.zenithCover(e,DATA.races[2].defs.avatar.advanced.zenith,g.team);
+    a.unshift('孤星 '+seconds(star.until-g.sim.time)+' · '+(guard?'已有接应':e.team===g.team?'靠近普通战兵':'未见接应'));
+  }
+  if(e.draftUntil>g.sim.time&&e.team===g.team)a.unshift('借风 · M 移动 +40% '+seconds(e.draftUntil-g.sim.time));
+  const wing=g.sim.wingcuts?.find(f=>!f.done&&f.primary===e.id);
+  if(wing&&g.sim.visible(g.team,e.x,e.y))a.unshift('衔焰 '+seconds(wing.until-g.sim.time)+
+    (e.team===g.team?' · 远离普通地兵':' · 暂缓集火'));
+  if(e.type==='worker'&&e.race===1&&g.sim.visible(g.team,e.x,e.y)){
+    if(e.team===g.team&&e.level<4)a.unshift('筑巢 · 完工 +70'+(e.scaleLearned?'':' · 首次留印 +70'));
+    const f=g.sim.scaleMark(e);
+    if(f)a.unshift('卷鳞留印 '+seconds(e.guardTime)+(e.team===g.team?' · 返震消耗卷鳞':' · 离开地印'));
+    if(e.surgeTime&&!e.hero)a.unshift('追猎撤工 · 移速 +25% '+seconds(e.surgeTime));
+  }
+  if(e.paperKeeper&&e.team===g.team&&e.level<4)a.unshift('掌栈 · 向寄魂栈交货 +7 经验');
+  if(e.patchUntil>g.sim.time&&e.team===g.team)a.unshift('可补栈 '+seconds(e.patchUntil-g.sim.time));
+  if(e.sealUntil>g.sim.time&&g.sim.visible(g.team,e.x,e.y))a.unshift('封普攻 '+seconds(e.sealUntil-g.sim.time)+(e.silenceTime>0?' · 禁法，仍可移动':' · 仍可移动施法'));
+  if(e.paperGate&&g.sim.visible(g.team,e.x,e.y))a.unshift('纸门 '+e.paperGate.targets.length+'/2 · '+seconds(e.paperGate.until-g.sim.time)+
+    (e.team===g.team?' · 交货买路':' · 断货或退出圈外'));
+  if(e.lotus&&g.sim.visible(g.team,e.x,e.y))a.unshift('蓄莲 '+e.lotus.extra+'/'+e.lotus.cap+' · '+seconds(e.lotus.until-g.sim.time)+
+    (e.team===g.team?' · 再按 E 交盾还愿':' · 改打后排'));
+  if(e.petals&&e.level<4&&e.team===g.team)a.unshift('护众经验 '+e.petals+'/3 次');
+  if(e.suture)a.unshift('留针 '+seconds(e.suture.until-g.sim.time)+' · '+
+    (e.team!==g.team?'拉开等针失效':e.guardTime>0?'普攻封脉或撤回复诊':'撤回国手身边复诊'));
+  if(e.liftTime>0)a.unshift('换肩 · 移速 +60% '+seconds(e.liftTime));
+  if(e.smokeUntil>g.sim.time)a.unshift('熏目 '+seconds(e.smokeUntil-g.sim.time)+' · 仍可对地和施法');
+  if(e.bonesSpent)a.unshift('碎骨已用 · 阵亡仍可触发丧钟');
+  if(e.biteUntil>g.sim.time)a.unshift('天狗普攻暂不能再禁法 '+seconds(e.biteUntil-g.sim.time));
+  if(!e.air&&!e.building)for(const f of g.sim.lavaCuts||[]){
+    if(f.done||!g.sim.visible(g.team,f.x,f.y))continue;
+    if(f.source===e.id)a.unshift(f.ready>g.sim.time?'截流预警 · '+seconds(f.ready-g.sim.time):
+      '截流 · 余 '+seconds(f.until-g.sim.time)+' · 命中 '+f.targets.length+' 人');
+    else if(f.team!==e.team&&g.sim.inLava(f,e)&&!f.touched.includes(e.id))
+      a.unshift(f.ready>g.sim.time?'截流预警 · '+seconds(f.ready-g.sim.time)+' · 前穿或后撤':'截流 · 离开火线');
+  }
+  if(e.ram&&g.sim.visible(g.team,e.x,e.y)){
+    const phase=e.ram.ready>g.sim.time?'蓄力 '+(e.ram.ready-g.sim.time).toFixed(1)+' 秒':'突进中';
+    a.unshift('冲关 · '+phase+(e.team===g.team?' · 移动可取消':' · 横移或挡路'));
+  }else if(e.team===g.team&&e.race===0&&e.type==='titan'&&e.level<4){
+    const c=g.defs.titan.brunt,n=e.brunt||0;
+    a.push(n>=c.limit*c.step?'承锋 · 已得 '+c.limit*c.xp+' 经验':
+      '承锋 '+n%c.step+'/'+c.step+' · '+Math.floor(n/c.step)+'/'+c.limit+' 次');
+  }
+  for(const f of g.sim.edicts){
+    if(f.done||!g.sim.visible(g.team,e.x,e.y))continue;
+    const timer='勾名 '+(f.until-g.sim.time).toFixed(1)+' 秒 · '+f.targets.length+'/2 ';
+    if(e.id===f.primary)a.unshift(timer+(e.team===g.team?'退离大判 10 格':'普通兵主击'));
+    else if(e.id===f.source&&e.team===g.team)a.unshift(timer+'保持视野');
+    else if(e.team===g.team&&f.team===e.team&&f.targets.some(t=>t.id===e.id))a.unshift(timer+'已落笔');
+  }
+  for(const f of g.sim.blades){
+    if(f.done||!g.sim.visible(g.team,e.x,e.y)||!g.sim.visible(g.team,f.x,f.y))continue;
+    const timer='分锋 '+(f.until-g.sim.time).toFixed(1)+' 秒 · ';
+    if(e.id===f.source)a.unshift(timer+'保持视野');
+    else if(e.id===f.primary)a.unshift(timer+'战兵进圈挡剑');
+    else if(e.team===1-f.team&&!e.building&&e.type!=='worker'&&Math.hypot(e.x-f.x,e.y-f.y)<=f.radius+1e-9)
+      a.unshift(timer+'可挡剑，撤出 3 格避开');
+  }
+  for(const f of g.sim.eclipses){
+    if(f.done||!g.sim.visible(g.team,e.x,e.y))continue;
+    const timer='传啸 '+(f.until-g.sim.time).toFixed(1)+' 秒 · ';
+    if(e.id===f.source)a.unshift(timer+(e.team===g.team?'保持存活':'击倒兽皇可中断'));
+    else if(f.riders.includes(e.id)&&!e.hero)a.unshift(timer+(e.team===g.team?'靠近敌方法师或英雄':'法师拉开 3 格'));
+  }
+  for(const f of g.sim.sidereals){
+    const h=g.sim.get(f.source);
+    if(f.done||!h||!g.sim.visible(g.team,h.x,h.y))continue;
+    const timer='换阵 '+(f.until-g.sim.time).toFixed(1)+' 秒 · ';
+    if(f.team!==g.team){
+      if(e===h)a.unshift(timer+'集火或禁法');
+      continue;
+    }
+    if(e===h){
+      const fresh=g.sim.siderealGroup(h,f).filter(t=>!f.riders.includes(t.id)).length;
+      a.unshift(timer+(h.silenceTime?'禁法中':'新到 '+fresh+' 人'));
+    }else if(e.team===f.team&&!e.building&&e.type!=='worker'&&Math.hypot(h.x-e.x,h.y-e.y)<=f.radius+1e-9)
+      a.unshift(timer+(g.sim.siderealTargets(h,f).includes(e)?'可接移星':f.riders.includes(e.id)?'留队续速':'第二轮接应'));
+  }
+  for(const f of g.sim.finales){
+    if(f.done||!g.sim.visible(g.team,f.x,f.y))continue;
+    const inside=Math.hypot(e.x-f.x,e.y-f.y)<=f.radius+1e-9;
+    const timer='留骨 '+seconds(f.until-g.sim.time)+' · ';
+    if(f.team!==g.team&&e.team===g.team&&inside)a.unshift(timer+'快离开骨圈');
+    if(f.team===g.team&&e.id===f.source)a.unshift(timer+(!g.sim.finalePartner(f)?'缺普通地兵':inside?'撤出或留阵':'接应就位'));
+    if(f.team===g.team&&e.team===g.team&&inside&&!e.hero&&!e.air&&e.type!=='worker')a.unshift(timer+'留在圈内接应');
+  }
+  for(const f of g.sim.bulwarks)if(f.resolved==null&&f.source===e.id&&g.sim.visible(g.team,e.x,e.y)){
+    const wait=g.sim.time<f.ready;
+    a.unshift('担山 '+(wait?'预警 '+seconds(f.ready-g.sim.time):'余 '+(f.cap-f.targets.length)+' 次 · '+seconds(f.until-g.sim.time))+
+      (e.team===g.team?' · 挡在普通地兵前':' · 绕侧或改用技能'));
+  }
+  for(const f of g.sim.swoops){
+    const left=seconds(f.until-g.sim.time);
+    if(e.id===f.source&&e.team===g.team)a.unshift('熏目 '+left+' · 侧飞形成 60° 夹角');
+    if(f.marked.includes(e.id)&&g.sim.visible(g.team,e.x,e.y))
+      a.unshift('熏目预警 '+left+(e.team===g.team?' · 退开或解灼烧':' · 让地兵靠近'));
+  }
+  if(e.breachUntil>g.sim.time)a.unshift('封垒 · 停修停火 '+seconds(e.breachUntil-g.sim.time));
+  for(const f of g.sim.breaches){
+    if(f.done||!g.sim.visible(g.team,f.x,f.y))continue;
+    const left=seconds(f.until-g.sim.time);
+    if(e.id===f.source&&e.team===g.team)a.unshift(f.name+' '+left+(f.fort?' · 等地兵击楼':' · 已拦 '+f.targets.length+'/'+f.cap));
+    if(f.fort&&e.id===f.primary)a.unshift('封垒 '+left+(g.team===e.team?' · 拦下地兵':' · 普攻此楼'));
+    if(!f.fort&&f.team!==e.team&&!e.air&&!e.building&&!e.wild&&e.type!=='worker'&&
+        Math.hypot(f.x-e.x,f.y-e.y)<=f.radius&&!f.targets.some(t=>t.id===e.id))a.unshift('断援 '+left+' · 出圈或改打英雄');
+  }
+  for(const f of g.sim.pursuits){
+    const left=seconds(f.until-g.sim.time);
+    if(e.id===f.target)a.unshift('留影 '+left+(g.team===e.team?' · 守住原位或击退天鸢':' · 移开才会回拉'));
+    if(g.team!==f.team)continue;
+    const cover=g.sim.shadowAlly(g.sim.get(f.source),f,f);
+    if(e.id===f.source)a.unshift('留影 '+left+' · '+(cover?g.defs[cover.type].name+'踩影中':'缺普通地面兵'));
+    if(e.id===cover?.id)a.unshift('踩影中 '+left+' · 守住此地');
+  }
+  for(const f of g.sim.wakes){
+    const left=seconds(f.until-g.sim.time),waiting=g.sim.time<f.ready;
+    if(e.id===f.ally&&g.sim.visible(g.team,e.x,e.y))a.unshift('♪ 接歌 '+left+(e.team===g.team?' · 晋升中断':' · 集火打断'));
+    if(e.id===f.source&&e.team===g.team){
+      const singer=g.sim.wakeSinger(e);
+      if(singer)a.unshift('借歌 · '+g.defs[singer.type].name+' · '+(waiting?'起调 '+seconds(f.ready-g.sim.time):'按 Q '+left+' · 顺延 '+seconds(e.cd)));
+    }
+  }
+  for(const f of g.sim.thunders){
+    if(!g.sim.visible(g.team,f.x,f.y))continue;
+    const left=seconds(f.until-g.sim.time);
+    if(e.id===f.source)a.unshift('分群 '+left+' · 退到队友身后可保住震波');
+    else if(f.primary===e.id)a.unshift('分群震心 '+left+' · 可移动，自身不受推离');
+    else if(e.team!==f.team&&!e.air&&!e.building&&e.type!=='worker'&&Math.hypot(e.x-f.x,e.y-f.y)<=f.radius)
+      a.unshift('分群预警 '+left+' · 撤出震心 2.6 格');
+  }
+  if(e.emberUntil>g.sim.time)a.unshift('火引 '+seconds(e.emberUntil-g.sim.time)+' · 横云延伸 3 格');
+  if(e.skyUntil>g.sim.time)a.unshift('横云 '+seconds(e.skyUntil-g.sim.time)+' · 普攻射程 3，技能如常');
+  const convoy=e.convoy||g.sim.convoys.find(f=>f.source===e.id&&f.riders.some(r=>r.mode==='wait'));
+  if(convoy){
+    const target=g.sim.get(convoy.source);
+    if(target&&g.sim.visible(g.team,target.x,target.y))a.unshift('接驾 '+seconds(convoy.until-g.sim.time)+' · '+
+      (e.team!==g.team?'拦住慢兵':e===target?'回头靠到 2.5 格':'沿路线靠近帝辇'));
+  }
+  if(e.toll)a.unshift('引火 '+seconds(e.toll.until-g.sim.time)+(e.team===g.team?' · 右键点名可绕过引火':' · 自动攻击可能转向黄泉轿'));
+  if(e.plume)a.unshift('接剑 '+seconds(e.plume.until-g.sim.time)+' · 余 '+(e.plume.cap-e.plume.used)+' 剑');
+  if(e.starCut)a.unshift('合练 '+seconds(e.starCut.until-g.sim.time)+(e.team===g.team?' · 远离追击兵':' · 普通战兵主击可助剑魄升级'));
+  const stored=g.sim.plumes.find(f=>!f.done&&f.source===e.id);
+  if(stored)a.unshift('寄剑 '+seconds(stored.until-g.sim.time)+' · 余 '+(stored.cap-stored.used)+' 剑');
+  if(e.brace)a.unshift(e.team===g.team?'推拒待发 · 背靠普通远程兵':'推拒待发 · 从侧后绕入');
+  if(g.sim.tick<e.bracedUntil)a.unshift('推拒保护 '+seconds((e.bracedUntil-g.sim.tick)/20));
+  for(const f of g.sim.bars){
+    if(f.done||e.id!==f.source&&e.id!==f.ally)continue;
+    const other=g.sim.get(e.id===f.source?f.ally:f.source);
+    if(other&&g.sim.visible(g.team,other.x,other.y))a.unshift('合闸 '+seconds(f.until-g.sim.time)+' · '+
+      (e.team===g.team?'可再拦 '+(f.cap-f.spent.length)+' 人':'停步射击或绕开'));
+  }
+  if(e.lure)a.unshift('离间 '+seconds(e.lure.until-g.sim.time)+' · '+(e.team===g.team?
+    '与非机械队友拉开 3.5 格以上或清掉毒火再打':'补毒火，盯住 3.5 格内旁敌'));
+  if(e.forget)a.unshift(e.team===g.team?'还时 · 改打英雄、用技能或先撤开':'还时 · 普攻我方普通战兵将归还战技');
+  if(g.sim.forgets.some(f=>!f.done&&f.ally===e.id))
+    a.unshift(e.team===g.team?'接灯中 · 暂缓晋升，准备再按 Q':'接灯中 · 击杀可打断');
+  for(const f of g.sim.bolts){
+    if(!g.sim.visible(g.team,f.x,f.y))continue;
+    if(e.id===f.relay)a.unshift(e.team===g.team?'引雷接应 · 离落点不超过 4.5 格':'引雷接应 · 击杀可打断');
+    if(e.team!==f.team&&Math.hypot(e.x-f.x,e.y-f.y)<=f.radius&&!e.building)a.unshift('惊蛰将至 · 快出雷圈');
+  }
+  if(e.coil)a.unshift('牵猎 · '+(e.coil.distance?'拖行中':e.team===g.team?'快解毒或拉远':'由普通地面兵接应'));
+  if(g.sim.coils.some(f=>!f.done&&f.anchor===e.id&&e.team===g.team))a.unshift('牵猎接应 · 横移改变拖行方向');
+  if(e.burns?.some(b=>b.power===5&&(b.element==='木'||b.element==='水')&&b.until>g.sim.tick))a.unshift('蛇毒');
+  if(e.feast)a.unshift('分宴 · 阵亡落魂食 '+seconds(e.feast.until-g.sim.time));
+  if(e.scraps?.length)a.unshift('抢食 · '+seconds(Math.max(...e.scraps.map(m=>m.until))-g.sim.time));
+  if(e.thorn)a.unshift((g.sim.time<e.thorn.ready?'留刺预警 ':'迸棘 ')+seconds(e.thorn.until-g.sim.time));
+  if(e.rainbow)a.unshift('问剑 · 余 '+(e.rainbow.limit-e.rainbow.count)+' 挡 '+seconds(e.rainbow.until-g.sim.time));
+  if(e.race===0&&e.type==='vanguard'){
+    const f=e.runUp;
+    const progress=f&&Math.min(f.travel,Math.hypot(f.x-e.x,f.y-e.y));
+    if(!f)a.unshift('冲阵就绪');
+    else if(e.team===g.team)a.unshift('冲阵 '+(Math.floor(progress*10)/10)+'/'+f.distance+' 格');
+    if(e.ride)a.unshift('回马 '+seconds(e.ride.until-g.sim.time));
+  }
+  const flight=g.sim.flights?.[e.team],incoming=g.sim.flights?.[1-e.team];
+  const moon=g.sim.moons?.[e.team];
+  if(moon?.source===e.id&&e.team===g.team){
+    const inReach=Math.hypot(moon.x-e.x,moon.y-e.y)<=moon.reach;
+    const hasRelay=inReach&&g.sim._moonLine(e,moon,moon).relay;
+    a.unshift('回月 '+(moon.until-g.sim.time).toFixed(1)+' 秒 · '+(!inReach?'超距':hasRelay?'有接应':'无接应'));
+  }
+  if(e.turn)a.unshift('回猎 · '+seconds(e.turn.until-g.sim.time));
+  if(e.passage)a.unshift('借道 '+seconds(e.passage.until-g.sim.time)+' · '+(e.team!==g.team?'封堵退路':g.sim.inPassage(e)?'穿阵中':'右键点空地'));
+  if(flight?.source===e.id&&flight.until>g.sim.time)
+    a.unshift('领射 '+flight.spent.length+'/'+flight.limit+' · '+seconds(flight.until-g.sim.time));
+  if(incoming?.targets.includes(e.id)&&incoming.until>g.sim.time)
+    a.unshift('领射目标 '+seconds(incoming.until-g.sim.time));
+  if(e.returnTime>0)a.push('归剑 · 下次 Q 减 '+e.returnBonus+' 秒（余 '+seconds(e.returnTime)+'）');
   for(const [k,label] of [['guardTime','护体'],['furyTime','激励'],['burnTime','灼烧'],['weakTime','虚弱']]){
     if(e[k]>0)a.push(label+' '+seconds(e[k]));
   }
@@ -133,10 +353,10 @@ function fighter(g,e,d){
   const order=e.focus?'交战':orderName[e.order.type]||'待命';
   const rank=e.level+' 级'+(e.hero?' · '+(e.talent?Conquest.talents[e.talent].name:'英雄'):'');
   head(e.hero?d.heroTitle:d.name,rank,own?line(e.hero?'advanced':e.air?'wing':'helm',order):'敌方单位',
-    (e.hero?d.name+' · ':'')+d.desc+'<br>'+d.bodyClass+' · 碰撞半径 '+e.radius+' 格 · 视野 '+g.sim.sightRange(e)+' 格');
+    (e.hero?d.name+' · ':'')+(e.bonesSpent?'碎骨已用，阵亡不再引爆。冥契科技照常生效。':d.desc)+'<br>'+d.bodyClass+' · 碰撞半径 '+e.radius+' 格 · 视野 '+g.sim.sightRange(e)+' 格');
   health(e,!own);
   fill('xp',e.nextXp?e.xp/e.nextXp:1,e.nextXp?e.xp+' / '+e.nextXp:'已满级');
-  hint('xp',rank,e.hero?d.advanced.desc:'击杀和助战可获取经验。4 级起按 I 申请晋升。');
+  hint('xp',rank,e.hero?d.advanced.desc:'击杀和助战可获取经验。4 级起按 I 申请晋升。'+(d.skill.craft&&e.level<4?'<br>'+d.trait:'')+(d.skill.rescueXp&&e.level<4?'<br>'+d.skill.desc:''));
   combat(g,e,d);
   stat('pace',g.sim.moveSpeed(e),'当前移速，单位为格 / 秒。基础值 '+d.speed+'。<br>'+d.bodyClass+' · 碰撞半径 '+e.radius+' 格。',d.speed);
   const standard=(e.air?'飞行':'地面')+(d.antiAir?' · 对空':' · 对地')+' · '+d.pattern;
@@ -226,6 +446,14 @@ function building(g,e,d){
     badge=p.tier+' 级 · 英雄 '+p.heroes+'/'+p.tier+(p.heroCooldowns.length?' · '+g.sim.heroTimers(g.team)[0]+'秒':'');
   }else if(own&&DATA.races[e.race].paths[e.type])badge=['未研习','初阶','专精'][g.p.tech[e.type]];
   else if(prod)badge=e.rally?'已设集结点':'未设集结点';
+  if(e.rivet&&g.sim.visible(g.team,e.x,e.y)){
+    badge='架弩 · '+e.rivet.targets.length+'/2';
+    desc+='<br>'+ (own?'两名普通地兵分别在楼边 5 格普攻敌方地兵引射。':'离开落点，或逼大匠离楼 6 格以上。');
+  }
+  if(e.breachUntil>g.sim.time){
+    badge='封垒 '+seconds(e.breachUntil-g.sim.time)+' · 停修';
+    desc+=' <br>当前工人常规修缮暂停。修复技能、出兵、研习和升级仍可使用。';
+  }
   if(prod)badge='<span class="largeBadge">'+badge+'</span><span class="smallBadge">队列 '+e.queue.length+'/5</span>';
   head(d.name,badge,prod?line('queue','队列 '+e.queue.length+'/5'):line('build',site?'施工中':'建筑'),desc+'<br>视野 '+g.sim.sightRange(e)+' 格');
   health(e,!own);
@@ -272,6 +500,7 @@ const actions={
   silence:['禁法','close','danger'],burn:['灼烧','skill','danger'],slow:['减速','pace','danger'],
   weak:['虚弱','swords','danger'],frost:['寒霜','timer','danger'],break:['破甲','guard','danger'],
   stunned:['失神','timer','danger'],counter:['反击','swords','boost'],guard:['护体','hold','boost'],
+  surge:['疾行','pace','boost'],root:['定身','timer','danger'],
   fury:['激励','rank','boost'],promote:['晋升','advanced','boost']
 };
 function memberAction(g,u){
@@ -280,11 +509,13 @@ function memberAction(g,u){
   if(u.mindLock>1)return 'stunned';
   if(u.burnTime>0)return 'burn';
   if(u.breakTime>0)return 'break';
+  if(u.rootTime>0)return 'root';
   if(u.slowTime>0)return 'slow';
   if(u.hexTime>0)return 'frost';
   if(u.weakTime>0)return 'weak';
   if(u.guardTime>0)return 'guard';
-  if(u.surgeTime>0||g.sim.canCounter(u))return 'counter';
+  if(g.sim.canCounter(u))return 'counter';
+  if(u.surgeTime>0||u.liftTime>0||u.closingTick===g.sim.tick)return 'surge';
   if(u.furyTime>0)return 'fury';
   if(!u.hero&&u.level>=4&&!g.sim.promoteError(u))return 'promote';
   if(u.focus)return 'fight';
@@ -302,7 +533,7 @@ function memberHint(g,u){
     const state=status(g,u);
     note=(u.hero?d.heroTitle+' · ':'')+u.level+' 级 · '+Affinity.label(d)+' · '+
       (u.focus?'交战':orderName[u.order.type]||'待命')+(state?'<br>'+state:'')+
-      '<br>'+skill('Q',d.skill,u.cd)+(u.hero?'<br>'+skill('E',d.advanced,u.advancedCd):'');
+      '<br>'+skill('Q',d.skill,u.wake?g.sim.songDelay(u):u.cd)+(u.hero?'<br>'+skill('E',d.advanced,u.advancedCd):'');
   }
   return '<strong>'+d.name+'　'+hp(u)+'</strong><p>'+note+'<br>点击单选并定位，Ctrl 选同类，Shift 移出。</p>';
 }

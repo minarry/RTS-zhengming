@@ -248,12 +248,12 @@ function describe(id,a,v){
       return open(title+'已晋升。按 L 选择'+(d[pending.type].range>2?'破军，提高伤害并延长远程普攻射程。':'金身减少承伤，或选统御提高周围友军攻速。')+'每名英雄只能选一次。','学习天赋','learnTalent');
     }
     case 'ult':{
-      if(!veteran)return quick('4 级起按 I 晋升。成功释放 E 会从英雄身边发出号令。'+path.name+'初阶增强「'+path.call.name+'」，二阶覆盖 5 格、最多 8 人。','army','选全军',mark);
+      if(!veteran)return quick('4 级起按 I 晋升。释放 E 会自动发令。'+path.name+'初阶增强「'+path.call.name+'」，专精扩大范围和人数。','army','选全军',mark);
       const act=d[veteran.type].advanced;
       const branch=pre.paths[act.branch],rank=p.tech[act.branch],call=branch.call;
       const scope=race===1&&act.branch==='shrine'?'名可见敌兵':'名己方战兵（含自己）';
-      const radius=rank===2?'5 格内最多 8':'4 格内最多 6';
-      return pick('选'+d[veteran.type].name+'按 E「'+act.name+'」，联动'+branch.name+'号令「'+call.name+'」。'+radius+scope+'，'+call.effect+'。'+(rank?'已增强，':'初阶后')+call.bonus+'。','选英雄',veteran,highlight('advanced'));
+      const range=DATA.orderRange(act,rank),radius=act.centerLabel+' '+range.radius+' 格内最多 '+range.cap;
+      return pick('选'+d[veteran.type].name+'按 E「'+act.name+'」，联动'+branch.name+'号令「'+call.name+'」。'+radius+scope+'，'+act.orderEffect[rank?1:0]+'。','选英雄',veteran,highlight('advanced'));
     }
     case 'research':{
       if(p.tier<2)return upgrade('流派建筑和初阶研习需要二级主城。');

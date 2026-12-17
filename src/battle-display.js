@@ -1,36 +1,56 @@
-// Fullscreen is session-owned. Menus use the native cursor. With pointer lock
-// the browser only supplies relative motion, so hit-test a bounded game cursor.
+// Fullscreen and pointer lock are independent. Keep the OS cursor on every
+// display unless the player explicitly asks the browser for relative input.
 (() => {
 'use strict';
 const {$,toast}=UI, arena=$('arena'), cursor=$('battlePointer');
 let match=null, autoFull=false, entering=false, waiting=false, wanted=false;
 let pending=false, releasing=false, relock=false, confirmLock=false;
 let shown=false, hover=null, press=null, last=null;
-let x=0,y=0,origin=null;
+let x=0,y=0,origin=null,width=0,height=0;
 const locked=()=>document.pointerLockElement===arena;
 const playing=()=>match?.active()&&!document.hidden&&!$('soundMixer');
 const gesture=()=>!navigator.userActivation||navigator.userActivation.isActive;
 const fine=()=>matchMedia('(any-pointer: fine)').matches;
+function updateEdgeScroll(){
+  // Give multi-display players room to scroll before crossing the seam.
+  if(match)match.scene.wideEdge=!!globalThis.screen?.isExtended&&!shown;
+}
+function hint(){
+  return wanted?'游戏指针 · F8 恢复系统指针':'系统指针 · F8 锁定到战场';
+}
+globalThis.screen?.addEventListener?.('change',updateEdgeScroll);
 // Keep the cursor under the actual mouse when switching to relative motion.
 function remember(e){
-  if(!e.isTrusted)return;
-  if(locked()&&e.pointerType==='mouse'){
+  if(!e.isTrusted||e.pointerType!=='mouse')return;
+  if(locked()){
     // Ignore the frozen native coordinates, including on the HUD.
     e.stopImmediatePropagation();
-  }else if(e.pointerType==='mouse')origin={x:e.clientX,y:e.clientY};
+  }else{
+    origin??={};
+    origin.x=e.clientX;origin.y=e.clientY;
+  }
 }
 for(const type of ['pointermove','pointerdown','pointerup'])addEventListener(type,remember,true);
+function bound(){
+  x=Math.max(0,Math.min(width-1,x));
+  y=Math.max(0,Math.min(height-1,y));
+}
 function place(){
-  x=Math.max(0,Math.min(innerWidth-1,x));
-  y=Math.max(0,Math.min(innerHeight-1,y));
   // Flip the arrow inward at the two trailing edges, keeping its tip visible.
-  const dx=x>innerWidth-22?-1:1,dy=y>innerHeight-26?-1:1;
+  const dx=x>width-22?-1:1,dy=y>height-26?-1:1;
   cursor.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+dx+','+dy+')';
 }
+function resize(){
+  if(!shown)return;
+  width=innerWidth;height=innerHeight;bound();place();
+}
+const routed=['mousemove','mousedown','mouseup','wheel'];
 function reset(){
+  for(const type of routed)removeEventListener(type,route,true);
   if(hover)move(null,{bubbles:false});
   hover=null;press=null;last=null;
   cursor.hidden=true;shown=false;
+  updateEdgeScroll();
   if(match){
     const s=match.scene;
     s.over=s.mapDrag=false;s.drag=s.edgePointer=null;
@@ -66,9 +86,10 @@ document.addEventListener('pointerlockchange',()=>{
   if(locked()){
     if(!playing()||!wanted||!document.hasFocus()){suspend();return}
     shown=true;
-    cursor.hidden=false;place();
+    cursor.hidden=false;resize();updateEdgeScroll();
+    for(const type of routed)addEventListener(type,route,{capture:true,passive:false});
     cursor.classList.remove('hand','aim');
-    if(confirmLock)toast('鼠标已锁定 · F8 释放',2000);
+    if(confirmLock)toast('鼠标已锁定 · F8 恢复系统指针',2000);
     confirmLock=false;
   }else{
     const nativeExit=shown&&!releasing;
@@ -101,17 +122,16 @@ function restore(){
   autoFull=false;
 }
 document.addEventListener('fullscreenchange',()=>{
+  updateEdgeScroll();
   if(!document.fullscreenElement){
     autoFull=false;
     if(shown){wanted=false;suspend()}
   }
 });
 function enter(g){
-  match=g;waiting=confirmLock=false;
-  // Single-display desktops can also opt in with F8. Older browsers may not
-  // expose screen topology, so err on the side of confinement there.
-  wanted=!!arena.requestPointerLock&&fine()&&window.screen?.isExtended!==false;
-  if(!document.documentElement?.requestFullscreen&&!wanted)return;
+  match=g;waiting=confirmLock=wanted=relock=false;
+  updateEdgeScroll();
+  if(document.fullscreenElement||!document.documentElement?.requestFullscreen)return;
   if(!gesture()||!document.hasFocus()){
     waiting=true;
     toast('点击战场进入全屏',3800);
@@ -136,7 +156,9 @@ arena.addEventListener('click',e=>{
   if(waiting){waiting=false;fullscreen()}else lock()
 });
 addEventListener('blur',suspend);
-addEventListener('resize',()=>{if(shown)place()});
+addEventListener('pagehide',suspend);
+addEventListener('focus',updateEdgeScroll);
+addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
 
 // Keep the existing canvas, minimap and command panel handlers as the sole
@@ -154,10 +176,10 @@ function move(el,init){
     for(let old=hover;old&&!old.contains(el)&&old!==arena;old=old.parentElement)
       pointer(old,'pointerleave',exit);
     hover=el;
+    cursor.classList.toggle('hand',!!el?.closest('button,[role="button"],.locate'));
   }
   if(!el)return;
   cursor.classList.toggle('aim',el===$('minimap')||el===$('game')&&!!match.action);
-  cursor.classList.toggle('hand',!!el.closest('button,[role="button"],.locate'));
   pointer(el,'pointermove',init);
 }
 function route(e){
@@ -166,12 +188,13 @@ function route(e){
   if(e.cancelable)e.preventDefault();
   if(!shown||!playing())return;
   if(e.type==='mousemove'){
-    x+=e.movementX;y+=e.movementY;place();
+    x+=e.movementX;y+=e.movementY;bound();
   }
+  // Hit-test before writing the transform, avoiding a forced style flush.
   const el=press?.capture||hit();
   const init={bubbles:true,cancelable:true,clientX:x,clientY:y,button:e.button,buttons:e.buttons,
     altKey:e.altKey,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,view:window};
-  if(e.type==='mousemove'){move(el,init);return}
+  if(e.type==='mousemove'){place();move(el,init);return}
   if(e.type==='wheel'){
     if(!el)return;
     const wheel=new WheelEvent('wheel',{...init,deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode});
@@ -200,7 +223,5 @@ function route(e){
   last={target:down.target,at:now};
   down.target.dispatchEvent(new MouseEvent('click',{...init,detail:twice?2:1}));
 }
-for(const type of ['mousemove','mousedown','mouseup','wheel'])
-  addEventListener(type,route,{capture:true,passive:false});
-UI.BattleDisplay={enter,end,suspend,resume,toggle,fullscreen,restore,locked};
+UI.BattleDisplay={enter,end,suspend,resume,toggle,fullscreen,restore,locked,hint};
 })();

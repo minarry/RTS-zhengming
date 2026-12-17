@@ -24,6 +24,7 @@ class BattleLedger {
     this.opening=sim.players.map((p,t)=>({gathered:p.gathered.slice(),loot:sim.war?.stats[t].loot.slice()||zero()}));
     this.events=[];
     this.records=new Map();
+    this.returnedSkills=new Map();
     this.attackers=new Map();
     this.clashes=[];
     this.active=[];
@@ -54,6 +55,26 @@ class BattleLedger {
     if(!r)return;
     r.level=e.level;
     this.growth(r,'level','升至 '+e.level+' 级');
+  }
+
+  scrap(e,amount,xp){
+    const r=this.records.get(e.id);
+    if(!r)return;
+    r.scrapHp=(r.scrapHp||0)+amount;
+    r.scrapXp=(r.scrapXp||0)+xp;
+    this.growth(r,'scrap','抢食'+(amount?' · 回血 '+amount:'')+(xp?' · 助攻经验 +'+xp:''));
+  }
+
+  rescue(e,t,xp){
+    const r=this.records.get(e.id);
+    if(!r||r.team!==t.team)return;
+    if(e.race===0&&e.type==='mage'){
+      r.aidXp=(r.aidXp||0)+xp;
+      this.growth(r,'rescue','甘霖救急 · '+this.sim._defs(t.team)[t.type].name+'　经验 +'+xp);
+      return;
+    }
+    r.rescueXp=(r.rescueXp||0)+xp;
+    this.growth(r,'rescue','渡魂救急 · '+this.sim._defs(t.team)[t.type].name+'　经验 +'+xp);
   }
 
   event(kind,team,label,where){
@@ -183,6 +204,159 @@ class BattleLedger {
     this.credit(this.nearby(target),r,amount);
   }
 
+  // Keep the caster’s rank at the time of Q, not the final hero flag. The
+  // relay can still be credited when either fighter falls later in the game.
+  relay(e,ally,hits){
+    const r=this.records.get(e.id);
+    if(!r || r.team!==e.team || ally.team!==r.team || !(hits>0))return;
+    (r.relays??=[]).push({time:this.sim.time,hero:!!e.hero,partner:ally.type,hits});
+  }
+
+  ember(e,t){
+    const r=this.records.get(e.id);
+    if(r)(r.embers??=[]).push({time:this.sim.time,target:t.id,hero:!!e.hero});
+  }
+
+  toll(e,building,ally){
+    const r=this.records.get(e.id);
+    if(!r)return;
+    if(!ally){
+      (r.tolls??=[]).push({time:this.sim.time,building:building.id,hero:!!e.hero});
+      return;
+    }
+    const mark=r.tolls?.findLast(x=>x.building===building.id&&x.taken==null);
+    if(!mark)return;
+    mark.taken=this.sim.time;mark.partner=ally.type;
+    this.growth(r,'toll','引火 · 替'+this.sim._defs(e.team)[ally.type].name+'承受一击');
+  }
+
+  charge(e){
+    const r=this.records.get(e.id);
+    if(r)r.charges=(r.charges||0)+1;
+  }
+
+  scatter(e,n){
+    const r=this.records.get(e.id);
+    if(!r)return;
+    r.spines=(r.spines||0)+1;
+    r.sides=(r.sides||0)+n;
+    r.fullFans=(r.fullFans||0)+Number(n===2);
+  }
+
+  // Count only casts that could not have happened on the original clock.
+  rideCast(e){
+    const c=this.records.get(e.id)?.tactics?.at(-1);
+    if(c?.kind==='ride'&&c.amount>0&&c.recast==null&&this.sim.time+1e-8<c.triggered+c.amount)
+      c.recast=this.sim.time;
+  }
+
+  // Count an early follow-up only when the unit actually uses Q before
+  // its former cooldown would have elapsed, even if the hero has fallen.
+  useReturn(e){
+    const c=this.returnedSkills.get(e.id);
+    if(!c)return;
+    if(this.sim.time+1e-8<c.triggered+c.amount)c.recast=this.sim.time;
+    this.returnedSkills.delete(e.id);
+  }
+
+  // One snapshot per cast, including fields that expire without a trigger.
+  // These are annotations. Damage and healing already flow through hit/heal.
+  tactic({source,team,kind,name,started,until,resolved,fort,relay,extra,cancelled,passenger,mode,partner,ally,primary,target,cover,stripped,refundUsed,patients,riders,targets,guide,emberSource},amount=0,count=0){
+    const r=this.records.get(source);
+    if(!r || r.team!==team)return;
+    const casts=r.tactics??=[];
+    let cast=casts.find(c=>c.started===started&&c.kind===kind);
+    if(!cast){
+      cast={kind,name,started,until,amount:0,count:0};
+      casts.push(cast);
+    }
+    cast.amount+=amount;
+    cast.count+=count;
+    if(kind==='rivet')Object.assign(cast,{mode,primary,fort,extra,resolved,targets:targets.map(t=>({...t}))});
+    if(kind==='watchfire')Object.assign(cast,{mode,primary,ally,partner,extra,until,resolved});
+    if(kind==='lamp'||kind==='ram'||kind==='lava'||kind==='lotus'||kind==='paper'||kind==='recoil'||kind==='zenith'||kind==='flood'||kind==='wingcut')Object.assign(cast,{mode,primary,partner,fort,extra,resolved,targets:targets.map(a=>({...a}))});
+    if(kind==='recoil')cast.riders=[...riders];
+    if(kind==='edict')Object.assign(cast,{mode,primary,partner,extra,resolved,targets:targets.map(a=>({...a}))});
+    if(kind==='blade')Object.assign(cast,{mode,primary,fort,extra,resolved,targets:targets.map(a=>({...a}))});
+    if(kind==='eclipse')Object.assign(cast,{mode,resolved,partner,ally,riders:[...riders],targets:targets.map(t=>({...t}))});
+    if(kind==='sidereal')Object.assign(cast,{mode,resolved,extra,riders:[...riders],targets:targets.map(t=>({...t}))});
+    if(kind==='finale')Object.assign(cast,{mode,ally,guide,resolved,targets:targets.map(t=>({...t}))});
+    if(kind==='swoop'||kind==='bulwark')Object.assign(cast,{mode,primary,resolved,targets:targets.map(a=>({...a}))});
+    if(kind==='breach')Object.assign(cast,{mode,primary,partner,fort,ally,guide,resolved,targets:targets.map(a=>({...a}))});
+    if(kind==='pursuit')Object.assign(cast,{mode,primary,target,partner,ally,guide,cover:!!cover,resolved});
+    if(kind==='wake')Object.assign(cast,{mode,primary,ally,partner,resolved,extra:extra||0,targets:targets?.map(a=>({...a}))||[]});
+    if(kind==='thunder')Object.assign(cast,{mode,primary,targets:targets.map(a=>({...a}))});
+    if(kind==='skyway'){
+      Object.assign(cast,{mode,primary,guide,targets:targets.map(a=>({...a}))});
+      if(mode==='start'&&guide==='火引'){
+        const key=emberSource;
+        const mark=this.records.get(key)?.embers?.findLast(a=>a.target===primary);
+        if(mark)mark.used=started;
+      }
+    }
+    if(kind==='convoy'){
+      cast.mode=mode;
+      cast.riders=riders.map(r=>({...r}));
+    }
+    if(kind==='plume'){
+      cast.partner=partner;cast.ally=ally;
+      if(mode!=='swing'||cast.mode==='start')cast.mode=mode;
+      if(mode==='swing')(cast.swings??=[]).push({time:this.sim.time,target:primary,amount});
+    }
+    if(kind==='bar'){
+      cast.partner=partner;
+      cast.mode=mode;
+      if(mode==='stop')(cast.stops??=[]).push({time:this.sim.time,target:primary});
+    }
+    if(kind==='lure'||kind==='coil'||kind==='bolt'||kind==='forget')Object.assign(cast,{mode,primary,partner});
+    if(kind==='forget'&&mode==='refund'){
+      cast.triggered=this.sim.time;
+      this.returnedSkills.set(ally,cast);
+    }
+    if(kind==='suture'){
+      if(!mode)Object.assign(cast,{patients,visits:[]});
+      else cast.visits.push({mode,partner,amount,time:this.sim.time});
+    }
+    if(kind==='feast'){
+      if(!mode)Object.assign(cast,{drops:0,denied:0,expired:0,wasted:0,saved:0,guests:[]});
+      if(mode==='drop'){
+        cast.drops++;
+        cast.lastDrop=this.sim.time;
+      }
+      if(mode==='deny')cast.denied++;
+      if(mode==='expire')cast.expired++;
+      if(mode==='eat'){
+        cast.guests.push(partner);
+        if(!amount&&!refundUsed)cast.wasted++;
+        cast.saved+=refundUsed;
+      }
+    }
+    if(kind==='rainbow'){
+      cast.primary=primary;cast.mode=mode;cast.stripped=stripped;
+      if(!count)cast.killed=this.records.get(primary)?.died===started;
+      if(partner)(cast.protected??=[]).push(partner);
+    }
+    if(kind==='thorn'){
+      cast.primary=primary;cast.mode=mode;
+      if(partner){cast.partner=partner;cast.triggered=this.sim.time}
+    }
+    if(kind==='ride'){
+      cast.mode=mode;
+      if(!count)cast.killed=this.records.get(primary)?.died===started;
+      else{cast.partner=partner;cast.triggered=this.sim.time}
+    }
+    if(kind==='passage'&&count)(cast.moved??=[]).push(passenger);
+    // The wolf switches targets once per E, even when nobody needs cleansing.
+    if(kind==='turn'&&count)cast.triggered=this.sim.time;
+    // A completed return can cross no enemies. Keep it distinct from an
+    // interrupted cast without holding on to the field or its unit objects.
+    if(kind==='moon'){
+      cast.resolved=!!resolved;
+      if(cancelled)cast.cancelled=cancelled;
+      if(resolved){cast.relay=relay;cast.extra=extra}
+    }
+  }
+
   hit(source,target,amount){
     const b=this.engage(target,amount),r=this.records.get(source.id);
     const dead=target.hp<=0,now=this.sim.time;
@@ -294,6 +468,18 @@ class BattleLedger {
         type[k]+=r[k];
       }
       if(r.building)continue;
+      for(const c of r.tactics||[])if((c.kind==='thorn'||c.kind==='rainbow')&&c.mode==='mark'){
+        const died=this.records.get(c.primary)?.died;
+        if(died!=null&&died<c.until&&(r.died==null||died<r.died))c.mode='lost';
+        else if(r.died!=null&&r.died<c.until)c.mode='interrupted';
+        else if(this.sim.time>=c.until)c.mode='expired';
+      }
+      for(const c of r.tactics||[])if(c.kind==='passage'&&c.moved&&this.sim.time>=c.until){
+        c.remaining=c.moved.filter(id=>{
+          const a=this.records.get(id);
+          return a&&(a.died===null||a.died>c.until);
+        }).length;
+      }
       team.units.push(r);
       if(r.hero)team.heroes.push(r);
       if(r.score>0 && (!team.best || r.score>team.best.score))team.best=r;

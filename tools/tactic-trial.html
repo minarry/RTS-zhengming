@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英雄阵法试演 · 九州争鸣</title>
+<style>
+:root{color-scheme:dark;--gold:#f3d69b;--jade:#7de3c8;--red:#ff9e87;--edge:#ba9c613f;--serif:STZhongsong,'Noto Serif SC',SimSun,serif}
+*{box-sizing:border-box}body{margin:0;background:#061519;color:#d5e4de;font:14px/1.6 'Microsoft YaHei UI',sans-serif;font-variant-numeric:tabular-nums}
+body:before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#05191e42,#061519e6 53%,#061519),linear-gradient(90deg,#021319dd,#15212622),url("data:image/webp;base64,/*ART*/") top center/cover}
+main{max-width:1350px;margin:auto;padding:clamp(10px,2vw,28px)}h1,h2,p{margin:0}h1,h2{font-family:var(--serif);color:#fff2cd;letter-spacing:.1em}h1{font-size:clamp(24px,3vw,36px)}h2{font-size:20px}
+header,nav,.bar,section,article>div,.line,#reserve{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;gap:12px;margin:0 0 16px}small{letter-spacing:.35em;color:var(--gold)}nav{gap:3px;padding:4px;background:#06191ed9;border:1px solid var(--edge)}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:#dfb771}button,select{background:#0e2b30;border:1px solid #64888288;padding:7px 13px;border-radius:2px}
+button:hover:not(:disabled),select:hover{border-color:var(--gold);color:#fff7ca}button:disabled{opacity:.55;cursor:default}nav button{border-color:transparent;background:none;padding:8px 20px}
+button[aria-pressed=true],#fire{border-color:#cfad6e;color:var(--gold);background:#493825}
+section{padding:12px 16px;background:#071e23eb;border:1px solid var(--edge)}section label{display:inline-flex;gap:6px;align-items:center}#reserve[hidden]{display:none}input[type=range]{width:120px}output,#clock{color:var(--gold);min-width:50px}
+#brief{padding:12px 0;color:#e9e9d4}#offLabel{margin-left:auto;color:#c8cbbf}.boards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+article{min-width:0;background:#081d21f5;border:1px solid #b4955c70;box-shadow:0 10px 24px #0003}
+article>div{padding:10px 14px;justify-content:space-between;gap:5px}.stamp{color:#f8d08b;border:1px solid #cb985a7a;line-height:1;padding:4px 5px;font:15px var(--serif)}
+canvas{width:100%;height:clamp(225px,42vh,410px);display:block;background:radial-gradient(ellipse at center,#193938,#0a2227);border-block:1px solid var(--edge)}
+b,.cast{color:var(--gold);font-weight:500}.ally{color:var(--jade)}.enemy{color:var(--red)}.life{font-size:13px}.line{flex-wrap:nowrap}.state{margin-left:auto}.note{color:#afc4c1}
+.bar{margin:14px 0;gap:8px}.bar button{min-width:85px}#go{background:linear-gradient(#ffdf9e,#d6a864);border-color:#ffdf94;color:#201e17;font-weight:700;min-width:115px}
+#go:hover{filter:brightness(1.1)}progress{accent-color:#69c3ad;height:7px;flex:1;min-width:35px}#tip{min-height:45px;padding:10px 14px;border-left:2px solid #dfbc77;background:#173033af}
+footer{color:#9bafac;margin-top:12px;font-size:12px}kbd{border:1px solid #cdaf72a1;font-family:inherit;padding:0 5px}select{max-width:100%}
+@media(max-width:900px){nav button{padding:6px 10px}article>div{padding:8px}h2{font-size:17px}#offLabel{margin:0}section{padding:8px}body{font-size:13px}.boards{gap:8px}}
+@media(max-width:720px){.boards{grid-template-columns:1fr}canvas{height:clamp(148px,44vw,260px)}header{margin-bottom:8px}#brief{padding:7px 0}nav{flex:1}nav button{flex:1;padding:5px;white-space:nowrap}.bar{gap:5px;margin:7px 0}.bar button,.bar #go,button,select{min-width:0;padding:5px 8px}header small{display:none}#reserve{gap:5px}input[type=range]{width:85px}article>div{padding:5px 8px}.life{font-size:12px}h2{font-size:16px}.stamp{font-size:12px}#clock{min-width:40px}progress{display:none}.bar{position:sticky;top:0;background:#0b2227;padding:6px;z-index:1}}
+@media(max-width:720px){nav{flex:1 0 280px}#reserve{width:100%;order:2}.bar #go{min-width:68px}.bar button,.bar select{padding:5px 7px}.bar{padding:5px 0;justify-content:space-between}#clock{font-size:12px}}
+@media(max-width:400px){.bar button,.bar select{font-size:12px;padding:6px 4px}.bar #go{min-width:58px}.bar{gap:3px}#offLabel{margin-left:auto}}
+@media(max-width:355px){#clock{display:none}.life{font-size:11px}.cast{font-size:11px}}
+#formations[hidden]{display:none}
+</style>
+<main>
+<header><div><small>九州 · 争鸣　/　沙盘</small><h1>英雄阵法试演</h1></div>
+<nav><button>留招时机</button><button>两侧夹击</button><button>晋升人选</button><button>兵种搭配</button></nav></header>
+<section>
+<label id="formations" hidden>布阵
+<select id="formation">
+<option value="0">同侧 · 敌 6 人</option><option value="6">两翼 · 敌 6 人</option><option value="7">两翼 · 敌 7 人</option><option value="8">两翼 · 敌 8 人</option><option value="9">两翼 · 敌 9 人</option>
+</select></label>
+<label><span id="setting"></span><select id="choice"></select></label>
+<div id="reserve">
+<label>乙组留招 <input type="range" min="0" max="8" step=".25" value="3" id="when"><output></output></label>
+<label><input type="checkbox" id="manual">手动</label>
+</div>
+<label id="offLabel"><input type="checkbox" id="off">关闭新增阵法</label>
+</section>
+<p id="brief"></p>
+<div class="bar">
+<button id="go">开始试演</button><button id="again">重来</button>
+<button id="fire"><kbd>E</kbd> 乙组施放</button>
+<select id="speed" aria-label="播放速度"><option value=".5">慢速</option><option value="1" selected>原速</option><option value="2">2 倍</option><option value="4">4 倍</option></select>
+<progress value="0" max="30"></progress><span id="clock"></span><button id="end">看结果</button>
+</div>
+<div class="boards"></div>
+<div id="tip" role="status"></div>
+<footer>青色为己方，朱色为敌方，金圈标记英雄。每小格为 1 格。固定攻击指令，平地全视野，关闭 Q 和科技，每组只用一次 E。战兵全灭或 30 秒结束。只比较这次交锋，未计侦察、绕路、造价和增援。空格暂停或继续，修改条件会重置两组。</footer>
+</main>
+<script>
+/*SIM*/
+</script>
+<script>
+(()=>{
+'use strict';
+/*TRIAL*/
+const $=q=>document.querySelector(q),boards=$('.boards'),nav=[...document.querySelectorAll('nav button')];
+const options=$('#choice'),when=$('#when'),manual=$('#manual'),off=$('#off'),go=$('#go'),fire=$('#fire');
+const roles=DATA.races.flatMap((r,i)=>['melee','ranged'].map(k=>[i,k,r.defs[k].name]));
+const modes=[
+  {setting:'两军初距',values:Array.from({length:17},(_,i)=>(i+8)+' 格'),index:11,spec:i=>timing(i+8),
+   brief:'金城都护带 4 名连弩手迎战 5 名月轮天女。拒马固定在脚下，6 秒内圈内友军各挡一次圈外普攻主击。',
+   hint:'试试 8 格和 19 格。甲立刻开阵，乙可以按 E 提前施放，勾选手动后可一直留招。'},
+  {setting:'横向间距',values:Array.from({length:9},(_,i)=>(4+i/5).toFixed(1)+' 格'),index:4,spec:i=>flanking(4+i/5),
+   titles:['全队同侧','分兵两侧'],brief:'千机神射与 3 名连弩手集火应龙飞舰。乙把两人移到另一侧，与两艘飞舰的初始距离保持不变。',
+   hint:'两人在 2 秒内从相差至少 90° 的方向普攻圈内同一敌兵，就能推迟其普攻并破甲。试试改变横向间距。'},
+  {setting:'敌兵',values:roles.map(r=>r[2]),index:0,spec:i=>promotion(roles[i][0],roles[i][1],+$('#formation').value),
+   titles:['金城都护','千机神射'],brief:'1 名玄盾校尉与 5 名连弩手。校尉和其中 1 名连弩手都已 4 级，甲晋升校尉，乙晋升连弩手。',
+   hint:'金城都护能挡圈外普攻，千机神射能让队友打出夹击。试试「两翼 · 敌 9 人」与神机连弩手。'},
+  {setting:'敌方 7 人',values:roles.filter((_,i)=>!(i%2)).map(r=>r[2]),index:2,spec:pack,
+   titles:['带 4 名赤尾驳','带 4 名棘背豪彘'],brief:'赤焰驳王带队集火敌阵中央。连猎期间，击杀圈内敌兵可让至多 3 名近战立即转好普攻，最多两轮。',
+   hint:'同为 5 人口，成本不同。试试把对手从御剑客换成玄盾校尉，看看连猎次数和存活人数如何变化。'}
+];
+let m,duels,running=false,acc=0,prev=0;
+const clock=t=>Number(t.toFixed(2))+' 秒',done=d=>d.s.time>=30||d.s.players.some(p=>!p.pop);
+const finished=()=>duels.every(done);
+function choose(i){
+  m=modes[i];
+  nav.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  $('#setting').textContent=m.setting;
+  options.replaceChildren(...m.values.map((v,k)=>new Option(v,k)));
+  options.selectedIndex=m.index;
+  $('#formations').hidden=i!==2;
+  $('#formation').value='0';
+  $('#reserve').hidden=fire.hidden=!!i;
+  reset();
+}
+function reset(){
+  running=false;acc=0;
+  const split=m===modes[2]&&+$('#formation').value>0;
+  $('#brief').textContent=m.brief+(split?' 两翼各 3 人，弩手距敌军中线 5 格。两位候选人都在左翼。':'');
+  $('output').textContent=manual.checked?'手动':clock(+when.value);
+  when.disabled=manual.checked;
+  const spec=m.spec(+options.value);
+  boards.replaceChildren();
+  duels=[0,1].map(i=>{
+    const d=trial(map,spec,i,!off.checked),el=document.createElement('article');
+    const title=m.titles?.[i]||(i?(manual.checked?'手动施放':'等 '+clock(+when.value)):'立即施放');
+    if(i&&!m.titles)d.delay=manual.checked?Infinity:+when.value;
+    const def=DATA.races[spec.races[0]].defs[d.hero.type];
+    d.name=def.advanced.tactic.name;
+    el.innerHTML='<div><span class="line"><span class="stamp">'+('甲乙'[i])+'</span><h2>'+title+'</h2></span><span class="state"></span></div><canvas></canvas><div><span class="life"></span><span class="cast"></span></div>';
+    boards.append(el);
+    d.el=el;d.cv=el.querySelector('canvas');
+    return d;
+  });
+  $('#tip').textContent=m.hint+(off.checked?' 本轮只保留原有绝技、号令及专属效果。':'');
+  draw();
+}
+function cast(d){
+  if(d.cast!=null||d.hero.hp<=0||done(d))return;
+  const msg=d.s.command(0,{type:'advanced',ids:[d.hero.id]});
+  if(msg)d.fail=msg;
+  else{
+    d.cast=d.s.time;
+    if(d.cast!==d.delay)d.el.querySelector('h2').textContent='手动 · '+clock(d.cast);
+  }
+}
+function step(){
+  for(const d of duels)if(!done(d)){
+    if(d.s.time>=d.delay)cast(d);
+    d.s.step();
+  }
+}
+function draw(){
+  const end=finished(),time=Math.max(...duels.map(d=>d.s.time));
+  if(end)running=false;
+  go.textContent=end?'再试一次':running?'暂停':time?'继续':'开始试演';
+  $('#clock').textContent=clock(time);$('progress').value=end?30:time;
+  fire.disabled=duels[1].cast!=null||duels[1].hero.hp<=0||done(duels[1]);
+  const summary=[];
+  for(const d of duels){
+    const {s,el,hero,events}=d;
+    const live=d.sides.map(g=>g.filter(u=>u.hp>0)),n=live.map(g=>g.length),hp=live.map(g=>g.reduce((sum,u)=>sum+u.hp,0));
+    const outcome=!n[1]?'胜 · 己方余 '+n[0]:!n[0]?'败 · 敌方余 '+n[1]:'未分胜负';
+    const field=s.tactics[0],text=d.cast!=null?clock(d.cast)+' 放 E':hero.hp<=0?'英雄阵亡':done(d)?'未施放':d.delay===Infinity?'等待按 E':clock(d.delay)+' 放 E';
+    el.querySelector('.state').innerHTML=done(d)?'<b>'+outcome+'</b>':text;
+    el.querySelector('.life').innerHTML='<span class="ally">己 '+n[0]+' 人 · '+hp[0]+' 血</span>　<span class="enemy">敌 '+n[1]+' 人 · '+hp[1]+' 血</span>';
+    el.querySelector('.cast').textContent=off.checked?'阵法关闭':d.name+' '+events.length+' 人次'+(field?' · '+clock(Math.max(0,field.until-s.time)):'');
+    paint(d);
+    summary.push([outcome,text,d.name+' '+events.length+' 人次'].join('，'));
+  }
+  if(end)$('#tip').textContent='甲组'+summary[0]+'。乙组'+summary[1]+'。'+(off.checked?'取消勾选，看看新增阵法能否改变结果。':'勾选“关闭新增阵法”再试一次，看看单用原有绝技能否打出相同结果。');
+}
+function paint(d){
+  const {cv,s}=d,w=cv.clientWidth,h=cv.clientHeight,ratio=Math.min(devicePixelRatio,2);
+  if(cv.width!==Math.round(w*ratio)||cv.height!==Math.round(h*ratio)){
+    cv.width=Math.round(w*ratio);cv.height=Math.round(h*ratio);
+  }
+  const g=cv.getContext('2d');g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w,h);
+  const units=duels.flatMap(v=>v.sides.flat()).filter(u=>u.hp>0);
+  const fields=duels.flatMap(v=>v.s.tactics);
+  const focus=units.concat(fields);
+  let l=Math.min(...focus.map(u=>u.x-(u.kind?u.radius+.3:.9))),r=Math.max(...focus.map(u=>u.x+(u.kind?u.radius+.3:.9)));
+  if(!m.titles&&s.time<.1)l=27.7;
+  const sy=2*Math.max(4.65,...units.map(u=>Math.abs(u.y-32)+.8),...fields.map(f=>Math.abs(f.y-32)+f.radius+.3));
+  const target=Math.min(w/Math.max(r-l,10),h/sy);
+  if(!d.camera)d.camera={cx:(l+r)/2,z:target};
+  const a=d.camera;
+  a.cx+=((l+r)/2-a.cx)*.2;a.z+=(target-a.z)*.2;
+  const z=a.z,X=x=>w/2+(x-a.cx)*z,Y=y=>h/2+(y-32)*z;
+  const circle=(x,y,rad,fill,outline,line=1)=>{
+    g.beginPath();g.arc(x,y,rad,0,Math.PI*2);
+    if(fill){g.fillStyle=fill;g.fill()}
+    if(outline){g.strokeStyle=outline;g.lineWidth=line;g.stroke()}
+  };
+  const label=(txt,x,y,size,c)=>{
+    g.fillStyle=c;g.font='bold '+size+'px Microsoft YaHei UI, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y);
+  };
+  g.lineWidth=1;
+  for(let i=0;i<64;i++){
+    g.strokeStyle=i%4?'#78abb510':'#a8d5d51f';
+    g.beginPath();g.moveTo(X(i),0);g.lineTo(X(i),h);g.moveTo(0,Y(i));g.lineTo(w,Y(i));g.stroke();
+  }
+  for(const f of s.tactics){
+    const x=X(f.x),y=Y(f.y),r=z*f.radius;
+    circle(x,y,r,'#e2b55812','#e5bf7085',1.4);
+    g.lineWidth=3;g.strokeStyle='#ffd889';
+    g.beginPath();g.arc(x,y,r,-Math.PI/2,Math.PI*2*(f.until-s.time)/(f.until-f.started)-Math.PI/2);g.stroke();
+    circle(x,y,r*.96,null,'#ffdf8b3d');
+  }
+  const color=['#7dedda','#ff9a83'];
+  for(const u of d.sides.flat())if(u.hp<=0){
+    const x=X(u.x),y=Y(u.y),r=Math.min(7,z*.18);
+    g.beginPath();g.moveTo(x-r,y-r);g.lineTo(x+r,y+r);g.moveTo(x+r,y-r);g.lineTo(x-r,y+r);
+    g.strokeStyle=color[u.team]+'87';g.lineWidth=2;g.stroke();
+  }
+  for(const f of s.effects){
+    if(f.type==='strike'||f.type==='shot'){
+      const t=Math.min(1,1.45*f.age/f.duration),k=Math.max(0,t-.45);
+      g.globalAlpha=1-f.age/f.duration;g.lineWidth=f.hero?2.2:1.4;g.strokeStyle=f.hero?'#fff0ab':color[f.team];
+      g.beginPath();g.moveTo(X(f.x+(f.tx-f.x)*k),Y(f.y+(f.ty-f.y)*k));g.lineTo(X(f.x+(f.tx-f.x)*t),Y(f.y+(f.ty-f.y)*t));g.stroke();g.globalAlpha=1;
+    }
+    if(f.type==='death')circle(X(f.x),Y(f.y),(.35+f.age)*z,null,'#ffc8a96b');
+  }
+  const troops=d.sides.flat().filter(u=>u.hp>0).sort((a,b)=>+a.hero- +b.hero);
+  const flashes=new Set(s.effects.filter(f=>f.type==='hit'&&f.age<.12).map(f=>f.target));
+  for(const u of troops){
+    const x=X(u.x),y=Y(u.y),r=Math.max(5,Math.min(17,z*(u.hero ? .4 : .35)));
+    const c=u.hero?'#ffe39a':color[u.team],bg=u.hero?'#69461b':u.team?'#692d2b':'#114b49';
+    const name=DATA.races[u.race].defs[u.type].name;
+    const mark=({玄盾校尉:'盾',神机连弩手:'弩',应龙飞舰:'舰',月轮天女:'月',御剑客:'剑',赤尾驳:'驳',棘背豪彘:'彘',锁魂差:'锁',挑灯女:'灯'})[name]||name[0];
+    if(u.hero){circle(x,y,r+3,'#f5c67814','#ffda85',1.4);circle(x,y,r+5,null,'#f7c26044')}
+    circle(x,y,r,flashes.has(u.id)?'#ffdea6':bg,c,1.4);
+    label(mark,x,y+.5,Math.round(r*1.2),flashes.has(u.id)?'#201711':'#fff6de');
+    g.fillStyle='#021719';g.fillRect(x-r-1,y-r-5,2*r+2,4);
+    g.fillStyle=c;g.fillRect(x-r,y-r-4,2*r*u.hp/u.maxHp,2.5);
+  }
+  for(const f of s.effects)if(f.type==='tactic'){
+    g.globalAlpha=Math.min(1,2-2*f.age/f.duration);
+    const x=X(f.x),y=Y(f.y)-Math.min(z*.65,21)-f.age*16;
+    g.fillStyle='#3d281bef';g.fillRect(x-17,y-9,34,18);
+    label(f.label,x,y,12,'#ffe394');g.globalAlpha=1;
+  }
+  if(done(d)){
+    g.fillStyle='#06191bcc';g.fillRect(8,h-32,90,25);label(clock(s.time)+' 结束',53,h-19,12,'#e4dabf');
+  }
+}
+function toggle(){
+  if(finished())reset();
+  running=!running;draw();
+}
+function trigger(){
+  if(fire.hidden||fire.disabled)return;
+  cast(duels[1]);
+  if(!duels[1].s.time)running=true;
+  draw();
+}
+nav.forEach((b,i)=>b.onclick=()=>choose(i));
+when.oninput=off.onchange=manual.onchange=options.onchange=$('#formation').onchange=reset;
+go.onclick=toggle;fire.onclick=trigger;
+$('#again').onclick=()=>{reset();toggle()};
+$('#end').onclick=()=>{
+  while(!finished())step();
+  for(const d of duels)d.camera=null;
+  draw();
+};
+document.onkeydown=e=>{
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.code==='KeyE')trigger();
+  if(e.code==='Space'&&!e.target.matches('select,input')){e.preventDefault();toggle()}
+};
+function frame(now){
+  const delta=Math.min(100,now-prev);prev=now;
+  if(running){
+    acc+=delta*Number($('#speed').value);
+    if(acc>=50){
+      while(acc>=50&&!finished()){step();acc-=50}
+      draw();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+window.onresize=()=>{for(const d of duels)d.camera=null;draw()};
+choose(0);
+requestAnimationFrame(frame);
+})();
+</script>
+</html>
